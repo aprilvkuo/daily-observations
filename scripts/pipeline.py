@@ -144,8 +144,8 @@ def shell(title,body,base,relative=''):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f2f5f8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#080e16" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#08090b" media="(prefers-color-scheme: dark)">
 <title>{html.escape(title)} · 每日观察</title>
 <link rel="stylesheet" href="{relative}assets/style.css">
 <link rel="alternate" type="application/rss+xml" title="每日观察完整日报" href="{base}/feed.xml">
@@ -169,9 +169,7 @@ def shell(title,body,base,relative=''):
 <button class="icon-button nav-toggle" type="button" aria-label="展开导航" aria-controls="primary-nav" aria-expanded="false"><span aria-hidden="true">☰</span></button>
 </div>
 </div>
-<div class="status-rail" aria-label="站点状态"><span class="status-live"><i aria-hidden="true"></i>OBSERVATORY ONLINE</span><span>DATA ARCHIVE / CST 08:00</span><span class="status-clock">BEIJING <b data-clock>--:--:--</b></span></div>
 </header>
-<div class="reading-progress" aria-hidden="true"><span></span></div>
 <div id="main-content" tabindex="-1">{body}</div>
 <footer class="site-footer"><div class="footer-inner"><div><a class="brand" href="{relative}index.html"><span class="brand-mark" aria-hidden="true">观</span><span class="brand-text">每日观察<small>DAILY / PERSPECTIVES</small></span></a><p>金融 · 科技 · AI与研究 · 保留每一次判断</p></div><nav class="footer-links" aria-label="页脚导航"><a href="{relative}daily.html">日报档案</a><a href="{relative}papers.html">论文解读</a><a href="{relative}studies.html">专题研究</a><a href="{relative}compare.html">Top10 历史</a><a href="{relative}feed.xml">RSS 订阅 ↗</a></nav></div><small>观点与数据以各期标注为准，研究记录仅供参考。</small></footer>
 <dialog class="command-palette" aria-label="全站搜索"><div class="palette-head"><span class="eyebrow">SEARCH / ARCHIVE</span><button class="palette-close" type="button" data-search-close aria-label="关闭搜索">ESC</button></div><form class="palette-form" role="search"><input id="palette-input" type="search" placeholder="搜索日报、文章、关键词…" autocomplete="off" aria-label="搜索关键词"><kbd>↵</kbd></form><p class="palette-hint">↑ ↓ 选择 · Enter 打开 · 数据来自本地档案</p><ul class="palette-results" id="palette-results"></ul></dialog>

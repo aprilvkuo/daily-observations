@@ -1,5 +1,6 @@
 /* 每日观察 · 站点行为
-   主题切换 / 移动端导航 / 当前栏目 / 阅读进度 / 北京时间 / 滚动进场 / 指针光斑 / 全站命令搜索。 */
+   主题切换 / 移动端导航 / 当前栏目 / 本地档案搜索。
+   刻意不引入装饰性动画：滚动进场、光斑、状态时钟已移除。 */
 (function () {
   'use strict';
 
@@ -13,8 +14,9 @@
     var button = document.querySelector('.theme-toggle');
     if (!button) return;
     var dark = root.getAttribute('data-theme') === 'dark';
-    button.setAttribute('aria-label', dark ? '切换到浅色主题' : '切换到深色主题');
-    button.title = dark ? '切换到浅色主题' : '切换到深色主题';
+    var label = dark ? '切换到浅色主题' : '切换到深色主题';
+    button.setAttribute('aria-label', label);
+    button.title = label;
     button.textContent = dark ? '☀' : '◐';
   }
 
@@ -39,8 +41,7 @@
   }
   if (navToggle && header) {
     navToggle.addEventListener('click', function () {
-      var open = header.getAttribute('data-nav-open') === 'true';
-      if (open) { closeNav(); return; }
+      if (header.getAttribute('data-nav-open') === 'true') { closeNav(); return; }
       header.setAttribute('data-nav-open', 'true');
       navToggle.setAttribute('aria-expanded', 'true');
       navToggle.setAttribute('aria-label', '收起导航');
@@ -54,76 +55,14 @@
     if (event.key === 'Escape') closeNav();
   });
 
-  /* 当前栏目与阅读进度。 */
+  /* 当前栏目。 */
   var page = location.pathname.split('/').pop() || 'index.html';
   var route = /^\d{4}-\d{2}-\d{2}\.html$/.test(page) ? 'daily.html' : page;
   document.querySelectorAll('.site-nav a[data-route]').forEach(function (link) {
     if (link.getAttribute('data-route') === route) link.setAttribute('aria-current', 'page');
   });
 
-  var tracked = document.querySelector('main.article, main.reading');
-  var bar = document.querySelector('.reading-progress span');
-  if (tracked && bar) {
-    document.body.classList.add('has-progress');
-    var updateProgress = function () {
-      var distance = Math.max(tracked.offsetHeight - window.innerHeight, 1);
-      var ratio = Math.min(Math.max((window.scrollY - tracked.offsetTop) / distance, 0), 1);
-      bar.style.width = (ratio * 100).toFixed(2) + '%';
-    };
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    window.addEventListener('resize', updateProgress);
-    updateProgress();
-  }
-
-  /* 状态栏：北京时间。 */
-  var clock = document.querySelector('[data-clock]');
-  if (clock) {
-    var formatter = new Intl.DateTimeFormat('zh-CN', {
-      timeZone: 'Asia/Shanghai', hour12: false,
-      hour: '2-digit', minute: '2-digit', second: '2-digit'
-    });
-    var tick = function () { clock.textContent = formatter.format(new Date()); };
-    tick();
-    setInterval(tick, 1000);
-  }
-
-  /* 滚动进场：JS 可用时才隐藏元素，减少动效设置下直接显示。 */
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!reduceMotion && 'IntersectionObserver' in window) {
-    document.body.classList.add('js-ready');
-    var targets = document.querySelectorAll(
-      '.latest-report, .paper-card, .report-card, .collection-link, .reading-layout article'
-    );
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in-view');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.08, rootMargin: '0px 0px -8% 0px' });
-    targets.forEach(function (el, i) {
-      el.style.transitionDelay = (Math.min(i % 4, 3) * 70) + 'ms';
-      observer.observe(el);
-    });
-    // 兜底：即使观察器被浏览器策略阻止，也不让内容停留在隐藏态。
-    setTimeout(function () {
-      targets.forEach(function (el) { el.classList.add('in-view'); });
-    }, 2200);
-  }
-
-  /* 指针光斑：让卡片在桌面端有可感知的空间反馈。 */
-  if (window.matchMedia && window.matchMedia('(hover: hover)').matches) {
-    document.querySelectorAll('.paper-card, .latest-report, .report-card').forEach(function (el) {
-      el.addEventListener('pointermove', function (event) {
-        var rect = el.getBoundingClientRect();
-        el.style.setProperty('--mx', (((event.clientX - rect.left) / rect.width) * 100).toFixed(1) + '%');
-        el.style.setProperty('--my', (((event.clientY - rect.top) / rect.height) * 100).toFixed(1) + '%');
-      });
-    });
-  }
-
-  /* 全站命令搜索：本地档案索引，支持键盘操作。 */
+  /* 全站搜索：本地档案索引，键盘优先。 */
   var dialog = document.querySelector('.command-palette');
   var input = document.getElementById('palette-input');
   var resultList = document.getElementById('palette-results');
@@ -174,7 +113,7 @@
     if (!matches.length) {
       var empty = document.createElement('li');
       empty.className = 'palette-empty';
-      empty.textContent = q ? '没有匹配的档案，换个关键词试试。' : '正在读取档案索引…';
+      empty.textContent = q ? '没有匹配的档案，换个关键词试试。' : (loaded && records.length ? '没有匹配的档案。' : '正在读取档案索引…');
       resultList.appendChild(empty);
       return;
     }
@@ -198,7 +137,7 @@
 
   function setActive(next) {
     var items = resultList ? Array.prototype.slice.call(resultList.querySelectorAll('li')) : [];
-    if (!items.length) return;
+    if (!items.length || items[0].classList.contains('palette-empty')) return;
     active = (next + items.length) % items.length;
     items.forEach(function (li, i) { li.classList.toggle('is-active', i === active); });
     items[active].scrollIntoView({ block: 'nearest' });
@@ -233,9 +172,8 @@
     if (event.key === 'ArrowDown') { event.preventDefault(); setActive(active + 1); }
     if (event.key === 'ArrowUp') { event.preventDefault(); setActive(active - 1); }
     if (event.key === 'Enter' && active >= 0) {
-      event.preventDefault();
       var link = resultList.querySelectorAll('li')[active].querySelector('a');
-      if (link) location.href = link.href;
+      if (link) { event.preventDefault(); location.href = link.href; }
     }
   });
 
