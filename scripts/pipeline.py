@@ -135,28 +135,44 @@ def markdown(body,fragment_base=''):
     return '\n'.join(result)
 
 def shell(title,body,base,relative=''):
+    # 首屏同步主题，避免先闪浅色再切深色。
+    theme_init=('<script>try{var t=localStorage.getItem("daily-observations-theme");'
+                'if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";'
+                'document.documentElement.dataset.theme=t;}catch(e){}</script>')
     return f'''<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f3ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121a16" media="(prefers-color-scheme: dark)">
 <title>{html.escape(title)} · 每日观察</title>
 <link rel="stylesheet" href="{relative}assets/style.css">
 <link rel="alternate" type="application/rss+xml" title="每日观察完整日报" href="{base}/feed.xml">
+{theme_init}
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳到正文</a>
-<header>
-<a class="brand" href="{relative}index.html">◈ 每日观察 <small>DAILY / PERSPECTIVES</small>
-</a>
-<nav aria-label="主导航">
-<a href="{relative}daily.html">每日简报</a>
-<a href="{relative}papers.html">论文解读</a>
-<a href="{relative}studies.html">专题研究</a>
+<header class="site-header">
+<div class="header-inner">
+<a class="brand" href="{relative}index.html"><span class="brand-mark" aria-hidden="true">观</span><span class="brand-text">每日观察<small>DAILY / PERSPECTIVES</small></span></a>
+<nav class="site-nav" id="primary-nav" aria-label="主导航">
+<a href="{relative}daily.html" data-route="daily.html">每日简报</a>
+<a href="{relative}papers.html" data-route="papers.html">论文解读</a>
+<a href="{relative}studies.html" data-route="studies.html">专题研究</a>
+<a href="{relative}compare.html" data-route="compare.html">Top10</a>
 </nav>
-<div class="header-tools"><a href="{relative}compare.html">Top10</a><a href="{relative}feed.xml">RSS ↗</a></div>
-
-</header><div id="main-content" tabindex="-1">{body}</div><footer><a class="brand" href="{relative}index.html">◈ 每日观察</a><p>金融 · 科技 · AI与研究 · 保留每一次判断</p><div class="footer-links"><a href="{relative}daily.html">日报档案</a><a href="{relative}papers.html">论文解读</a><a href="{relative}studies.html">专题研究</a><a href="{relative}compare.html">Top10 历史</a><a href="{relative}feed.xml">RSS 订阅 ↗</a></div><small>观点与数据以各期标注为准，研究记录仅供参考。</small></footer>
+<div class="header-tools">
+<a class="rss-link" href="{relative}feed.xml">RSS ↗</a>
+<button class="icon-button theme-toggle" type="button" aria-label="切换主题" title="切换主题"><span aria-hidden="true">◐</span></button>
+<button class="icon-button nav-toggle" type="button" aria-label="展开导航" aria-controls="primary-nav" aria-expanded="false"><span aria-hidden="true">☰</span></button>
+</div>
+</div>
+</header>
+<div class="reading-progress" aria-hidden="true"><span></span></div>
+<div id="main-content" tabindex="-1">{body}</div>
+<footer class="site-footer"><div class="footer-inner"><div><a class="brand" href="{relative}index.html"><span class="brand-mark" aria-hidden="true">观</span><span class="brand-text">每日观察<small>DAILY / PERSPECTIVES</small></span></a><p>金融 · 科技 · AI与研究 · 保留每一次判断</p></div><nav class="footer-links" aria-label="页脚导航"><a href="{relative}daily.html">日报档案</a><a href="{relative}papers.html">论文解读</a><a href="{relative}studies.html">专题研究</a><a href="{relative}compare.html">Top10 历史</a><a href="{relative}feed.xml">RSS 订阅 ↗</a></nav></div><small>观点与数据以各期标注为准，研究记录仅供参考。</small></footer>
+<script src="{relative}assets/site.js" defer></script>
 </body>
 </html>'''
 
@@ -202,7 +218,15 @@ def build(root, base):
 </main>'''
         (out/'reports'/(r['date']+'.html')).write_text(shell(r['title'],body,base,'../'))
     (out/'data/index.json').write_text(json.dumps({'timezone':'Asia/Shanghai','reports':index},ensure_ascii=False,indent=2)+'\n')
-    cards=''.join(f'<a class="report-card" href="reports/{r["date"]}.html"><span class="date">{r["date"]}</span><span><strong>{html.escape(r["title"])}</strong><small>完整正文 · Markdown / JSON</small></span><span class="arrow">↗</span></a>' for r in reports)
+    def report_card(r, meta):
+        topics=''.join(f'<span class="tag">{html.escape(p["title"])}</span>' for p in meta['sections'])
+        return (f'<a class="report-card" href="reports/{r["date"]}.html">'
+                f'<span class="date">{r["date"]}</span>'
+                f'<span><strong>{html.escape(r["title"])}</strong>'
+                f'<small>完整正文 · Markdown / JSON</small>'
+                f'<span class="tags">{topics}</span></span>'
+                f'<span class="arrow">↗</span></a>')
+    cards=''.join(report_card(r, meta) for r, meta in zip(reports, index))
     empty='<div class="empty"><h2>等待首份完整日报</h2><p>发布基础设施已准备。收到真实报告后，这里会显示完整正文、历史归档与排名变化。</p></div>'
     (out/'daily.html').write_text(shell('每日简报',f'<main><section class="hero compact"><span class="eyebrow">DAILY BRIEF</span><h1>每日简报</h1><p>每天一份完整报告，覆盖金融、科技与前沿研究。</p></section><section>{cards or empty}</section></main>',base))
     build_library(out,base,reports,articles,shell,TOPICS)
