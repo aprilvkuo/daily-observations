@@ -144,8 +144,8 @@ def shell(title,body,base,relative=''):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f5f3ec" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121a16" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f5f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#080e16" media="(prefers-color-scheme: dark)">
 <title>{html.escape(title)} · 每日观察</title>
 <link rel="stylesheet" href="{relative}assets/style.css">
 <link rel="alternate" type="application/rss+xml" title="每日观察完整日报" href="{base}/feed.xml">
