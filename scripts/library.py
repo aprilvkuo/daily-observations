@@ -9,15 +9,32 @@ except ModuleNotFoundError:
     from content import CATEGORIES, article_cards, is_paper
 
 
+TRACK_LABELS = {
+    'L1': 'L1 权重/训练层',
+    'L2': 'L2 Harness/代码层',
+    'L3': 'L3 上下文/记忆层',
+    'L4': 'L4 任务/环境层',
+    'L5': 'L5 评估器/验证层',
+    'L6': 'L6 理论与边界',
+}
+
+
+def paper_track(tags):
+    for tag in tags:
+        if tag.startswith('track:'):
+            return tag.split(':', 1)[1]
+    return ''
+
+
 def paper_cards(articles):
     cards=[]
     for a in articles:
-        p=a.get('paper',{});tags=a.get('tags',[])
+        p=a.get('paper',{});tags=a.get('tags',[]);track=paper_track(tags)
         search=' '.join([a['title'],a.get('summary',''),CATEGORIES[a['category']],
                          p.get('title',''),p.get('arxiv_id',''),*p.get('authors',[]),*tags])
         badges=''.join('<span class="tag">'+html.escape(t)+'</span>' for t in tags)
         source=('arXiv:'+p['arxiv_id']) if p.get('arxiv_id') else '论文解读'
-        cards.append(f'<li class="paper-card" data-search="{html.escape(search.casefold(),quote=True)}" data-tags="{html.escape(json.dumps(tags,ensure_ascii=False),quote=True)}" data-date="{a["date"]}"><div class="paper-card-meta"><time datetime="{a["date"]}">{a["date"]}</time><span>{html.escape(source)}</span></div><h2><a href="articles/{a["slug"]}.html">{html.escape(a["title"])}</a></h2><p>{html.escape(a.get("summary", ""))}</p><div class="tags">{badges}</div><a class="text-link" href="articles/{a["slug"]}.html">阅读全文 <span aria-hidden="true">↗</span></a></li>')
+        cards.append(f'<li class="paper-card" data-search="{html.escape(search.casefold(),quote=True)}" data-tags="{html.escape(json.dumps(tags,ensure_ascii=False),quote=True)}" data-track="{html.escape(track,quote=True)}" data-date="{a["date"]}"><div class="paper-card-meta"><time datetime="{a["date"]}">{a["date"]}</time><span>{html.escape(source)}</span></div><h2><a href="articles/{a["slug"]}.html">{html.escape(a["title"])}</a></h2><p>{html.escape(a.get("summary", ""))}</p><div class="tags">{badges}</div><a class="text-link" href="articles/{a["slug"]}.html">阅读全文 <span aria-hidden="true">↗</span></a></li>')
     return ''.join(cards)
 
 
@@ -47,7 +64,9 @@ def build_library(out, base, reports, articles, shell, topics):
     papers.sort(key=lambda a:(a['date'],a['slug']), reverse=True)
     tags=sorted({t for a in papers for t in a.get('tags',[])})
     options=''.join(f'<option value="{html.escape(t,quote=True)}">{html.escape(t)}</option>' for t in tags)
-    controls=f'<form class="library-controls" role="search"><label class="search-field" for="paper-search">搜索论文<input id="paper-search" type="search" placeholder="标题、作者、arXiv ID 或关键词" autocomplete="off"></label><label for="paper-tag">标签<select id="paper-tag"><option value="">全部标签</option>{options}</select></label><label for="paper-sort">解读日期<select id="paper-sort"><option value="desc">最新在前</option><option value="asc">最早在前</option></select></label></form>'
+    used_tracks=sorted({paper_track(a.get('tags',[])) for a in papers if paper_track(a.get('tags',[]))})
+    track_options=''.join(f'<option value="{html.escape(t,quote=True)}">{html.escape(TRACK_LABELS.get(t,t))}</option>' for t in used_tracks)
+    controls=f'<form class="library-controls" role="search"><label class="search-field" for="paper-search">搜索论文<input id="paper-search" type="search" placeholder="标题、作者、arXiv ID 或关键词" autocomplete="off"></label><label for="paper-track">RSI 分类<select id="paper-track"><option value="">全部分类</option>{track_options}</select></label><label for="paper-tag">标签<select id="paper-tag"><option value="">全部标签</option>{options}</select></label><label for="paper-sort">解读日期<select id="paper-sort"><option value="desc">最新在前</option><option value="asc">最早在前</option></select></label></form>'
     empty='<div class="empty"><span class="eyebrow">A SPACE FOR IDEAS</span><h2>尚无论文解读</h2><p>论文解读发布后，将在这里按日期归档。先从每日简报中的 AI 与 RSI 动态读起。</p><a class="text-link" href="topics/ai-rsi.html">阅读研究动态 ↗</a></div>'
     results='<p id="paper-status" class="muted" role="status" aria-live="polite">'+str(len(papers))+' 篇论文解读</p><ul id="paper-results" class="paper-grid">'+paper_cards(papers)+'</ul><div id="paper-no-results" class="empty" hidden><h2>没有找到匹配的论文</h2><p>试试其他关键词，或重置筛选条件。</p><button id="paper-reset" type="button">重置筛选</button></div>'
     body='<main><section class="hero compact collection-hero"><span class="eyebrow">PAPERS / IDEAS INTO UNDERSTANDING</span><h1>论文解读</h1><p>读懂一个方法的来处、证据与边界。把论文里的想法，放回实际问题中。</p></section>'+controls+results+(empty if not papers else '')+'<noscript><p class="muted">当前显示全部论文，按最新解读日期排序；启用 JavaScript 后可搜索和筛选。</p></noscript></main><script src="assets/library.js" defer></script>'
