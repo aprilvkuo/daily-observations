@@ -23,7 +23,9 @@
     "Regularization",
     "Harness",
     "Generalization",
-    "RSI"
+    "RSI",
+    "track:L2",
+    "evidence:B"
   ],
   "title": "RRSI 解读：Harness 越会针对题目优化，越需要正则化"
 }

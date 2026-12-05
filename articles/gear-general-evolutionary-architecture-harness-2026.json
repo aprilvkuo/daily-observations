@@ -20,7 +20,9 @@
     "Harness",
     "Meta-Learning",
     "RSI",
-    "Project Preprint"
+    "Project Preprint",
+    "track:L2",
+    "evidence:B"
   ],
   "title": "GEAR 解读：像搭积木一样组织可替换的 RSI 搜索策略"
 }

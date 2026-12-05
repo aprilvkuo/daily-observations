@@ -15,7 +15,9 @@
     "RSI",
     "Harness",
     "自我改进",
-    "Meta-Optimizer"
+    "Meta-Optimizer",
+    "track:L6",
+    "evidence:B"
   ],
   "title": "Awesome RSI 解读：从 Agent 自我改进到真正的递归优化"
 }

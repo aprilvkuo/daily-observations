@@ -30,7 +30,9 @@
     "Codex",
     "DeepSeek Harness",
     "Token Efficiency",
-    "Executable Decision Graph"
+    "Executable Decision Graph",
+    "track:L2",
+    "evidence:B"
   ],
   "title": "HarnessMM 解读：Agent 不必重复思考，RSI 可以直接优化推理调用"
 }

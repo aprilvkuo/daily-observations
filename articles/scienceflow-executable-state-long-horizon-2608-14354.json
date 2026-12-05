@@ -21,7 +21,9 @@
     "ScienceFlow",
     "ESTRA",
     "Long-Horizon",
-    "MLE-Bench"
+    "MLE-Bench",
+    "track:L3",
+    "evidence:B"
   ],
   "title": "ScienceFlow 解读：AI 科研要保存可执行状态，而非聊天摘要"
 }

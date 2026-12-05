@@ -22,7 +22,9 @@
     "MLEvolve",
     "AutoML",
     "MCGS",
-    "Kaggle"
+    "Kaggle",
+    "track:L3",
+    "evidence:B"
   ],
   "title": "MLEvolve 解读：Kaggle 搜索为什么需要跨分支共享经验"
 }

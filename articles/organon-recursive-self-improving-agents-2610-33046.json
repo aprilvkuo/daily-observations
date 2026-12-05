@@ -30,7 +30,9 @@
     "RSI",
     "DeepSeek Harness",
     "Agent",
-    "Evolutionary Search"
+    "Evolutionary Search",
+    "track:L2",
+    "evidence:B"
   ],
   "title": "Organon：用 DeepSeek Harness 让搜索策略在运行中自我改写"
 }

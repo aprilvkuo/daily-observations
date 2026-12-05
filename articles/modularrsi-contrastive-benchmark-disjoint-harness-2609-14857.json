@@ -23,7 +23,9 @@
     "Harness",
     "Contrastive",
     "Benchmark Disjoint",
-    "RSI"
+    "RSI",
+    "track:L2",
+    "evidence:B"
   ],
   "title": "ModularRSI 解读：把 Harness 拆开进化，才能知道改动为何有效"
 }

@@ -42,7 +42,9 @@
     "Self-Improvement",
     "FutureX",
     "Open World",
-    "Harness"
+    "Harness",
+    "track:L4",
+    "evidence:B"
   ],
   "title": "EvoForesight 解读：真正的 RSI，不只进化 Agent，还要进化任务环境"
 }

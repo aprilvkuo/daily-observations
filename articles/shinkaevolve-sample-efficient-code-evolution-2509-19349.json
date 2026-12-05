@@ -22,7 +22,9 @@
     "ShinkaEvolve",
     "Code Evolution",
     "Bandit",
-    "Sample Efficiency"
+    "Sample Efficiency",
+    "track:L2",
+    "evidence:B"
   ],
   "title": "ShinkaEvolve 解读：少跑无效实验，才是代码进化的关键"
 }

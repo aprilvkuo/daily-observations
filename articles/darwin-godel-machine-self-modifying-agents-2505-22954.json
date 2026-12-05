@@ -23,7 +23,9 @@
     "Darwin Gödel Machine",
     "Code Agent",
     "Open-Ended Evolution",
-    "RSI"
+    "RSI",
+    "track:L2",
+    "evidence:B"
   ],
   "title": "Darwin Gödel Machine 解读：让 Agent 修改自身代码，但由实验证明有效"
 }

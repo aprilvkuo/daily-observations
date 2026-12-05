@@ -34,7 +34,9 @@
     "RSI",
     "Agent",
     "Codex",
-    "Harness"
+    "Harness",
+    "track:L2",
+    "evidence:B"
   ],
   "title": "Harness²：让 Agent 改进 Harness，再学会如何改进自己"
 }

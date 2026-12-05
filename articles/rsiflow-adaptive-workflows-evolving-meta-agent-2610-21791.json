@@ -22,7 +22,9 @@
     "RSIFlow",
     "Meta-Agent",
     "Optimization Workflow",
-    "RSI"
+    "RSI",
+    "track:L2",
+    "evidence:B"
   ],
   "title": "RSIFlow 解读：让优化器先诊断瓶颈，再选择改进工作流"
 }

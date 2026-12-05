@@ -22,7 +22,9 @@
     "OpenRSI",
     "Frontis-MA1",
     "AI4AI",
-    "MLE-Bench"
+    "MLE-Bench",
+    "track:L1",
+    "evidence:B"
   ],
   "title": "OpenRSI 解读：可执行 AI4AI 的 Gym、RL 与 Evo 闭环"
 }
