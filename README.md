@@ -121,10 +121,10 @@ Make场景8162821接收上述完整JSON文本作为dispatch_json。仅验证时�
 ## 站点结构与域名
 
 - 每日简报：`daily.html`
-- RSI研究：`research.html`，并链接日报中的AI/RSI动态
+- RSI研究：统一使用 `papers.html`（论文解读）与 `topics/ai-rsi.html`（日报栏目）；`research.html` 仅为兼容旧链接保留，不再作为入口
 - 科技与AI：`topics/technology.html`
 - 金融与投资：`topics/finance.html`，保留Top10历史入口
-- 专题笔记：`notes.html`
+- 专题笔记：`studies.html`；`notes.html` 仅为兼容旧链接保留，不再作为入口
 - 独立文章：`articles/slug.html`
 
 站名“每日观察”覆盖多种主题。新目标域名为 `brief.egguo.com`，取代尚未配置的invest.egguo.com；以实际DNS、Pages域名配置与HTTPS核验结果为准。仓库仍复用daily-observations，不会影响已有blog或stock_agent。
@@ -134,3 +134,10 @@ Make场景8162821接收上述完整JSON文本作为dispatch_json。仅验证时�
 论文列表、可选 arXiv 元数据、Markdown 阅读格式与 PR 预览流程见 [研究知识库发布说明](docs/research-library.md)。旧文章默认归入专题研究；论文继续使用 articles/slug.html 原址。
 
 在 Chat 中输入论文链接、PDF或整理已有讨论，可使用「论文解读与发布」技能。要求发布或入站时默认直接发布，明确要求审阅时才创建PR；使用方式及权限说明见 [Chat论文发布指南](docs/paper-to-site.md)。便携插件源码位于 `plugins/paper-to-site`。
+
+
+## RSI 多源采集与论文自动发稿（2026-12-05 起）
+
+每日 08:40 Asia/Shanghai，egg 用本机 `codebuddy -p --model hy4flash-free` 从 agihunt.info、paperswithcode.co trending、HuggingFace Papers、arXiv cs.AI/cs.LG RSS 采集 RSI 相关条目，按来源/新鲜度/关键词/榜单位置打分去重，写入本机 `state/digest.json`。日报的 `## AI与RSI` 优先引用该清单；有可核验 arXiv ID 且达到阈值的重点论文，由同一免费模型生成中文解读，按 `publish-article` 事件自动发稿到 `papers.html` 与统一 feed。采集失败只记录不编造；发稿前用仓库实时 validator 校验，并以 `validation_only` 演练。
+
+技能：`rsi-paper-reading`（egg 主目录 skills/），流程与字段规范见其 `references/`。
