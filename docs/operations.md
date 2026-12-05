@@ -1,5 +1,15 @@
 # 发布状态与继续接入
 
+## 2026-12-05 当前发布链路（egg 接管）
+
+egg 长期维护本仓库的每日日报，发布链路已改为：本机 `codebuddy -p --model hy4flash-free`（显式固定免费模型）联网检索并生成完整 Markdown → egg 本地用仓库实时 `validate()` 校验 → `gh api -X POST repos/aprilvkuo/daily-observations/dispatches`（`event_type=publish-report`，`client_payload.report` 为完整报告）→ GitHub Actions 归档、构建、部署 Pages。不再使用 ChatGPT 任务或 Make 场景 8162821。
+
+egg 技能：`skills/daily-observations/`；一键脚本：`scripts/publish.py`（生成 → 校验 → dispatch → 核验 Actions／归档 commit／站点与 feed）。`--validation-only` 可演练且不写入公开档案。自动化：每天 08:00 Asia/Shanghai 发布；PR opened/pushed/review_requested 时自动评审，CI 全绿、改动路径安全且无敏感信息则 squash 合并，否则留待主人。
+
+以下 2026-10 至 11 月的记录为历史快照，保留作为背景，不代表当前发布方式。
+
+---
+
 ## 2026-10-27 仓库改名
 
 当前公开仓库：https://github.com/aprilvkuo/daily-observations 。仓库 ID 1432771914 不变，旧仓库地址作为历史记录保留。网站仍为 https://brief.egguo.com/ ，SITE_URL 不变。Make 8162821 的 dispatch 地址及返回的 Actions 链接已同步至新名称。下面按日期记录的旧地址属于当时快照。
