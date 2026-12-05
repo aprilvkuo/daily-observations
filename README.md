@@ -138,6 +138,9 @@ Make场景8162821接收上述完整JSON文本作为dispatch_json。仅验证时�
 
 ## RSI 多源采集与论文自动发稿（2026-12-05 起）
 
-每日 08:40 Asia/Shanghai，egg 用本机 `codebuddy -p --model hy4flash-free` 从 agihunt.info、paperswithcode.co trending、HuggingFace Papers、arXiv cs.AI/cs.LG RSS 采集 RSI 相关条目，按来源/新鲜度/关键词/榜单位置打分去重，写入本机 `state/digest.json`。日报的 `## AI与RSI` 优先引用该清单；有可核验 arXiv ID 且达到阈值的重点论文，由同一免费模型生成中文解读，按 `publish-article` 事件自动发稿到 `papers.html` 与统一 feed。采集失败只记录不编造；发稿前用仓库实时 validator 校验，并以 `validation_only` 演练。
+每日 08:40 Asia/Shanghai，egg 用本机 `codebuddy -p --model hy4flash-free` 从 18 个源采集 RSI 相关条目：agihunt.info、paperswithcode.co trending、HuggingFace Papers/Blog、arXiv API 关键词检索与 cs.AI/cs.LG RSS、LessWrong、Alignment Forum、OpenAI News、BAIR Blog、Import AI、OpenAlex、GitHub Search、Hacker News 等。按来源/新鲜度/关键词/榜单位置打分去重，写入本机 `state/digest.json`。日报的 `## AI与RSI` 优先引用该清单；有可核验 arXiv ID 且达到阈值的重点论文，由同一免费模型生成中文解读，按 `publish-article` 事件自动发稿到 `papers.html` 与统一 feed。采集失败只记录不编造；发稿前用仓库实时 validator 校验，并以 `validation_only` 演练。
 
 技能：`rsi-paper-reading`（egg 主目录 skills/），流程与字段规范见其 `references/`。
+
+
+站点已于 2026-12-05 用 390px 真实手机视口核验：首页、日报页、论文列表与文章页均无横向溢出；样式追加了长串换行、iOS 字体缩放与更大的手机点击区。
