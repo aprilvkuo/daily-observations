@@ -1,5 +1,7 @@
 # 每日观察：金融 / 科技 / AI
 
+> **当前发布链路（2026-12-05 起）**：每日日报由 egg 用本机 `codebuddy -p --model hy4flash-free` 生成正文，经 `gh api` 的 `repository_dispatch` 发布，**不再使用 ChatGPT 08:00 任务或 Make 场景 8162821**。egg 每天 08:00 Asia/Shanghai 自动发布，PR 自动评审检查通过后合并；egg 技能见其主目录 `skills/daily-observations/`。下方关于 ChatGPT / Make 的接入说明为历史记录，仅作背景参考。
+
 目标是将两个既有08:00任务合并为一个“每日观察日报”（任务合并尚未执行）。这里负责发布，不运行任何模型、不新增分析定时器，也不发送飞书/邮件消息。分析完成后，完整日报进入 Make → GitHub → GitHub Pages → RSS。
 
 - 临时地址：https://aprilvkuo.github.io/daily-observations/
