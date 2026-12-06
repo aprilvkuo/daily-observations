@@ -19,13 +19,12 @@
   },
   "summary": "RRSI 用稀疏编辑、历史驱动探索、Critic 和 Pruner 约束 Harness 进化，分析分布内与分布外收益和 Token 成本。",
   "tags": [
-    "RRSI",
+    "domain:rsi",
+    "sub:harness",
+    "evidence:B",
     "Regularization",
-    "Harness",
-    "Generalization",
-    "RSI",
-    "track:L2",
-    "evidence:B"
+    "Evolutionary Search",
+    "Code Evolution"
   ],
   "title": "RRSI 解读：Harness 越会针对题目优化，越需要正则化"
 }

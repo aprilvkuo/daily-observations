@@ -26,13 +26,12 @@
   },
   "summary": "解读 Organon 如何借助 DeepSeek Harness 的五类可替换 Provider 做运行时自改进、Worker 与 Optimizer 如何分工，以及实验结果与 RSI 因果证据的边界。",
   "tags": [
-    "Organon",
-    "RSI",
-    "DeepSeek Harness",
-    "Agent",
+    "domain:rsi",
+    "sub:harness",
+    "evidence:B",
     "Evolutionary Search",
-    "track:L2",
-    "evidence:B"
+    "Modular Evolution",
+    "Meta-Agent"
   ],
   "title": "Organon：用 DeepSeek Harness 让搜索策略在运行中自我改写"
 }

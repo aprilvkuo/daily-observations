@@ -19,12 +19,12 @@
   },
   "summary": "解释 Arbor 的长期 Coordinator、隔离 Executor 和假设树验证门，结合六项研究任务与 MLE-Bench Lite 成绩分析优势与边界。",
   "tags": [
-    "Arbor",
+    "domain:rsi",
+    "sub:harness",
+    "evidence:B",
     "Hypothesis Tree",
-    "Autonomous Research",
-    "Kaggle",
-    "track:L2",
-    "evidence:B"
+    "Meta-Agent",
+    "Executable State"
   ],
   "title": "Arbor 解读：一个研究负责人如何管理多条 AI 实验路线"
 }

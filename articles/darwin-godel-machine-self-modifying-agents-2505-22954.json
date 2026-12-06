@@ -19,13 +19,13 @@
   },
   "summary": "解读 Darwin Gödel Machine 的自修改代码与开放式归档搜索，区分经验验证与数学证明、基准收益与安全边界。",
   "tags": [
-    "DGM",
-    "Darwin Gödel Machine",
-    "Code Agent",
+    "domain:rsi",
+    "sub:harness",
+    "evidence:B",
+    "Code Evolution",
     "Open-Ended Evolution",
-    "RSI",
-    "track:L2",
-    "evidence:B"
+    "Archive Search",
+    "Evolutionary Search"
   ],
   "title": "Darwin Gödel Machine 解读：让 Agent 修改自身代码，但由实验证明有效"
 }

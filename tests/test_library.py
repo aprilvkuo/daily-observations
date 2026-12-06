@@ -105,10 +105,51 @@ class LibraryTests(unittest.TestCase):
             self.assertNotIn('rsi-research-notes.html',papers)
             self.assertIn('rsi-research-notes.html',studies)
             self.assertNotIn('attention-notes.html',studies)
-            for name in ['paper-search','paper-tag','paper-sort','paper-results','paper-status']:
+            for name in ['paper-domain-tabs', 'paper-sub-tabs', 'paper-search',
+                         'paper-evidence-tabs', 'paper-sort', 'paper-view',
+                         'paper-method-tags', 'paper-groups', 'paper-results', 'paper-status']:
                 self.assertIn('id="'+name+'"',papers)
             self.assertEqual(len(ET.parse(out/'feed.xml').findall('./channel/item')),3)
             self.assertEqual(json.loads((out/'data/index.json').read_text())['reports'][0]['date'],report()['date'])
+
+    def test_two_tier_taxonomy_method_tags_and_legacy_track_fallback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            p1 = paper(
+                slug='skill-self-play',
+                title='Skill Self-Play 解读',
+                tags=['domain:rsi', 'sub:model', 'evidence:A', 'Self-Play', 'Skill Library'],
+            )
+            p2 = paper(
+                slug='legacy-track-paper',
+                title='旧格式 Track 论文',
+                tags=['track:L2', 'evidence:B', 'Code Evolution'],
+            )
+            p3 = paper(
+                slug='agent-memory-paper',
+                title='Agent Memory 论文',
+                tags=['domain:agent', 'sub:memory', 'evidence:A', 'Episodic Memory'],
+            )
+            for item in (p1, p2, p3):
+                content.ingest_article(root, item)
+            pipeline.build(root, 'https://example.org/site')
+            page = (root / 'dist/papers.html').read_text()
+            self.assertIn('data-domain="rsi"', page)
+            self.assertIn('data-sub="model"', page)
+            self.assertIn('data-evidence="A"', page)
+            # Legacy track:L2 gracefully falls back to sub:harness and domain:rsi
+            self.assertIn('data-sub="harness"', page)
+            self.assertIn('data-track="L2"', page)
+            # Multi-domain pill rendered when present
+            self.assertIn('Agent 系统', page)
+            # Structured tags never appear as method filter chips
+            self.assertNotIn('data-method="domain:rsi"', page)
+            self.assertNotIn('data-method="sub:model"', page)
+            self.assertNotIn('data-method="evidence:A"', page)
+            self.assertNotIn('data-method="track:L2"', page)
+            # Concrete method chips present
+            self.assertIn('data-method="Self-Play"', page)
+            self.assertIn('data-method="Code Evolution"', page)
 
     def test_empty_collection_has_no_fabricated_papers(self):
         with tempfile.TemporaryDirectory() as tmp:

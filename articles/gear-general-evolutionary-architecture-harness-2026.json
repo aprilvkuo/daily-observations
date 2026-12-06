@@ -16,13 +16,12 @@
   },
   "summary": "基于 GEAR 官方预印本与开源项目解读双层优化、可替换策略、版本化证据和同模型实验；明确暂无 arXiv 编号。",
   "tags": [
-    "GEAR",
-    "Harness",
-    "Meta-Learning",
-    "RSI",
-    "Project Preprint",
-    "track:L2",
-    "evidence:B"
+    "domain:rsi",
+    "sub:harness",
+    "evidence:B",
+    "Evolutionary Search",
+    "Modular Evolution",
+    "Meta-Agent"
   ],
   "title": "GEAR 解读：像搭积木一样组织可替换的 RSI 搜索策略"
 }

@@ -19,12 +19,12 @@
   },
   "summary": "解读 MLEvolve 的 Progressive MCGS、回顾记忆和分层代码生成，区分 12 小时奖牌成绩与搜索策略的真实贡献。",
   "tags": [
-    "MLEvolve",
-    "AutoML",
+    "domain:rsi",
+    "sub:harness",
+    "evidence:B",
     "MCGS",
-    "Kaggle",
-    "track:L3",
-    "evidence:B"
+    "Memory / Reflection",
+    "Code Evolution"
   ],
   "title": "MLEvolve 解读：Kaggle 搜索为什么需要跨分支共享经验"
 }

@@ -24,15 +24,12 @@
   },
   "summary": "从 EDG 可执行决策图、GDR 条件复用和 CCS 回调替代解释 HarnessMM；核查 Codex/DeepSeek Harness 的 Token 节省、MBPP 消融与负面实验，并讨论通用 RSI 系统的适用边界。",
   "tags": [
-    "RSI",
-    "Agent Harness",
-    "HarnessMM",
-    "Codex",
-    "DeepSeek Harness",
+    "domain:rsi",
+    "sub:harness",
+    "evidence:B",
     "Token Efficiency",
-    "Executable Decision Graph",
-    "track:L2",
-    "evidence:B"
+    "Decision Graph",
+    "Conditional Reuse"
   ],
   "title": "HarnessMM 解读：Agent 不必重复思考，RSI 可以直接优化推理调用"
 }

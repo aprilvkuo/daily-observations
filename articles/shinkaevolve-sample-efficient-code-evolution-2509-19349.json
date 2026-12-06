@@ -19,12 +19,14 @@
   },
   "summary": "解释 ShinkaEvolve 的父代选择、新颖性拒绝采样和多模型 Bandit，以及 150 次圆填充候选实验能说明什么。",
   "tags": [
-    "ShinkaEvolve",
+    "domain:rsi",
+    "sub:harness",
+    "evidence:B",
     "Code Evolution",
+    "Evolutionary Search",
+    "Open-Ended Evolution",
     "Bandit",
-    "Sample Efficiency",
-    "track:L2",
-    "evidence:B"
+    "Novelty Rejection"
   ],
   "title": "ShinkaEvolve 解读：少跑无效实验，才是代码进化的关键"
 }

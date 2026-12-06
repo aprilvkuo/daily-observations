@@ -34,8 +34,13 @@
   },
   "summary": "阿里 Qwen 团队等提出 Skill Self-Play 框架，用可进化的技能库调和 LLM 自进化中任务多样性与验证可靠性的矛盾，在 API-Bank、BFCL、ZebraLogic 上对 Qwen3-4B-Ins 取得 +42.9 / +12.0 绝对提升。",
   "tags": [
-    "rsi",
-    "论文解读"
+    "domain:rsi",
+    "sub:model",
+    "evidence:A",
+    "Self-Play",
+    "Skill Library",
+    "Verifiable Reward",
+    "RL Training"
   ],
   "title": "Skill Self-Play：用技能库作为骨架，让 LLM 自进化同时兼顾「多样性」与「可验证性」"
 }

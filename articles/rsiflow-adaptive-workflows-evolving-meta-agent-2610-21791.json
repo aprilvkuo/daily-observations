@@ -19,12 +19,12 @@
   },
   "summary": "RSIFlow 根据执行轨迹选择针对代码、工具或搜索的优化流程，再从结果改进元代理自身；梳理六基准实验与泛化边界。",
   "tags": [
-    "RSIFlow",
+    "domain:rsi",
+    "sub:harness",
+    "evidence:B",
     "Meta-Agent",
-    "Optimization Workflow",
-    "RSI",
-    "track:L2",
-    "evidence:B"
+    "Workflow Routing",
+    "Trajectory Feedback"
   ],
   "title": "RSIFlow 解读：让优化器先诊断瓶颈，再选择改进工作流"
 }

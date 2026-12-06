@@ -36,15 +36,13 @@
   },
   "summary": "EvoForesight 用真实未来事件建立可验证的 RSI 闭环，联合优化预测模型、可复用技能和任务生成环境；拆解其防未来信息泄漏设计、FutureX 实验及通用 RSI 工程启发。",
   "tags": [
-    "RSI",
-    "EvoForesight",
-    "Agent",
-    "Self-Improvement",
-    "FutureX",
-    "Open World",
-    "Harness",
-    "track:L4",
-    "evidence:B"
+    "domain:rsi",
+    "sub:data",
+    "evidence:B",
+    "Task Generation",
+    "Skill Library",
+    "Leakage Prevention",
+    "Verifiable Reward"
   ],
   "title": "EvoForesight 解读：真正的 RSI，不只进化 Agent，还要进化任务环境"
 }

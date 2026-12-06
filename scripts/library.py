@@ -2,12 +2,45 @@
 import html
 import json
 import re
+from urllib.parse import quote
 
 try:
     from scripts.content import CATEGORIES, article_cards, is_paper
 except ModuleNotFoundError:
     from content import CATEGORIES, article_cards, is_paper
 
+
+DOMAINS = (
+    ('rsi', 'RSI 自进化'),
+    ('agent', 'Agent 系统'),
+    ('ai', '基础模型与 AI'),
+    ('embodied', '具身智能'),
+)
+DOMAIN_LABELS = dict(DOMAINS)
+
+SUB_TAXONOMY = {
+    'rsi': (
+        ('model', 'Model', 'Model · 模型与训练', '改权重、自博弈 RL、技能内化与可执行训练闭环'),
+        ('harness', 'Harness', 'Harness · 框架与策略', '改代码、工作流、搜索策略、记忆机制与推理优化'),
+        ('data', 'Data & Env', 'Data & Env · 数据与环境', '自动出题、课程刷新与开放式可验证任务环境'),
+        ('verifier', 'Verifier', 'Verifier · 验证与边界', '防过拟合/防作弊评估器、递归收敛与理论边界'),
+    ),
+    'agent': (
+        ('harness', 'Harness', 'Harness · 框架与编排', '多智能体协同、工具编排与执行架构'),
+        ('memory', 'Memory', 'Memory · 记忆与规划', '长程记忆、上下文管理与反思规划'),
+        ('eval', 'Eval', 'Eval · 安全与评测', '基准评测、可靠性与安全护栏'),
+    ),
+    'ai': (
+        ('architecture', 'Architecture', 'Architecture · 架构与效率', '模型架构创新、注意力机制与推理效率'),
+        ('reasoning', 'Reasoning', 'Reasoning · 推理与后训练', '强化学习后训练、测试时扩展与推理能力'),
+        ('alignment', 'Alignment', 'Alignment · 对齐与理论', '缩放定律、对齐机制与可解释性理论'),
+    ),
+    'embodied': (
+        ('vla', 'VLA', 'VLA · 视觉语言动作', '多模态具身基础模型与策略迁移'),
+        ('world-model', 'World Model', 'World Model · 世界模型与仿真', '环境动力学建模、视频预测与仿真训练'),
+        ('control', 'Control', 'Control · 操控与策略', '灵巧操作、全身控制与 Sim-to-Real'),
+    ),
+}
 
 TRACK_LABELS = {
     'L1': 'L1 权重/训练层',
@@ -18,23 +51,169 @@ TRACK_LABELS = {
     'L6': 'L6 理论与边界',
 }
 
+TRACK_TO_SUB = {
+    'L1': 'model',
+    'L2': 'harness',
+    'L3': 'harness',
+    'L4': 'data',
+    'L5': 'verifier',
+    'L6': 'verifier',
+}
+
+STRUCTURED_PREFIXES = ('domain:', 'sub:', 'evidence:', 'track:')
+METHOD_PREVIEW_LIMIT = 12
+
 
 def paper_track(tags):
     for tag in tags:
         if tag.startswith('track:'):
-            return tag.split(':', 1)[1]
+            return tag.split(':', 1)[1].strip()
     return ''
 
 
-def paper_cards(articles):
-    cards=[]
+def paper_domain(article):
+    for tag in article.get('tags', []):
+        if tag.startswith('domain:'):
+            dom = tag.split(':', 1)[1].strip().lower()
+            if dom in DOMAIN_LABELS:
+                return dom
+    if article.get('category') == 'rsi':
+        return 'rsi'
+    return ''
+
+
+def paper_sub(article):
+    tags = article.get('tags', [])
+    for tag in tags:
+        if tag.startswith('sub:'):
+            sub = tag.split(':', 1)[1].strip().lower()
+            if sub:
+                return sub
+    track = paper_track(tags)
+    if track in TRACK_TO_SUB:
+        return TRACK_TO_SUB[track]
+    return ''
+
+
+def paper_evidence(tags):
+    for tag in tags:
+        if tag.startswith('evidence:'):
+            ev = tag.split(':', 1)[1].strip().upper()
+            if ev in ('A', 'B', 'C'):
+                return ev
+    return ''
+
+
+def paper_methods(tags):
+    methods = []
+    seen = set()
+    for tag in tags:
+        t = str(tag).strip()
+        if not t or t.startswith(STRUCTURED_PREFIXES):
+            continue
+        if t not in seen:
+            seen.add(t)
+            methods.append(t)
+    return methods
+
+
+def sub_info(domain, sub):
+    for sid, short, label, desc in SUB_TAXONOMY.get(domain, ()):
+        if sid == sub:
+            return short, label, desc
+    for entries in SUB_TAXONOMY.values():
+        for sid, short, label, desc in entries:
+            if sid == sub:
+                return short, label, desc
+    if sub:
+        return sub, sub, ''
+    return '其他', '其他论文', '尚未归入细分层的论文解读'
+
+
+def taxonomy_payload():
+    return {
+        'domains': [{'id': did, 'label': label} for did, label in DOMAINS],
+        'subs': {
+            dom: [
+                {'id': sid, 'short': short, 'label': label, 'desc': desc}
+                for sid, short, label, desc in entries
+            ]
+            for dom, entries in SUB_TAXONOMY.items()
+        },
+        'trackToSub': TRACK_TO_SUB,
+    }
+
+
+def paper_cards(articles, interactive=False):
+    cards = []
     for a in articles:
-        p=a.get('paper',{});tags=a.get('tags',[]);track=paper_track(tags)
-        search=' '.join([a['title'],a.get('summary',''),CATEGORIES[a['category']],
-                         p.get('title',''),p.get('arxiv_id',''),*p.get('authors',[]),*tags])
-        badges=''.join('<span class="tag">'+html.escape(t)+'</span>' for t in tags)
-        source=('arXiv:'+p['arxiv_id']) if p.get('arxiv_id') else '论文解读'
-        cards.append(f'<li class="paper-card" data-search="{html.escape(search.casefold(),quote=True)}" data-tags="{html.escape(json.dumps(tags,ensure_ascii=False),quote=True)}" data-track="{html.escape(track,quote=True)}" data-date="{a["date"]}"><div class="paper-card-meta"><time datetime="{a["date"]}">{a["date"]}</time><span>{html.escape(source)}</span></div><h2><a href="articles/{a["slug"]}.html">{html.escape(a["title"])}</a></h2><p>{html.escape(a.get("summary", ""))}</p><div class="tags">{badges}</div><a class="text-link" href="articles/{a["slug"]}.html">阅读全文 <span aria-hidden="true">↗</span></a></li>')
+        p = a.get('paper', {})
+        tags = a.get('tags', [])
+        domain = paper_domain(a)
+        sub = paper_sub(a)
+        evidence = paper_evidence(tags)
+        track = paper_track(tags)
+        methods = paper_methods(tags)
+        domain_label = DOMAIN_LABELS.get(domain, '')
+        sub_short, sub_label, _ = sub_info(domain, sub) if sub else ('', '', '')
+
+        search = ' '.join([
+            a['title'],
+            a.get('summary', ''),
+            CATEGORIES[a['category']],
+            domain_label,
+            sub_label,
+            p.get('title', ''),
+            p.get('arxiv_id', ''),
+            *p.get('authors', []),
+            *methods,
+            *tags,
+        ])
+
+        badge_parts = []
+        if domain_label:
+            badge_parts.append(f'<span class="paper-badge badge-domain">{html.escape(domain_label)}</span>')
+        if sub_short:
+            badge_parts.append(f'<span class="paper-badge badge-sub">{html.escape(sub_short)}</span>')
+        if evidence:
+            badge_parts.append(
+                f'<span class="paper-badge badge-ev badge-ev-{evidence.lower()}">证据 {html.escape(evidence)}</span>'
+            )
+        badges_html = f'<div class="paper-badges">{"".join(badge_parts)}</div>' if badge_parts else ''
+
+        if interactive:
+            method_chips = ''.join(
+                f'<button type="button" class="tag method-chip" data-method="{html.escape(m, quote=True)}">{html.escape(m)}</button>'
+                for m in methods
+            )
+        else:
+            method_chips = ''.join(
+                f'<a class="tag method-chip" href="papers.html?tag={quote(m)}">{html.escape(m)}</a>'
+                for m in methods
+            )
+
+        source = ('arXiv:' + p['arxiv_id']) if p.get('arxiv_id') else '论文解读'
+        cards.append(
+            f'<li class="paper-card"'
+            f' data-search="{html.escape(search.casefold(), quote=True)}"'
+            f' data-domain="{html.escape(domain, quote=True)}"'
+            f' data-sub="{html.escape(sub, quote=True)}"'
+            f' data-evidence="{html.escape(evidence, quote=True)}"'
+            f' data-methods="{html.escape(json.dumps(methods, ensure_ascii=False), quote=True)}"'
+            f' data-tags="{html.escape(json.dumps(tags, ensure_ascii=False), quote=True)}"'
+            f' data-track="{html.escape(track, quote=True)}"'
+            f' data-date="{a["date"]}"'
+            f' data-slug="{html.escape(a["slug"], quote=True)}">'
+            f'<div class="paper-card-top">{badges_html}'
+            f'<div class="paper-card-meta"><time datetime="{a["date"]}">{a["date"]}</time>'
+            f'<span class="paper-source">{html.escape(source)}</span></div></div>'
+            f'<h2><a href="articles/{a["slug"]}.html">{html.escape(a["title"])}</a></h2>'
+            f'<p class="paper-summary">{html.escape(a.get("summary", ""))}</p>'
+            f'<div class="paper-card-foot">'
+            f'<div class="tags method-tags">{method_chips}</div>'
+            f'<a class="text-link" href="articles/{a["slug"]}.html">阅读全文 <span aria-hidden="true">↗</span></a>'
+            f'</div></li>'
+        )
     return ''.join(cards)
 
 
@@ -45,55 +224,211 @@ def section_count(markdown):
 
 def brief_points(markdown, limit=4):
     """First `###` headlines, used only as a reading preview of the archive."""
-    points=[]
+    points = []
     for line in markdown.splitlines():
-        match=re.match(r'^###\s+(.+)$', line.strip())
-        if not match: continue
-        text=re.sub(r'^\d+\s*[.、．:：]\s*', '', match.group(1)).strip().replace('**','').strip()
-        if not text: continue
-        if len(text)>46: text=text[:45].rstrip()+'…'
+        match = re.match(r'^###\s+(.+)$', line.strip())
+        if not match:
+            continue
+        text = re.sub(r'^\d+\s*[.、．:：]\s*', '', match.group(1)).strip().replace('**', '').strip()
+        if not text:
+            continue
+        if len(text) > 46:
+            text = text[:45].rstrip() + '…'
         points.append(html.escape(text))
-        if len(points)>=limit: break
+        if len(points) >= limit:
+            break
     return points
 
 
-def build_library(out, base, reports, articles, shell, topics):
-    papers=[a for a in articles if is_paper(a)]
-    studies=[a for a in articles if not is_paper(a)]
-    # Both initial HTML and JS sort by the visible reading date, with slug as tie break.
-    papers.sort(key=lambda a:(a['date'],a['slug']), reverse=True)
-    tags=sorted({t for a in papers for t in a.get('tags',[])})
-    options=''.join(f'<option value="{html.escape(t,quote=True)}">{html.escape(t)}</option>' for t in tags)
-    used_tracks=sorted({paper_track(a.get('tags',[])) for a in papers if paper_track(a.get('tags',[]))})
-    track_options=''.join(f'<option value="{html.escape(t,quote=True)}">{html.escape(TRACK_LABELS.get(t,t))}</option>' for t in used_tracks)
-    controls=f'<form class="library-controls" role="search"><label class="search-field" for="paper-search">搜索论文<input id="paper-search" type="search" placeholder="标题、作者、arXiv ID 或关键词" autocomplete="off"></label><label for="paper-track">RSI 分类<select id="paper-track"><option value="">全部分类</option>{track_options}</select></label><label for="paper-tag">标签<select id="paper-tag"><option value="">全部标签</option>{options}</select></label><label for="paper-sort">解读日期<select id="paper-sort"><option value="desc">最新在前</option><option value="asc">最早在前</option></select></label></form>'
-    empty='<div class="empty"><span class="eyebrow">A SPACE FOR IDEAS</span><h2>尚无论文解读</h2><p>论文解读发布后，将在这里按日期归档。先从每日简报中的 AI 与 RSI 动态读起。</p><a class="text-link" href="topics/ai-rsi.html">阅读研究动态 ↗</a></div>'
-    results='<p id="paper-status" class="muted" role="status" aria-live="polite">'+str(len(papers))+' 篇论文解读</p><ul id="paper-results" class="paper-grid">'+paper_cards(papers)+'</ul><div id="paper-no-results" class="empty" hidden><h2>没有找到匹配的论文</h2><p>试试其他关键词，或重置筛选条件。</p><button id="paper-reset" type="button">重置筛选</button></div>'
-    body='<main><section class="hero compact collection-hero"><span class="eyebrow">PAPERS / IDEAS INTO UNDERSTANDING</span><h1>论文解读</h1><p>读懂一个方法的来处、证据与边界。把论文里的想法，放回实际问题中。</p></section>'+controls+results+(empty if not papers else '')+'<noscript><p class="muted">当前显示全部论文，按最新解读日期排序；启用 JavaScript 后可搜索和筛选。</p></noscript></main><script src="assets/library.js" defer></script>'
-    (out/'papers.html').write_text(shell('论文解读',body,base))
-    empty_studies='<div class="empty"><h2>专题研究正在积累</h2><p>长期问题，需要持续观察。独立文章发布后，会在这里归档。</p><a class="text-link" href="daily.html">先读每日简报 ↗</a></div>'
-    body='<main><section class="hero compact"><span class="eyebrow">RESEARCH / THE LONG VIEW</span><h1>专题研究</h1><p>围绕金融、科技与 AI 展开持续思考，留下推理过程，也留下待验证的问题。</p></section><section>'+ (article_cards(studies) or empty_studies)+'</section></main>'
-    (out/'studies.html').write_text(shell('专题研究',body,base))
+def render_library_controls(papers):
+    domain_counts = {}
+    sub_counts = {}
+    ev_counts = {}
+    method_counts = {}
 
-    topic_links=''.join(f'<a href="topics/{slug}.html">{title} ↗</a>' for slug,title in topics.items())
+    for a in papers:
+        dom = paper_domain(a)
+        sub = paper_sub(a)
+        ev = paper_evidence(a.get('tags', []))
+        if dom:
+            domain_counts[dom] = domain_counts.get(dom, 0) + 1
+        if sub:
+            sub_counts[(dom, sub)] = sub_counts.get((dom, sub), 0) + 1
+        if ev:
+            ev_counts[ev] = ev_counts.get(ev, 0) + 1
+        for m in paper_methods(a.get('tags', [])):
+            method_counts[m] = method_counts.get(m, 0) + 1
+
+    # Row 1: Domain pills (only show populated domains so current corpus stays focused)
+    domain_btns = [
+        f'<button type="button" class="pill-tab is-active" data-domain="" aria-pressed="true">'
+        f'全部 <span class="pill-count">{len(papers)}</span></button>'
+    ]
+    for did, label in DOMAINS:
+        cnt = domain_counts.get(did, 0)
+        if cnt > 0:
+            domain_btns.append(
+                f'<button type="button" class="pill-tab" data-domain="{html.escape(did, quote=True)}" aria-pressed="false">'
+                f'{html.escape(label)} <span class="pill-count">{cnt}</span></button>'
+            )
+
+    # Row 2: Concise sub-category pills (initial render for active domains / rsi default)
+    active_domains = [did for did, _ in DOMAINS if domain_counts.get(did, 0) > 0]
+    sub_btns = [
+        f'<button type="button" class="pill-tab pill-sub is-active" data-sub="" aria-pressed="true">'
+        f'全部 <span class="pill-count">{len(papers)}</span></button>'
+    ]
+    seen_subs = set()
+    for did in (active_domains or ['rsi']):
+        for sid, short, _, _ in SUB_TAXONOMY.get(did, ()):
+            cnt = sub_counts.get((did, sid), 0)
+            if cnt > 0 and sid not in seen_subs:
+                seen_subs.add(sid)
+                sub_btns.append(
+                    f'<button type="button" class="pill-tab pill-sub" data-sub="{html.escape(sid, quote=True)}" aria-pressed="false">'
+                    f'{html.escape(short)} <span class="pill-count">{cnt}</span></button>'
+                )
+
+    # Row 3: Search + Evidence + Sort + View
+    ev_btns = [
+        '<button type="button" class="seg-btn is-active" data-ev="" aria-pressed="true">全部</button>',
+        '<button type="button" class="seg-btn" data-ev="A" aria-pressed="false">A 级</button>',
+        '<button type="button" class="seg-btn" data-ev="B" aria-pressed="false">B 级</button>',
+    ]
+    if ev_counts.get('C', 0) > 0:
+        ev_btns.append('<button type="button" class="seg-btn" data-ev="C" aria-pressed="false">C 级</button>')
+
+    # Row 4: Method tag chips sorted by frequency
+    sorted_methods = sorted(method_counts.items(), key=lambda kv: (-kv[1], kv[0].casefold()))
+    method_btns = []
+    for idx, (m, cnt) in enumerate(sorted_methods):
+        overflow = idx >= METHOD_PREVIEW_LIMIT
+        extra_cls = ' is-overflow' if overflow else ''
+        hidden_attr = ' hidden' if overflow else ''
+        method_btns.append(
+            f'<button type="button" class="method-filter-chip{extra_cls}" data-method="{html.escape(m, quote=True)}"'
+            f' aria-pressed="false"{hidden_attr}>{html.escape(m)} <span class="chip-count">{cnt}</span></button>'
+        )
+    toggle_html = ''
+    if len(sorted_methods) > METHOD_PREVIEW_LIMIT:
+        toggle_html = (
+            f'<button type="button" id="paper-methods-toggle" class="method-toggle-btn" aria-expanded="false">'
+            f'展开全部 {len(sorted_methods)} 个方法 ▾</button>'
+        )
+    methods_row = (
+        f'<div class="filter-row filter-row-methods" id="paper-methods-row">'
+        f'<span class="filter-label">具体方法</span>'
+        f'<div id="paper-method-tags" class="method-chip-list" role="group" aria-label="按具体方法筛选">'
+        f'{"".join(method_btns)}{toggle_html}</div></div>'
+    ) if sorted_methods else '<div class="filter-row filter-row-methods" id="paper-methods-row" hidden><div id="paper-method-tags" class="method-chip-list"></div></div>'
+
+    return (
+        '<section class="library-panel" aria-label="论文筛选">'
+        '<form class="library-controls" role="search">'
+        f'<div class="filter-row filter-row-domain">'
+        f'<span class="filter-label">主赛道</span>'
+        f'<div id="paper-domain-tabs" class="pill-strip" role="group" aria-label="主赛道筛选">{"".join(domain_btns)}</div>'
+        f'</div>'
+        f'<div class="filter-row filter-row-sub">'
+        f'<span class="filter-label">分层</span>'
+        f'<div id="paper-sub-tabs" class="pill-strip pill-strip-scroll" role="group" aria-label="二级分类筛选">{"".join(sub_btns)}</div>'
+        f'</div>'
+        '<div class="library-toolbar">'
+        '<label class="search-field" for="paper-search"><span class="sr-only">搜索论文</span>'
+        '<input id="paper-search" type="search" placeholder="搜索标题、摘要、作者、arXiv 或方法…" autocomplete="off"></label>'
+        '<div class="toolbar-controls">'
+        f'<div id="paper-evidence-tabs" class="segmented" role="group" aria-label="证据等级">{"".join(ev_btns)}</div>'
+        '<div id="paper-sort" class="segmented" role="group" aria-label="解读日期排序">'
+        '<button type="button" class="seg-btn is-active" data-sort="desc" aria-pressed="true">最新</button>'
+        '<button type="button" class="seg-btn" data-sort="asc" aria-pressed="false">最早</button>'
+        '</div>'
+        '<div id="paper-view" class="segmented" role="group" aria-label="视图模式">'
+        '<button type="button" class="seg-btn is-active" data-view="grouped" aria-pressed="true">分组</button>'
+        '<button type="button" class="seg-btn" data-view="flat" aria-pressed="false">平铺</button>'
+        '<button type="button" class="seg-btn" data-view="compact" aria-pressed="false">清单</button>'
+        '</div>'
+        '</div>'
+        '</div>'
+        f'{methods_row}'
+        '</form>'
+        '</section>'
+    )
+
+
+def build_library(out, base, reports, articles, shell, topics):
+    papers = [a for a in articles if is_paper(a)]
+    studies = [a for a in articles if not is_paper(a)]
+    # Both initial HTML and JS sort by the visible reading date, with slug as tie break.
+    papers.sort(key=lambda a: (a['date'], a['slug']), reverse=True)
+
+    controls = render_library_controls(papers) if papers else ''
+    taxonomy_json = json.dumps(taxonomy_payload(), ensure_ascii=False).replace('</', '<\\/')
+    empty = (
+        '<div class="empty"><span class="eyebrow">A SPACE FOR IDEAS</span>'
+        '<h2>尚无论文解读</h2>'
+        '<p>论文解读发布后，将在这里按日期归档。先从每日简报中的 AI 与 RSI 动态读起。</p>'
+        '<a class="text-link" href="topics/ai-rsi.html">阅读研究动态 ↗</a></div>'
+    )
+    results = (
+        '<div class="library-status-bar">'
+        f'<p id="paper-status" class="muted" role="status" aria-live="polite">{len(papers)} 篇论文解读</p>'
+        '<button type="button" id="paper-clear-filters" class="link-button" hidden>重置筛选</button>'
+        '</div>'
+        '<div id="paper-groups" class="paper-groups" hidden></div>'
+        f'<ul id="paper-results" class="paper-grid">{paper_cards(papers, interactive=True)}</ul>'
+        '<div id="paper-no-results" class="empty" hidden>'
+        '<h2>没有找到匹配的论文</h2>'
+        '<p>试试其他关键词、分层或具体方法，或重置全部筛选条件。</p>'
+        '<button id="paper-reset" type="button">重置筛选</button>'
+        '</div>'
+    )
+    body = (
+        '<main><section class="hero compact collection-hero">'
+        '<span class="eyebrow">PAPERS / IDEAS INTO UNDERSTANDING</span>'
+        '<h1>论文解读</h1>'
+        '<p>按赛道与研究分层定位问题，按具体方法横向串联论文，读懂每项工作的证据与边界。</p>'
+        '</section>'
+        + controls
+        + (results if papers else '')
+        + (empty if not papers else '')
+        + f'<script id="paper-taxonomy" type="application/json">{taxonomy_json}</script>'
+        + '<noscript><p class="muted">当前显示全部论文，按最新解读日期排序；启用 JavaScript 后可使用分组折叠、分层与方法筛选。</p></noscript>'
+        + '</main><script src="assets/library.js" defer></script>'
+    )
+    (out / 'papers.html').write_text(shell('论文解读', body, base))
+
+    empty_studies = (
+        '<div class="empty"><h2>专题研究正在积累</h2>'
+        '<p>长期问题，需要持续观察。独立文章发布后，会在这里归档。</p>'
+        '<a class="text-link" href="daily.html">先读每日简报 ↗</a></div>'
+    )
+    body = (
+        '<main><section class="hero compact"><span class="eyebrow">RESEARCH / THE LONG VIEW</span>'
+        '<h1>专题研究</h1><p>围绕金融、科技与 AI 展开持续思考，留下推理过程，也留下待验证的问题。</p>'
+        '</section><section>' + (article_cards(studies) or empty_studies) + '</section></main>'
+    )
+    (out / 'studies.html').write_text(shell('专题研究', body, base))
+
+    topic_links = ''.join(f'<a href="topics/{slug}.html">{title} ↗</a>' for slug, title in topics.items())
     if reports:
-        first,last=reports[-1]['date'],reports[0]['date']
-        span=f'{first[5:]} — {last[5:]}' if first[:4]==last[:4] else f'{first} — {last}'
-        intro_foot=f'{first} 起持续归档 · 每日 08:00 更新 · <a href="feed.xml">RSS ↗</a>'
+        first, last = reports[-1]['date'], reports[0]['date']
+        span = f'{first[5:]} — {last[5:]}' if first[:4] == last[:4] else f'{first} — {last}'
+        intro_foot = f'{first} 起持续归档 · 每日 08:00 更新 · <a href="feed.xml">RSS ↗</a>'
     else:
-        span='—'
-        intro_foot='等待首份完整日报'
-    last_daily=reports[0]['date'] if reports else '—'
-    last_paper=papers[0]['date'] if papers else '—'
-    last_study=studies[0]['date'] if studies else '—'
+        span = '—'
+        intro_foot = '等待首份完整日报'
+    last_daily = reports[0]['date'] if reports else '—'
+    last_paper = papers[0]['date'] if papers else '—'
+    last_study = studies[0]['date'] if studies else '—'
 
     # 首屏右侧：最新一期的真实要点，而不是装饰性面板。
     if reports:
-        r=reports[0]
-        points=brief_points(r['markdown'])
-        points_html=''.join(f'<li><span>{i:02d}</span>{p}</li>' for i,p in enumerate(points,1))
-        if not points_html: points_html='<li class="muted">本期要点整理中。</li>'
-        latest_panel=f'''<aside class="intro-latest" aria-label="最新一期">
+        r = reports[0]
+        points = brief_points(r['markdown'])
+        points_html = ''.join(f'<li><span>{i:02d}</span>{p}</li>' for i, p in enumerate(points, 1))
+        if not points_html:
+            points_html = '<li class="muted">本期要点整理中。</li>'
+        latest_panel = f'''<aside class="intro-latest" aria-label="最新一期">
 <span class="eyebrow">LATEST EDITION / {r['date']}</span>
 <h2><a href="reports/{r['date']}.html">{html.escape(r['title'])}</a></h2>
 <p class="intro-latest-meta">北京时间 {html.escape(r['generated_at'][11:16])} · {section_count(r['markdown'])} 个栏目 · 完整正文</p>
@@ -101,29 +436,44 @@ def build_library(out, base, reports, articles, shell, topics):
 <a class="text-link" href="reports/{r['date']}.html">阅读完整简报 ↗</a>
 </aside>'''
     else:
-        latest_panel='<aside class="intro-latest" aria-label="最新一期"><span class="eyebrow">LATEST EDITION</span><h2>等待首份完整日报</h2><p class="muted">收到真实报告后，这里会显示最新一期的要点。</p></aside>'
+        latest_panel = '<aside class="intro-latest" aria-label="最新一期"><span class="eyebrow">LATEST EDITION</span><h2>等待首份完整日报</h2><p class="muted">收到真实报告后，这里会显示最新一期的要点。</p></aside>'
 
-    band_items=[(str(len(reports)),'期完整简报',''),(span,'归档区间','band-span'),(str(len(topics)),'个固定栏目',''),(str(len(papers)),'篇论文解读',''),(str(len(studies)),'篇专题研究','')]
-    band='<section class="archive-band" aria-label="档案概览">'+''.join(
+    band_items = [
+        (str(len(reports)), '期完整简报', ''),
+        (span, '归档区间', 'band-span'),
+        (str(len(topics)), '个固定栏目', ''),
+        (str(len(papers)), '篇论文解读', ''),
+        (str(len(studies)), '篇专题研究', ''),
+    ]
+    band = '<section class="archive-band" aria-label="档案概览">' + ''.join(
         f'<div class="band-item {extra}"><b>{html.escape(value)}</b><small>{html.escape(label)}</small></div>'
-        for value,label,extra in band_items)+'</section>'
+        for value, label, extra in band_items
+    ) + '</section>'
 
-    archive_rows=''.join(
+    archive_rows = ''.join(
         f'<a class="archive-row" href="reports/{x["date"]}.html"><span class="date">{x["date"]}</span>'
         f'<strong>{html.escape(x["title"])}</strong>'
         f'<span class="archive-row-meta">{section_count(x["markdown"])} 栏目</span>'
-        f'<span class="arrow">↗</span></a>' for x in reports[1:9])
+        f'<span class="arrow">↗</span></a>'
+        for x in reports[1:9]
+    )
 
-    collections=''.join(f'<a class="collection-link" href="{url}"><span class="eyebrow">{eyebrow}</span><h2>{title}<span aria-hidden="true">↗</span></h2><p>{desc}</p><small>{count} {unit}</small><small class="collection-updated">最近更新 {updated}</small></a>' for url,eyebrow,title,desc,count,unit,updated in [
-        ('daily.html','01 / DAILY BRIEF','每日简报','捕捉金融、科技与 AI 的每日变化。',len(reports),'期完整简报',last_daily),
-        ('papers.html','02 / PAPER NOTES','论文解读','拆解方法、实验与可以复用的启发。',len(papers),'篇论文解读',last_paper),
-        ('studies.html','03 / RESEARCH','专题研究','围绕长期问题，积累独立判断。',len(studies),'篇专题研究',last_study)])
+    collections = ''.join(
+        f'<a class="collection-link" href="{url}"><span class="eyebrow">{eyebrow}</span>'
+        f'<h2>{title}<span aria-hidden="true">↗</span></h2><p>{desc}</p>'
+        f'<small>{count} {unit}</small><small class="collection-updated">最近更新 {updated}</small></a>'
+        for url, eyebrow, title, desc, count, unit, updated in [
+            ('daily.html', '01 / DAILY BRIEF', '每日简报', '捕捉金融、科技与 AI 的每日变化。', len(reports), '期完整简报', last_daily),
+            ('papers.html', '02 / PAPER NOTES', '论文解读', '拆解方法、实验与可以复用的启发。', len(papers), '篇论文解读', last_paper),
+            ('studies.html', '03 / RESEARCH', '专题研究', '围绕长期问题，积累独立判断。', len(studies), '篇专题研究', last_study),
+        ]
+    )
 
-    paper_preview=paper_cards(papers[:2])
-    preview_empty='<div class="quiet-empty"><span class="empty-mark" aria-hidden="true">◇</span><h3>为值得深读的论文留一页</h3><p>论文解读发布后，这里会展示最新内容。</p><a class="text-link" href="papers.html">进入论文库 ↗</a></div>'
-    studies_preview=article_cards(studies[:3]) or '<div class="quiet-empty"><h3>把观察，积累成研究</h3><p>专题文章将独立于每日简报归档。</p></div>'
+    paper_preview = paper_cards(papers[:2], interactive=False)
+    preview_empty = '<div class="quiet-empty"><span class="empty-mark" aria-hidden="true">◇</span><h3>为值得深读的论文留一页</h3><p>论文解读发布后，这里会展示最新内容。</p><a class="text-link" href="papers.html">进入论文库 ↗</a></div>'
+    studies_preview = article_cards(studies[:3]) or '<div class="quiet-empty"><h3>把观察，积累成研究</h3><p>专题文章将独立于每日简报归档。</p></div>'
 
-    body=f'''<main id="home" class="home-page">
+    body = f'''<main id="home" class="home-page">
 <section class="home-intro"><div class="intro-main"><span class="eyebrow">DAILY OBSERVATIONS — 001</span><h1>看见变化，<br>积累判断。</h1><p>用简报捕捉当下，用论文理解方法，<br class="desktop-break">用研究连接更长的时间。</p><div class="intro-actions"><a class="button" href="daily.html">阅读每日简报 <span aria-hidden="true">↗</span></a><a class="text-link" href="papers.html">探索论文库 →</a></div><p class="intro-foot">{intro_foot}</p></div>{latest_panel}</section>
 {band}
 <section class="archive-section"><div class="section-head"><div><span class="eyebrow">RECENT EDITIONS</span><h2>最近归档</h2></div><a class="text-link" href="daily.html">全部 {len(reports)} 期简报 →</a></div><div class="archive-list">{archive_rows or '<p class="muted">尚无归档。</p>'}</div><div class="topic-links" aria-label="日报栏目">{topic_links}</div></section>
@@ -131,4 +481,4 @@ def build_library(out, base, reports, articles, shell, topics):
 <section><div class="section-head"><div><span class="eyebrow">READ THE ORIGINAL. THINK FURTHER.</span><h2>最近的论文解读</h2></div><a class="text-link" href="papers.html">全部论文 →</a></div>{'<ul class="paper-grid">'+paper_preview+'</ul>' if papers else preview_empty}</section>
 <section><div class="section-head"><div><span class="eyebrow">QUESTIONS WORTH KEEPING</span><h2>持续关注的议题</h2></div><a class="text-link" href="studies.html">全部研究 →</a></div>{studies_preview}</section>
 <section class="subscribe-strip"><div><span class="eyebrow">KEEP IN PERSPECTIVE</span><h2>让阅读有迹可循。</h2><p>北京时间 08:00 启动日报分析，完成后归档。订阅包含完整简报与独立文章。</p></div><a class="button" href="feed.xml">订阅 RSS ↗</a></section></main>'''
-    (out/'index.html').write_text(shell('首页',body,base))
+    (out / 'index.html').write_text(shell('首页', body, base))

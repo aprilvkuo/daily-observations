@@ -19,12 +19,13 @@
   },
   "summary": "解读 OpenMLE 的可验证任务、四种演化算子、Frontis-MA1 模型训练及 MLE-bench/NatureBench 验证，讨论对 Kaggle RSI 的借鉴。",
   "tags": [
-    "OpenRSI",
-    "Frontis-MA1",
-    "AI4AI",
-    "MLE-Bench",
-    "track:L1",
-    "evidence:B"
+    "domain:rsi",
+    "sub:model",
+    "evidence:B",
+    "RL Training",
+    "Evolutionary Search",
+    "Code Evolution",
+    "Verifiable Reward"
   ],
   "title": "OpenRSI 解读：可执行 AI4AI 的 Gym、RL 与 Evo 闭环"
 }

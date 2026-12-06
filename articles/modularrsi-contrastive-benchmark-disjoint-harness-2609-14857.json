@@ -19,13 +19,12 @@
   },
   "summary": "ModularRSI 在独立进化集上对照成功和失败轨迹，模块化修改 Agent Loop 等五部分并验证跨域迁移，讨论证据与复现边界。",
   "tags": [
-    "ModularRSI",
-    "Harness",
-    "Contrastive",
-    "Benchmark Disjoint",
-    "RSI",
-    "track:L2",
-    "evidence:B"
+    "domain:rsi",
+    "sub:harness",
+    "evidence:B",
+    "Modular Evolution",
+    "Trajectory Feedback",
+    "Benchmark Disjoint"
   ],
   "title": "ModularRSI 解读：把 Harness 拆开进化，才能知道改动为何有效"
 }

@@ -40,16 +40,12 @@
   },
   "summary": "A-RSI 通过训练日志判断何时刷新任务池，并用程序计算可核验答案。拆解 GRPO 学习信号、57.77→61.05 的实验、换题时机尚未独立证明的局限，以及对 Kaggle RSI 的启发。",
   "tags": [
-    "RSI",
-    "A-RSI",
-    "GRPO",
+    "domain:rsi",
+    "sub:data",
+    "evidence:B",
     "Task Refresh",
-    "Multimodal",
-    "Kaggle",
-    "Evaluation",
-    "Self-Improvement",
-    "track:L4",
-    "evidence:B"
+    "RLVR / GRPO",
+    "Verifiable Reward"
   ],
   "title": "A-RSI 解读：AI 什么时候应该换题？从任务刷新到可验证自我改进"
 }

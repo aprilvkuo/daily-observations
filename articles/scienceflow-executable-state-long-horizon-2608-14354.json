@@ -18,12 +18,12 @@
   },
   "summary": "ScienceFlow 用可恢复工作空间和 ESTRA 重锚定管理长时间研究，重点分析预算、检查点和 70.22% Any-Medal 的实验条件。",
   "tags": [
-    "ScienceFlow",
-    "ESTRA",
-    "Long-Horizon",
-    "MLE-Bench",
-    "track:L3",
-    "evidence:B"
+    "domain:rsi",
+    "sub:harness",
+    "evidence:B",
+    "Executable State",
+    "Checkpoint Re-Anchoring",
+    "Memory / Reflection"
   ],
   "title": "ScienceFlow 解读：AI 科研要保存可执行状态，而非聊天摘要"
 }

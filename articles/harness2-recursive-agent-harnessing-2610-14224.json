@@ -30,13 +30,12 @@
   },
   "summary": "解读 Harness² 的双层递归：开放任务如何用执行轨迹指导 Harness 修改，为什么行为改善不等于结果更好，以及跨任务经验如何复用与验证。",
   "tags": [
-    "Harness²",
-    "RSI",
-    "Agent",
-    "Codex",
-    "Harness",
-    "track:L2",
-    "evidence:B"
+    "domain:rsi",
+    "sub:harness",
+    "evidence:B",
+    "Meta-Agent",
+    "Trajectory Feedback",
+    "Memory / Reflection"
   ],
   "title": "Harness²：让 Agent 改进 Harness，再学会如何改进自己"
 }
