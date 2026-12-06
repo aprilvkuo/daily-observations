@@ -1667,6 +1667,20 @@ tbody tr:hover { background: var(--bg-subtle); }
 .site-footer p, footer p { margin: 12px 0 0; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 0 0 18px; }
 .footer-links a:hover { color: var(--accent); }
+.footer-rss {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+}
+.footer-rss-label { color: var(--text); font-weight: 500; }
+.footer-rss a { color: var(--muted); white-space: nowrap; }
+.footer-rss a:hover { color: var(--accent); }
+.footer-rss-sep { opacity: .45; }
 .site-footer > small, footer > small { display: block; margin-top: 14px; }
 
 /* ---------- 命令搜索 ---------- */

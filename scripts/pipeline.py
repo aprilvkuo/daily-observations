@@ -8,21 +8,53 @@ import os
 from pathlib import Path
 import re
 import shutil
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 import xml.etree.ElementTree as ET
 
 try:
-    from scripts.content import build_articles, article_cards, ingest_article, validate_article
+    from scripts.content import build_articles, article_cards, ingest_article, is_paper, validate_article
 except ModuleNotFoundError:
-    from content import build_articles, article_cards, ingest_article, validate_article
+    from content import build_articles, article_cards, ingest_article, is_paper, validate_article
 
 try:
-    from scripts.library import build_library
+    from scripts.library import (
+        DOMAIN_LABELS,
+        build_library,
+        paper_domain,
+        paper_evidence,
+        paper_methods,
+        paper_score,
+        paper_sub,
+        paper_venue,
+        sub_info,
+    )
 except ModuleNotFoundError:
-    from library import build_library
+    from library import (
+        DOMAIN_LABELS,
+        build_library,
+        paper_domain,
+        paper_evidence,
+        paper_methods,
+        paper_score,
+        paper_sub,
+        paper_venue,
+        sub_info,
+    )
+
+try:
+    from scripts.reading import render_reading
+except ModuleNotFoundError:
+    from reading import render_reading
 
 ROOT = Path(__file__).resolve().parents[1]
 TOPICS = {'overview':'今日总览','finance':'金融与市场','technology':'科技与产业','ai-rsi':'AI与RSI','actions':'风险与行动'}
+ATOM_NS = 'http://www.w3.org/2005/Atom'
+ET.register_namespace('atom', ATOM_NS)
+FEED_ALL_LIMIT = 40
+FEED_DAILY_LIMIT = 30
+FEED_PAPERS_LIMIT = 40
+FEED_STUDIES_LIMIT = 30
+_XML_ILLEGAL_RE = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f]')
 
 def topic_id(title):
     title=re.sub(r'\s+', '', title.replace('**','').strip().rstrip('#').strip())
@@ -148,7 +180,10 @@ def shell(title,body,base,relative=''):
 <meta name="theme-color" content="#08090b" media="(prefers-color-scheme: dark)">
 <title>{html.escape(title)} · 每日观察</title>
 <link rel="stylesheet" href="{relative}assets/style.css">
-<link rel="alternate" type="application/rss+xml" title="每日观察完整日报" href="{base}/feed.xml">
+<link rel="alternate" type="application/rss+xml" title="每日观察（全站最新）" href="{base}/feed.xml">
+<link rel="alternate" type="application/rss+xml" title="每日观察 · 每日简报" href="{base}/feed-daily.xml">
+<link rel="alternate" type="application/rss+xml" title="每日观察 · 论文解读" href="{base}/feed-papers.xml">
+<link rel="alternate" type="application/rss+xml" title="每日观察 · 专题研究与年度专栏" href="{base}/feed-studies.xml">
 {theme_init}
 </head>
 <body>
@@ -171,7 +206,7 @@ def shell(title,body,base,relative=''):
 </div>
 </header>
 <div id="main-content" tabindex="-1">{body}</div>
-<footer class="site-footer"><div class="footer-inner"><div><a class="brand" href="{relative}index.html"><span class="brand-mark" aria-hidden="true">观</span><span class="brand-text">每日观察<small>DAILY / PERSPECTIVES</small></span></a><p>金融 · 科技 · AI与研究 · 保留每一次判断</p></div><nav class="footer-links" aria-label="页脚导航"><a href="{relative}daily.html">日报档案</a><a href="{relative}papers.html">论文解读</a><a href="{relative}studies.html">专题研究</a><a href="{relative}compare.html">Top10 历史</a><a href="{relative}feed.xml">RSS 订阅 ↗</a></nav></div><small>观点与数据以各期标注为准，研究记录仅供参考。</small></footer>
+<footer class="site-footer"><div class="footer-inner"><div><a class="brand" href="{relative}index.html"><span class="brand-mark" aria-hidden="true">观</span><span class="brand-text">每日观察<small>DAILY / PERSPECTIVES</small></span></a><p>金融 · 科技 · AI与研究 · 保留每一次判断</p></div><nav class="footer-links" aria-label="页脚导航"><a href="{relative}daily.html">日报档案</a><a href="{relative}papers.html">论文解读</a><a href="{relative}studies.html">专题研究</a><a href="{relative}compare.html">Top10 历史</a></nav></div><nav class="footer-rss" aria-label="RSS 分频道订阅"><span class="footer-rss-label">RSS：</span><a href="{relative}feed.xml">全站</a><span class="footer-rss-sep" aria-hidden="true">·</span><a href="{relative}feed-daily.xml">每日简报</a><span class="footer-rss-sep" aria-hidden="true">·</span><a href="{relative}feed-papers.xml">论文解读</a><span class="footer-rss-sep" aria-hidden="true">·</span><a href="{relative}feed-studies.xml">专题专栏</a></nav><small>观点与数据以各期标注为准，研究记录仅供参考。</small></footer>
 <dialog class="command-palette" aria-label="全站搜索"><div class="palette-head"><span class="eyebrow">SEARCH / ARCHIVE</span><button class="palette-close" type="button" data-search-close aria-label="关闭搜索">ESC</button></div><form class="palette-form" role="search"><input id="palette-input" type="search" placeholder="搜索日报、文章、关键词…" autocomplete="off" aria-label="搜索关键词"><kbd>↵</kbd></form><p class="palette-hint">↑ ↓ 选择 · Enter 打开 · 数据来自本地档案</p><ul class="palette-results" id="palette-results"></ul></dialog>
 <script src="{relative}assets/site.js" defer></script>
 </body>
@@ -251,16 +286,222 @@ def build(root, base):
             content=''.join(entries) or f'<div class="empty"><h2>本栏目尚无内容</h2><p>日报提供此栏目后会自动归档。</p><a href="{relative}daily.html">阅读已有完整日报 ↗</a></div>'
             body=f'<main><section class="hero compact"><span class="eyebrow">DAILY / {slug.upper()}</span><h1>{title}</h1><p>来自统一日报的原文栏目，随每日发布自动更新。独立文章与专题笔记在有内容时一并展示。</p></section>{content}</main>'
             route.write_text(shell(title,body,base,relative))
-    rss=ET.Element('rss',version='2.0');channel=ET.SubElement(rss,'channel')
-    for tag,value in [('title','每日观察 · 金融 / 科技 / AI'),('link',base+'/'),('description','每天08:00启动统一日报，包含今日总览、金融与市场、科技与产业、AI与RSI、风险与行动。'),('language','zh-CN')]: ET.SubElement(channel,tag).text=value
-    feed_entries=[dict(r,url=f"{base}/reports/{r['date']}.html") for r in reports]+[dict(a,url=f"{base}/articles/{a['slug']}.html") for a in articles]
-    for r in sorted(feed_entries,key=lambda x:x['generated_at'],reverse=True):
-        item=ET.SubElement(channel,'item');url=r['url']
-        for tag,value in [('title',r['title']),('link',url),('guid',url),('pubDate',format_datetime(datetime.fromisoformat(r['generated_at']))),('description','<pre style="white-space:pre-wrap">'+html.escape(r['markdown'])+'</pre>')]: ET.SubElement(item,tag).text=value
-    ET.indent(rss);ET.ElementTree(rss).write(out/'feed.xml',encoding='utf-8',xml_declaration=True)
+    build_feeds(out, base, reports, articles)
     (out/'.nojekyll').touch()
     (out/'robots.txt').write_text('User-agent: *\nAllow: /\n')
     return len(reports)
+
+
+def _xml_safe(text):
+    return _XML_ILLEGAL_RE.sub('', str(text or ''))
+
+
+def _absolutize_rss_links(rendered_html, item_url):
+    def repl(match):
+        attr, raw_url = match.group(1), html.unescape(match.group(2))
+        if not raw_url or raw_url.startswith(('#', 'http://', 'https://', 'mailto:', 'tel:', 'data:')):
+            return match.group(0)
+        return f'{attr}="{html.escape(urljoin(item_url, raw_url), quote=True)}"'
+    return re.sub(r'\b(href|src)="([^"]*)"', repl, rendered_html)
+
+
+def rss_paper_title(article):
+    score, _ = paper_score(article)
+    venue = paper_venue(article.get('tags', []))
+    if score is not None:
+        prefix = f'[{score}分 · {venue}]' if venue else f'[{score}分]'
+        return f'{prefix} {article["title"]}'
+    return article['title']
+
+
+def rss_paper_description(article, base, url):
+    tags = article.get('tags', [])
+    score, tier = paper_score(article)
+    domain = paper_domain(article)
+    sub = paper_sub(article)
+    venue = paper_venue(tags)
+    evidence = paper_evidence(tags)
+    methods = paper_methods(tags)
+
+    parts = []
+    if score is not None:
+        parts.append(f'<strong>推荐评分：{score}/100（{html.escape(tier)}）</strong>')
+    domain_label = DOMAIN_LABELS.get(domain, '')
+    sub_short, _, _ = sub_info(domain, sub) if sub else ('', '', '')
+    if domain_label and sub_short:
+        parts.append(f'赛道：{html.escape(domain_label)} / {html.escape(sub_short)}')
+    elif domain_label:
+        parts.append(f'赛道：{html.escape(domain_label)}')
+    if venue:
+        parts.append(f'顶会：{html.escape(venue)}')
+    if evidence:
+        parts.append(f'证据 {html.escape(evidence)}')
+    if methods:
+        parts.append(f'方法：{html.escape("、".join(methods))}')
+    graph_url = f'{base}/papers.html?view=graph' + (f'&domain={domain}' if domain else '')
+    parts.append(
+        f'<a href="{html.escape(url, quote=True)}">在网页查看 6 维评分卡与动态图谱 ↗</a>'
+        f'（<a href="{html.escape(graph_url, quote=True)}">论文图谱</a>）'
+    )
+    meta_bar = (
+        '<p style="padding:10px 12px;border:1px solid rgba(128,128,128,.28);'
+        'border-radius:6px;background:rgba(128,128,128,.08);font-size:13px;line-height:1.6">'
+        + ' · '.join(parts)
+        + '</p>'
+    )
+    rendered, _ = render_reading(article['markdown'])
+    return meta_bar + '\n' + _absolutize_rss_links(rendered, url)
+
+
+def rss_study_description(article, base, url):
+    parts = []
+    if article.get('summary'):
+        parts.append(html.escape(article['summary']))
+    parts.append(f'<a href="{html.escape(url, quote=True)}">在网页阅读完整专栏 ↗</a>')
+    meta_bar = (
+        '<p style="padding:10px 12px;border:1px solid rgba(128,128,128,.28);'
+        'border-radius:6px;background:rgba(128,128,128,.08);font-size:13px;line-height:1.6">'
+        + ' · '.join(parts)
+        + '</p>'
+    )
+    rendered, _ = render_reading(article['markdown'])
+    return meta_bar + '\n' + _absolutize_rss_links(rendered, url)
+
+
+def _rss_sort_key(entry):
+    return (datetime.fromisoformat(entry['generated_at']), entry['url'])
+
+
+def _write_rss_feed(out_path, title, link, self_url, description, items):
+    rss = ET.Element('rss', version='2.0')
+    channel = ET.SubElement(rss, 'channel')
+    ET.SubElement(channel, 'title').text = _xml_safe(title)
+    ET.SubElement(channel, 'link').text = link
+    ET.SubElement(
+        channel,
+        f'{{{ATOM_NS}}}link',
+        href=self_url,
+        rel='self',
+        type='application/rss+xml',
+    )
+    ET.SubElement(channel, 'description').text = _xml_safe(description)
+    ET.SubElement(channel, 'language').text = 'zh-CN'
+    if items:
+        ET.SubElement(channel, 'lastBuildDate').text = format_datetime(
+            datetime.fromisoformat(items[0]['generated_at'])
+        )
+    for entry in items:
+        item = ET.SubElement(channel, 'item')
+        ET.SubElement(item, 'title').text = _xml_safe(entry['rss_title'])
+        ET.SubElement(item, 'link').text = entry['url']
+        guid = ET.SubElement(item, 'guid', isPermaLink='true')
+        guid.text = entry['url']
+        ET.SubElement(item, 'pubDate').text = format_datetime(
+            datetime.fromisoformat(entry['generated_at'])
+        )
+        ET.SubElement(item, 'description').text = _xml_safe(entry['rss_description'])
+    ET.indent(rss)
+    ET.ElementTree(rss).write(out_path, encoding='utf-8', xml_declaration=True)
+
+
+def build_feeds(out, base, reports, articles):
+    report_entries = [
+        {
+            'kind': 'report',
+            'record': r,
+            'url': f"{base}/reports/{r['date']}.html",
+            'generated_at': r['generated_at'],
+        }
+        for r in reports
+    ]
+    paper_entries = [
+        {
+            'kind': 'paper',
+            'record': a,
+            'url': f"{base}/articles/{a['slug']}.html",
+            'generated_at': a['generated_at'],
+        }
+        for a in articles
+        if is_paper(a)
+    ]
+    study_entries = [
+        {
+            'kind': 'study',
+            'record': a,
+            'url': f"{base}/articles/{a['slug']}.html",
+            'generated_at': a['generated_at'],
+        }
+        for a in articles
+        if not is_paper(a)
+    ]
+
+    daily_selected = sorted(report_entries, key=_rss_sort_key, reverse=True)[:FEED_DAILY_LIMIT]
+    papers_selected = sorted(paper_entries, key=_rss_sort_key, reverse=True)[:FEED_PAPERS_LIMIT]
+    studies_selected = sorted(study_entries, key=_rss_sort_key, reverse=True)[:FEED_STUDIES_LIMIT]
+    all_selected = sorted(
+        report_entries + paper_entries + study_entries,
+        key=_rss_sort_key,
+        reverse=True,
+    )[:FEED_ALL_LIMIT]
+
+    rendered_cache = {}
+
+    def materialize(entries):
+        result = []
+        for entry in entries:
+            url = entry['url']
+            if url not in rendered_cache:
+                rec = entry['record']
+                if entry['kind'] == 'report':
+                    title = rec['title']
+                    desc = '<pre style="white-space:pre-wrap">' + html.escape(rec['markdown']) + '</pre>'
+                elif entry['kind'] == 'paper':
+                    title = rss_paper_title(rec)
+                    desc = rss_paper_description(rec, base, url)
+                else:
+                    title = rec['title']
+                    desc = rss_study_description(rec, base, url)
+                rendered_cache[url] = {
+                    'url': url,
+                    'generated_at': entry['generated_at'],
+                    'rss_title': title,
+                    'rss_description': desc,
+                }
+            result.append(rendered_cache[url])
+        return result
+
+    _write_rss_feed(
+        out / 'feed.xml',
+        title='每日观察 · 金融 / 科技 / AI',
+        link=base + '/',
+        self_url=f'{base}/feed.xml',
+        description='每天08:00启动统一日报，包含今日总览、金融与市场、科技与产业、AI与RSI、风险与行动，并同步收录论文解读与专题研究。',
+        items=materialize(all_selected),
+    )
+    _write_rss_feed(
+        out / 'feed-daily.xml',
+        title='每日观察 · 每日简报',
+        link=f'{base}/daily.html',
+        self_url=f'{base}/feed-daily.xml',
+        description='每日观察完整日报专流，覆盖今日总览、金融与市场、科技与产业、AI与RSI与风险与行动。',
+        items=materialize(daily_selected),
+    )
+    _write_rss_feed(
+        out / 'feed-papers.xml',
+        title='每日观察 · 论文解读',
+        link=f'{base}/papers.html',
+        self_url=f'{base}/feed-papers.xml',
+        description='RSI、Agent、基础模型与具身智能前沿论文深度解读专流，附推荐评分、顶会标签与核心方法。',
+        items=materialize(papers_selected),
+    )
+    _write_rss_feed(
+        out / 'feed-studies.xml',
+        title='每日观察 · 专题研究与年度专栏',
+        link=f'{base}/studies.html',
+        self_url=f'{base}/feed-studies.xml',
+        description='每日观察专题研究与年度演进路线图专栏专流，沉淀长期体系化判断。',
+        items=materialize(studies_selected),
+    )
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('action',choices=['build','ingest-event']);parser.add_argument('--base-url',default=os.environ.get('SITE_URL','https://aprilvkuo.github.io/daily-observations'));args=parser.parse_args()
