@@ -106,7 +106,7 @@ class LibraryTests(unittest.TestCase):
             self.assertIn('rsi-research-notes.html',studies)
             self.assertNotIn('attention-notes.html',studies)
             for name in ['paper-domain-tabs', 'paper-sub-tabs', 'paper-search',
-                         'paper-evidence-tabs', 'paper-sort', 'paper-view',
+                         'paper-evidence-tabs', 'paper-venue', 'paper-sort', 'paper-view',
                          'paper-method-tags', 'paper-groups', 'paper-results', 'paper-status']:
                 self.assertIn('id="'+name+'"',papers)
             self.assertEqual(len(ET.parse(out/'feed.xml').findall('./channel/item')),3)
@@ -150,6 +150,62 @@ class LibraryTests(unittest.TestCase):
             # Concrete method chips present
             self.assertIn('data-method="Self-Play"', page)
             self.assertIn('data-method="Code Evolution"', page)
+
+    def test_venue_badges_dropdown_and_detail_rendering(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            p_oral = paper(
+                slug='iclr-oral-paper',
+                date='2026-12-06',
+                generated_at='2026-12-06T10:00:00+08:00',
+                title='ICLR Oral 论文',
+                tags=['domain:rsi', 'sub:model', 'evidence:A', 'venue:ICLR 2026 Oral', 'Self-Play'],
+            )
+            p_plain = paper(
+                slug='iclr-plain-paper',
+                date='2026-12-05',
+                generated_at='2026-12-05T10:00:00+08:00',
+                title='ICLR 普通录用论文',
+                tags=['domain:rsi', 'sub:harness', 'evidence:A', 'venue:ICLR 2026', 'Code Evolution'],
+            )
+            p_ws = paper(
+                slug='iclr-ws-paper',
+                date='2026-12-04',
+                generated_at='2026-12-04T10:00:00+08:00',
+                title='ICLR RSI Workshop 论文',
+                tags=['domain:rsi', 'sub:verifier', 'evidence:B', 'venue:ICLR 2026 RSI Workshop Oral', 'Bandit'],
+            )
+            p_preprint = paper(
+                slug='preprint-paper',
+                date='2026-12-03',
+                generated_at='2026-12-03T10:00:00+08:00',
+                title='纯预印本论文',
+                tags=['domain:ai', 'sub:reasoning', 'evidence:B', 'GRPO'],
+            )
+            for item in (p_oral, p_plain, p_ws, p_preprint):
+                content.ingest_article(root, item)
+            pipeline.build(root, 'https://example.org/site')
+            out = root / 'dist'
+
+            papers_html = (out / 'papers.html').read_text()
+            self.assertIn('id="paper-venue"', papers_html)
+            self.assertIn('<option value="__any__">仅看顶会 (3)</option>', papers_html)
+            self.assertIn('<option value="ICLR 2026">ICLR 2026 (2)</option>', papers_html)
+            self.assertIn('<option value="ICLR 2026 RSI Workshop">ICLR 2026 RSI Workshop (1)</option>', papers_html)
+            self.assertIn('data-venue="ICLR 2026 Oral"', papers_html)
+            self.assertIn('data-venue-group="ICLR 2026"', papers_html)
+            self.assertIn('data-venue-filter="ICLR 2026"', papers_html)
+            self.assertIn('badge-venue is-award', papers_html)
+            # venue:* must never leak into concrete method filter chips
+            self.assertNotIn('data-method="venue:ICLR 2026 Oral"', papers_html)
+            self.assertNotIn('data-method="ICLR 2026 Oral"', papers_html)
+
+            detail_html = (out / 'articles/iclr-oral-paper.html').read_text()
+            self.assertIn('class="tag tag-venue is-award"', detail_html)
+            self.assertIn('href="../papers.html?venue=ICLR%202026"', detail_html)
+            self.assertIn('>ICLR 2026 Oral</a>', detail_html)
+            self.assertIn('<dt>发表会议</dt><dd>ICLR 2026 Oral</dd>', detail_html)
+            self.assertNotIn('>venue:ICLR 2026 Oral<', detail_html)
 
     def test_empty_collection_has_no_fabricated_papers(self):
         with tempfile.TemporaryDirectory() as tmp:

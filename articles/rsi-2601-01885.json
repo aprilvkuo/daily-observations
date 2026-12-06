@@ -15,6 +15,7 @@
     "domain:agent",
     "sub:memory",
     "evidence:A",
+    "venue:ACL 2026",
     "Tool Interface",
     "Progressive RL",
     "Step-wise GRPO",

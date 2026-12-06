@@ -15,6 +15,7 @@
     "domain:agent",
     "sub:eval",
     "evidence:A",
+    "venue:EMNLP 2026",
     "Tool Retrieval",
     "Long-Horizon Planning",
     "Bi-directional Exploration",

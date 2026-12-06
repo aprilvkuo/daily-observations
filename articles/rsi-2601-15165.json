@@ -15,6 +15,7 @@
     "domain:ai",
     "sub:reasoning",
     "evidence:A",
+    "venue:ICML 2026",
     "GRPO",
     "Autoregressive Scaffold",
     "Pass@k",

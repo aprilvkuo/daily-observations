@@ -15,6 +15,7 @@
     "domain:ai",
     "sub:architecture",
     "evidence:A",
+    "venue:COLM 2026",
     "Sparse Attention",
     "Cross-Layer Index Reuse",
     "Top-k Token Selection",

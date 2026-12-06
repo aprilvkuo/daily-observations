@@ -15,6 +15,7 @@
     "domain:ai",
     "sub:reasoning",
     "evidence:A",
+    "venue:ACL 2026",
     "Parallel Exploration",
     "Message Passing",
     "Message Compaction",

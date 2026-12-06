@@ -50,6 +50,24 @@
     return TRACK_TO_SUB[String(track).trim().toUpperCase()] || '';
   }
 
+  function venueGroupName(venue) {
+    return String(venue || '').trim().replace(/\s+(?:Best Paper|Oral|Spotlight|Findings)$/i, '').trim();
+  }
+
+  function matchesVenueFilter(paper, venueFilter) {
+    const target = String(venueFilter || '').trim();
+    if (!target) return true;
+    const pv = String(paper.venue || '').trim();
+    const pg = String(paper.venueGroup || venueGroupName(pv)).trim();
+    if (target === '__any__' || target.toLowerCase() === 'any') {
+      return Boolean(pv || pg);
+    }
+    if (!pv && !pg) return false;
+    const tLow = target.toLocaleLowerCase();
+    const tGroupLow = venueGroupName(target).toLocaleLowerCase();
+    return pv.toLocaleLowerCase() === tLow || pg.toLocaleLowerCase() === tGroupLow;
+  }
+
   function parseScore(val) {
     if (val === null || val === undefined || val === '') return null;
     const n = Number(val);
@@ -70,6 +88,7 @@
         sub: String(queryOrOpts.sub || ''),
         tag: String(queryOrOpts.tag || ''),
         evidence: String(queryOrOpts.evidence || ''),
+        venue: String(queryOrOpts.venue || ''),
         track: String(queryOrOpts.track || ''),
         order: normalizeOrder(queryOrOpts.order),
       };
@@ -80,6 +99,7 @@
         sub: '',
         tag: String(tag || ''),
         evidence: '',
+        venue: '',
         track: String(track || ''),
         order: normalizeOrder(order),
       };
@@ -102,6 +122,7 @@
           }
         }
         if (evTarget && String(p.evidence || '').toUpperCase() !== evTarget) return false;
+        if (opts.venue && !matchesVenueFilter(p, opts.venue)) return false;
         if (opts.tag) {
           const methods = Array.isArray(p.methods) ? p.methods : [];
           const rawTags = Array.isArray(p.tags) ? p.tags : [];
@@ -198,7 +219,7 @@
   }
 
   if (typeof module !== 'undefined') {
-    module.exports = { filterPapers, resolveSubFromTrack, groupPapers, TRACK_TO_SUB };
+    module.exports = { filterPapers, resolveSubFromTrack, groupPapers, venueGroupName, matchesVenueFilter, TRACK_TO_SUB };
   }
   if (typeof document === 'undefined') return;
 
@@ -208,6 +229,7 @@
   const domainTabs = document.querySelector('#paper-domain-tabs');
   const subTabs = document.querySelector('#paper-sub-tabs');
   const evTabs = document.querySelector('#paper-evidence-tabs');
+  const venueSelect = document.querySelector('#paper-venue');
   const sortGroup = document.querySelector('#paper-sort');
   const viewGroup = document.querySelector('#paper-view');
   const methodRow = document.querySelector('#paper-methods-row');
@@ -239,6 +261,8 @@
       search: el.dataset.search || '',
       domain: el.dataset.domain || '',
       sub: el.dataset.sub || resolveSubFromTrack(el.dataset.track || ''),
+      venue: el.dataset.venue || '',
+      venueGroup: el.dataset.venueGroup || venueGroupName(el.dataset.venue || ''),
       evidence: (el.dataset.evidence || '').toUpperCase(),
       score: parseScore(el.dataset.score),
       tier: el.dataset.tier || '',
@@ -254,12 +278,14 @@
   const allSubs = new Set(papers.map((p) => p.sub).filter(Boolean));
   const allMethods = new Set(papers.flatMap((p) => p.methods));
   const allEvs = new Set(papers.map((p) => p.evidence).filter(Boolean));
+  const allVenueGroups = new Set(papers.map((p) => p.venueGroup).filter(Boolean));
 
   const state = {
     domain: '',
     sub: '',
     tag: '',
     ev: '',
+    venue: '',
     q: '',
     sort: 'desc',
     view: 'grouped',
@@ -289,6 +315,16 @@
   if (qTag && allMethods.has(qTag)) state.tag = qTag;
   const qEv = (params.get('ev') || '').trim().toUpperCase();
   if (qEv && allEvs.has(qEv)) state.ev = qEv;
+  const qVenue = (params.get('venue') || '').trim();
+  if (qVenue) {
+    if (qVenue === '__any__' || qVenue.toLowerCase() === 'any') {
+      if (allVenueGroups.size > 0) state.venue = '__any__';
+    } else {
+      const qvg = venueGroupName(qVenue);
+      const matchedVg = Array.from(allVenueGroups).find((g) => g.toLocaleLowerCase() === qvg.toLocaleLowerCase());
+      if (matchedVg) state.venue = matchedVg;
+    }
+  }
   const qSort = params.get('sort');
   if (qSort === 'asc' || qSort === 'score_desc') state.sort = qSort;
   const qView = params.get('view');
@@ -356,6 +392,7 @@
       domain: state.domain,
       sub: state.sub,
       evidence: state.ev,
+      venue: state.venue,
       order: state.sort,
     });
     const counts = new Map();
@@ -418,6 +455,9 @@
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
     }
+    if (venueSelect) {
+      venueSelect.value = state.venue;
+    }
     if (sortGroup) {
       if (sortGroup.tagName === 'SELECT') {
         sortGroup.value = state.sort;
@@ -436,12 +476,17 @@
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
     }
-    // Highlight active method chip on every card
+    // Highlight active method chip & venue badge on every card
     for (const p of papers) {
       p.el.querySelectorAll('.method-chip[data-method]').forEach((chip) => {
         const active = state.tag && chip.dataset.method === state.tag;
         chip.classList.toggle('is-active', Boolean(active));
         chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      p.el.querySelectorAll('.badge-venue[data-venue-filter]').forEach((badge) => {
+        const active = state.venue && state.venue !== '__any__' && badge.dataset.venueFilter === state.venue;
+        badge.classList.toggle('is-active', Boolean(active));
+        badge.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
     }
   }
@@ -452,6 +497,7 @@
     if (state.sub) next.set('sub', state.sub);
     if (state.tag) next.set('tag', state.tag);
     if (state.ev) next.set('ev', state.ev);
+    if (state.venue) next.set('venue', state.venue);
     if (state.q.trim()) next.set('q', state.q.trim());
     if (state.sort === 'asc' || state.sort === 'score_desc') next.set('sort', state.sort);
     if (state.view !== 'grouped') next.set('view', state.view);
@@ -591,11 +637,12 @@
       sub: state.sub,
       tag: state.tag,
       evidence: state.ev,
+      venue: state.venue,
       order: state.sort,
     });
 
     const hasActiveFilter = Boolean(
-      state.domain || state.sub || state.tag || state.ev || state.q.trim() || state.sort !== 'desc'
+      state.domain || state.sub || state.tag || state.ev || state.venue || state.q.trim() || state.sort !== 'desc'
     );
     const shouldGroup = state.view === 'grouped' && !state.sub && !state.q.trim() && !state.tag;
 
@@ -622,6 +669,7 @@
         parts.push(meta.short);
       }
       if (state.ev) parts.push(`证据 ${state.ev} 级`);
+      if (state.venue) parts.push(state.venue === '__any__' ? '仅看顶会' : `顶会：${state.venue}`);
       if (state.tag) parts.push(`方法：${state.tag}`);
       if (state.q.trim()) parts.push(`"${state.q.trim()}"`);
       if (state.sort === 'score_desc') parts.push('推荐分高→低');
@@ -642,6 +690,7 @@
     state.sub = '';
     state.tag = '';
     state.ev = '';
+    state.venue = '';
     state.q = '';
     state.sort = 'desc';
     state.expandedGroups.clear();
@@ -674,6 +723,13 @@
       const btn = e.target.closest('[data-ev]');
       if (!btn) return;
       state.ev = btn.dataset.ev || '';
+      render();
+    });
+  }
+
+  if (venueSelect) {
+    venueSelect.addEventListener('change', () => {
+      state.venue = venueSelect.value || '';
       render();
     });
   }
@@ -744,6 +800,15 @@
         else state.collapsedSmallGroups.add(key);
       }
       render();
+      return;
+    }
+    const venueBadge = e.target.closest('.badge-venue[data-venue-filter]');
+    if (venueBadge) {
+      const vg = venueBadge.dataset.venueFilter || '';
+      if (vg) {
+        state.venue = state.venue === vg ? '' : vg;
+        render();
+      }
       return;
     }
     const methodChip = e.target.closest('.method-chip[data-method]');

@@ -15,6 +15,7 @@
     "domain:agent",
     "sub:eval",
     "evidence:A",
+    "venue:ICLR 2026",
     "Containerized Environment",
     "Executable Verification",
     "Natural-Language Instructions",

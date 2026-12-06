@@ -15,6 +15,7 @@
     "domain:agent",
     "sub:harness",
     "evidence:A",
+    "venue:NeurIPS 2026",
     "Interactive Rollouts",
     "Executable Verifiers",
     "Synthetic Task Generation",

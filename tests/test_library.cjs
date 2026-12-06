@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { filterPapers, resolveSubFromTrack, groupPapers } = require('../web/library.js');
+const { filterPapers, resolveSubFromTrack, groupPapers, venueGroupName } = require('../web/library.js');
 
 const papers = [
   {
@@ -100,4 +100,32 @@ assert.deepEqual(
   filterPapers(scored, { order: 'asc' }).map((p) => p.slug),
   ['d0-top', 'd0-tie', 'd1-high', 'd1-low', 'd2-none'],
 );
-console.log('Paper search, two-tier taxonomy, method tags, grouping, score & date ordering, and input stability verified');
+
+// Venue grouping & filtering (e.g. ICLR 2026 matches ICLR 2026 / Oral / Spotlight, not Workshop or ICML)
+assert.equal(venueGroupName('ICLR 2026 Oral'), 'ICLR 2026');
+assert.equal(venueGroupName('ICLR 2026 Spotlight'), 'ICLR 2026');
+assert.equal(venueGroupName('ICLR 2026'), 'ICLR 2026');
+assert.equal(venueGroupName('ICLR 2026 RSI Workshop Oral'), 'ICLR 2026 RSI Workshop');
+assert.equal(venueGroupName('EMNLP 2026 Findings'), 'EMNLP 2026');
+
+const venued = [
+  { slug: 'v-oral', date: '2026-12-06', venue: 'ICLR 2026 Oral', venueGroup: 'ICLR 2026', search: 'iclr', domain: 'rsi', sub: 'model', evidence: 'A', methods: [], tags: [] },
+  { slug: 'v-spot', date: '2026-12-05', venue: 'ICLR 2026 Spotlight', venueGroup: 'ICLR 2026', search: 'iclr', domain: 'rsi', sub: 'harness', evidence: 'A', methods: [], tags: [] },
+  { slug: 'v-plain', date: '2026-12-04', venue: 'ICLR 2026', venueGroup: 'ICLR 2026', search: 'iclr', domain: 'ai', sub: 'reasoning', evidence: 'A', methods: [], tags: [] },
+  { slug: 'v-ws', date: '2026-12-03', venue: 'ICLR 2026 RSI Workshop Oral', venueGroup: 'ICLR 2026 RSI Workshop', search: 'ws', domain: 'rsi', sub: 'verifier', evidence: 'A', methods: [], tags: [] },
+  { slug: 'v-icml', date: '2026-12-02', venue: 'ICML 2026', venueGroup: 'ICML 2026', search: 'icml', domain: 'ai', sub: 'architecture', evidence: 'A', methods: [], tags: [] },
+  { slug: 'v-none', date: '2026-12-01', venue: '', venueGroup: '', search: 'preprint', domain: 'agent', sub: 'memory', evidence: 'B', methods: [], tags: [] },
+];
+assert.deepEqual(
+  filterPapers(venued, { venue: '__any__' }).map((p) => p.slug),
+  ['v-oral', 'v-spot', 'v-plain', 'v-ws', 'v-icml'],
+);
+assert.deepEqual(
+  filterPapers(venued, { venue: 'ICLR 2026' }).map((p) => p.slug),
+  ['v-oral', 'v-spot', 'v-plain'],
+);
+assert.deepEqual(
+  filterPapers(venued, { venue: 'ICLR 2026 RSI Workshop' }).map((p) => p.slug),
+  ['v-ws'],
+);
+console.log('Paper search, two-tier taxonomy, venue filtering, method tags, grouping, score & date ordering, and input stability verified');

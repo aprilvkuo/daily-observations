@@ -15,6 +15,7 @@
     "domain:rsi",
     "sub:model",
     "evidence:A",
+    "venue:COLM 2026",
     "Long-CoT SFT",
     "math-verify",
     "Backtracking",

@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import shutil
 from zoneinfo import ZoneInfo
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 try:
     from scripts.reading import render_reading, render_toc
@@ -126,14 +126,26 @@ def paper_scorecard(a):
         f'</section>'
     )
 
+def _venue_from_tags(tags):
+    for t in tags or []:
+        if isinstance(t, str) and t.startswith('venue:'):
+            val = t.split(':', 1)[1].strip()
+            if val:
+                return val
+    return ''
+
+def _venue_group(venue):
+    return re.sub(r'\s+(?:Best Paper|Oral|Spotlight|Findings)$', '', str(venue or '').strip(), flags=re.I).strip()
+
 def paper_metadata(a):
     if not is_paper(a): return ''
     p=a.get('paper',{});escape=html.escape;arxiv=p.get('arxiv_id')
+    venue=_venue_from_tags(a.get('tags',[]))
     links=[('原文 ↗',p.get('url') or (f'https://arxiv.org/abs/{arxiv}' if arxiv else None)),
            ('PDF ↗',p.get('pdf_url') or (f'https://arxiv.org/pdf/{arxiv}' if arxiv else None)),
            ('代码 ↗',p.get('code_url'))]
     fields=''
-    for label,value in [('论文',p.get('title')),('作者',' · '.join(p.get('authors',[]))),('发表日期',p.get('published')),('arXiv',arxiv)]:
+    for label,value in [('论文',p.get('title')),('发表会议',venue),('作者',' · '.join(p.get('authors',[]))),('发表日期',p.get('published')),('arXiv',arxiv)]:
         if value: fields+=f'<div><dt>{label}</dt><dd>{escape(value)}</dd></div>'
     abstract=f'<details><summary>原文摘要</summary><p>{escape(p["abstract"])}</p></details>' if p.get('abstract') else ''
     resources=''.join(f'<a href="{escape(url,quote=True)}" rel="noreferrer">{label}</a>' for label,url in links if url)
@@ -185,7 +197,17 @@ def build_articles(root,out,base,shell,markdown):
         rendered,outline=render_reading(a['markdown'])
         kind='论文解读' if is_paper(a) else '专题研究';collection='papers' if is_paper(a) else 'studies'
         date_label='解读日期' if is_paper(a) else '发布于'
-        tags=''.join('<span class="tag">'+html.escape(t)+'</span>' for t in a.get('tags',[]))
+        tag_parts=[]
+        for t in a.get('tags',[]):
+            if isinstance(t,str) and t.startswith('venue:'):
+                v_label=t.split(':',1)[1].strip()
+                if v_label:
+                    vg=_venue_group(v_label)
+                    award_cls=' is-award' if re.search(r'\b(?:Best Paper|Oral|Spotlight)\b',v_label,re.I) else ''
+                    tag_parts.append(f'<a class="tag tag-venue{award_cls}" href="../papers.html?venue={quote(vg)}">{html.escape(v_label)}</a>')
+            else:
+                tag_parts.append('<span class="tag">'+html.escape(t)+'</span>')
+        tags=''.join(tag_parts)
         summary='<p class="article-summary">'+html.escape(a['summary'])+'</p>' if a.get('summary') else ''
         body=f'<main class="article reading"><a class="eyebrow" href="../{collection}.html">← {kind}</a><h1>{html.escape(a["title"])}</h1><div class="meta">{date_label} {a["date"]} · {category} · {kind}</div>{summary}<div class="tags">{tags}</div>{paper_metadata(a)}{paper_scorecard(a)}<div class="downloads"><a href="{slug}.md">Markdown ↓</a><a href="{slug}.json">JSON ↓</a></div><div class="reading-layout">{render_toc(outline)}<article>{rendered}</article></div><a class="back-top" href="#main-content">返回顶部 ↑</a></main><script src="../assets/reading.js" defer></script>'
         (out/'articles'/(slug+'.html')).write_text(shell(a['title'],body,base,'../'))

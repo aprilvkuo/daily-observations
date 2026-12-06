@@ -15,6 +15,7 @@
     "domain:agent",
     "sub:harness",
     "evidence:B",
+    "venue:ICML 2026",
     "Mutual Information",
     "In-Batch Cross-Scoring",
     "SNR-Aware Filtering",

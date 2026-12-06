@@ -15,6 +15,7 @@
     "domain:agent",
     "sub:eval",
     "evidence:A",
+    "venue:ICML 2026",
     "Multi-Agent Orchestration",
     "Context Isolation",
     "Executable Environment",

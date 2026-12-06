@@ -12,9 +12,10 @@
   },
   "content_type": "paper",
   "tags": [
-    "domain:rsi",
-    "sub:model",
+    "domain:ai",
+    "sub:architecture",
     "evidence:A",
+    "venue:ICML 2026",
     "Unbiased Gradient Estimation",
     "Stochastic Rounding",
     "MicroScaling FP4",

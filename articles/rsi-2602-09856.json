@@ -15,6 +15,7 @@
     "domain:agent",
     "sub:harness",
     "evidence:A",
+    "venue:NeurIPS 2026",
     "Renderable Code Generation",
     "Visual-Feedback Revision",
     "Render-Aware RL",

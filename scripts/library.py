@@ -60,8 +60,25 @@ TRACK_TO_SUB = {
     'L6': 'verifier',
 }
 
-STRUCTURED_PREFIXES = ('domain:', 'sub:', 'evidence:', 'track:')
+STRUCTURED_PREFIXES = ('domain:', 'sub:', 'evidence:', 'track:', 'venue:')
 METHOD_PREVIEW_LIMIT = 12
+VENUE_TIER_SUFFIX_RE = re.compile(r'\s+(?:Best Paper|Oral|Spotlight|Findings)$', re.I)
+
+
+def paper_venue(tags):
+    for tag in tags:
+        if isinstance(tag, str) and tag.startswith('venue:'):
+            val = tag.split(':', 1)[1].strip()
+            if val:
+                return val
+    return ''
+
+
+def venue_group_name(venue):
+    v = str(venue or '').strip()
+    if not v:
+        return ''
+    return VENUE_TIER_SUFFIX_RE.sub('', v).strip()
 
 
 def paper_track(tags):
@@ -162,6 +179,8 @@ def paper_cards(articles, interactive=False):
         sub = paper_sub(a)
         evidence = paper_evidence(tags)
         track = paper_track(tags)
+        venue = paper_venue(tags)
+        venue_group = venue_group_name(venue)
         methods = paper_methods(tags)
         score, tier = paper_score(a)
         domain_label = DOMAIN_LABELS.get(domain, '')
@@ -173,6 +192,8 @@ def paper_cards(articles, interactive=False):
             CATEGORIES[a['category']],
             domain_label,
             sub_label,
+            venue,
+            venue_group,
             p.get('title', ''),
             p.get('arxiv_id', ''),
             *p.get('authors', []),
@@ -185,6 +206,17 @@ def paper_cards(articles, interactive=False):
             badge_parts.append(f'<span class="paper-badge badge-domain">{html.escape(domain_label)}</span>')
         if sub_short:
             badge_parts.append(f'<span class="paper-badge badge-sub">{html.escape(sub_short)}</span>')
+        if venue:
+            award_cls = ' is-award' if re.search(r'\b(?:Best Paper|Oral|Spotlight)\b', venue, re.I) else ''
+            if interactive:
+                badge_parts.append(
+                    f'<button type="button" class="paper-badge badge-venue{award_cls}"'
+                    f' data-venue-filter="{html.escape(venue_group, quote=True)}"'
+                    f' title="按顶会筛选：{html.escape(venue_group, quote=True)}"'
+                    f' aria-pressed="false">{html.escape(venue)}</button>'
+                )
+            else:
+                badge_parts.append(f'<span class="paper-badge badge-venue{award_cls}">{html.escape(venue)}</span>')
         if evidence:
             badge_parts.append(
                 f'<span class="paper-badge badge-ev badge-ev-{evidence.lower()}">证据 {html.escape(evidence)}</span>'
@@ -214,6 +246,8 @@ def paper_cards(articles, interactive=False):
             f' data-search="{html.escape(search.casefold(), quote=True)}"'
             f' data-domain="{html.escape(domain, quote=True)}"'
             f' data-sub="{html.escape(sub, quote=True)}"'
+            f' data-venue="{html.escape(venue, quote=True)}"'
+            f' data-venue-group="{html.escape(venue_group, quote=True)}"'
             f' data-evidence="{html.escape(evidence, quote=True)}"'
             f' data-score="{score_attr}"'
             f' data-tier="{html.escape(tier, quote=True)}"'
@@ -263,18 +297,25 @@ def render_library_controls(papers):
     sub_counts = {}
     ev_counts = {}
     method_counts = {}
+    venue_group_counts = {}
+    venue_total = 0
 
     for a in papers:
+        tags = a.get('tags', [])
         dom = paper_domain(a)
         sub = paper_sub(a)
-        ev = paper_evidence(a.get('tags', []))
+        ev = paper_evidence(tags)
+        vg = venue_group_name(paper_venue(tags))
         if dom:
             domain_counts[dom] = domain_counts.get(dom, 0) + 1
         if sub:
             sub_counts[(dom, sub)] = sub_counts.get((dom, sub), 0) + 1
         if ev:
             ev_counts[ev] = ev_counts.get(ev, 0) + 1
-        for m in paper_methods(a.get('tags', [])):
+        if vg:
+            venue_total += 1
+            venue_group_counts[vg] = venue_group_counts.get(vg, 0) + 1
+        for m in paper_methods(tags):
             method_counts[m] = method_counts.get(m, 0) + 1
 
     # Row 1: Domain pills (only show populated domains so current corpus stays focused)
@@ -307,7 +348,7 @@ def render_library_controls(papers):
                     f'{html.escape(short)} <span class="pill-count">{cnt}</span></button>'
                 )
 
-    # Row 3: Search + Evidence + Sort + View
+    # Row 3: Search + Evidence + Venue + Sort + View
     ev_btns = [
         '<button type="button" class="seg-btn is-active" data-ev="" aria-pressed="true">全部</button>',
         '<button type="button" class="seg-btn" data-ev="A" aria-pressed="false">A 级</button>',
@@ -315,6 +356,16 @@ def render_library_controls(papers):
     ]
     if ev_counts.get('C', 0) > 0:
         ev_btns.append('<button type="button" class="seg-btn" data-ev="C" aria-pressed="false">C 级</button>')
+
+    venue_opts = ['<option value="" selected>全部来源</option>']
+    if venue_total > 0:
+        venue_opts.append(f'<option value="__any__">仅看顶会 ({venue_total})</option>')
+        for vg, cnt in sorted(venue_group_counts.items(), key=lambda kv: (-kv[1], kv[0].casefold())):
+            venue_opts.append(f'<option value="{html.escape(vg, quote=True)}">{html.escape(vg)} ({cnt})</option>')
+    venue_select_html = (
+        f'<select id="paper-venue" class="sort-select venue-select" aria-label="顶会筛选">'
+        f'{"".join(venue_opts)}</select>'
+    )
 
     # Row 4: Method tag chips sorted by frequency
     sorted_methods = sorted(method_counts.items(), key=lambda kv: (-kv[1], kv[0].casefold()))
@@ -356,6 +407,7 @@ def render_library_controls(papers):
         '<input id="paper-search" type="search" placeholder="搜索标题、摘要、作者、arXiv 或方法…" autocomplete="off"></label>'
         '<div class="toolbar-controls">'
         f'<div id="paper-evidence-tabs" class="segmented" role="group" aria-label="证据等级">{"".join(ev_btns)}</div>'
+        f'{venue_select_html}'
         '<select id="paper-sort" class="sort-select" aria-label="排序方式">'
         '<option value="desc" selected>最新在前</option>'
         '<option value="score_desc">推荐分高→低</option>'

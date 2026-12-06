@@ -15,6 +15,7 @@
     "domain:ai",
     "sub:alignment",
     "evidence:A",
+    "venue:EMNLP 2026 Findings",
     "Entropy Gating",
     "Top-K Entropy",
     "Token-level Loss Reweighting",

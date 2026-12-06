@@ -15,6 +15,7 @@
     "domain:agent",
     "sub:memory",
     "evidence:A",
+    "venue:ICML 2026",
     "Semantic Compression",
     "Multi-view Indexing",
     "Intent-Aware Retrieval",

@@ -15,6 +15,7 @@
     "domain:rsi",
     "sub:data",
     "evidence:A",
+    "venue:ICML 2026",
     "Agent-native Data",
     "Agentic Mid-training",
     "Action-Observation Loop",

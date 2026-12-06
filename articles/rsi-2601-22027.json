@@ -15,6 +15,7 @@
     "domain:agent",
     "sub:eval",
     "evidence:A",
+    "venue:ACL 2026",
     "User Simulation",
     "Tool Calling",
     "Stateful Environment",
