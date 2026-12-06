@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2507-19457",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T14:05:15+08:00",
+  "title": "GEPA：用自然语言反思把提示词进化做成低样本优化器",
+  "summary": "GEPA 用自然语言反思、模块级轨迹反馈与 Pareto 提示进化，在低 rollout 预算下优化复合 LLM 系统；作者报告其优于 GRPO 与 MIPROv2，但完整实验和独立复现仍待核验。",
+  "markdown": "# GEPA：用自然语言反思把提示词进化做成低样本优化器\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。论文/作者自报的核心主张是：相比把 LLM 系统适配为只接受稀疏标量奖励的 RL 训练，利用可读轨迹与自然语言反思进化 prompt，可以用更少 rollout 获得更高任务表现。外部信号显示其已获 ICLR 2026 Oral 且代码公开，但材料中暂无公开审稿评分与独立复现证据。\n\n## 核心问题与创新性\n\n论文/作者自报：当前 LLM 下游适配常走 RLVR / GRPO 路线，把最终结果压成 end-of-rollout 的标量 reward，再用 policy gradient 更新权重；作者认为这条路线样本效率低，常见工作需要数千乃至数万 rollout，而真实 Agent、工具调用型系统一次 rollout 可能很贵，甚至无法微调最大或最强模型的权重。\n\n本文的增量不是单纯“再搜一遍 prompt”，而是把复合 AI 系统看作可演化的 prompt 集合：在冻结模型权重 Θ 的前提下，只优化各语言模块的系统提示与 few-shot 指令 Π。论文/作者自报称，GEPA 将三类机制合并为一个优化器：**Reflective Prompt Mutation**、**Pareto-based Candidate Selection** 与 **genetic / crossover 式候选继承**。相对于材料中提到的前序基线 MIPROv2，以及 GRPO 这类 RL 方法，它强调的是从轨迹文本中抽取高层规则，而不是从稀疏分数中估计梯度。\n\n我们的分析推断：这项工作的真正卖点是“反馈介质”的改变——把 reasoning、tool calls、tool outputs、编译器错误等可读中间状态变成学习信号。它更像是为 Agent harness 增加了一层可解释、低样本的元优化回路，而不是提出新的基础模型训练范式。\n\n## 方法与核心机制\n\n论文/作者自报：系统被形式化为 Φ = (M, C, X, Y)，其中 M 是一组 LLM 模块，C 是任意控制流，每个模块包含 prompt π、冻结权重 θ、输入输出 schema。优化目标是在 rollout 预算 B 内最大化任务指标 μ 的期望表现；GEPA 只改 ΠΦ，保持 ΘΦ 固定。\n\n核心流程可拆为以下几步：\n\n1. **数据切分**：把 D_train 分成 D_feedback 与 D_pareto，前者用于生成反思和 minibatch 验证，后者用于维护跨任务实例的 Pareto 表现向量。\n2. **候选初始化**：候选池 P 从原始系统 Φ 开始，每个候选是一套完整 prompt 配置。\n3. **候选选择**：SelectCandidate 对每个任务实例取当前最优分数，收集在该实例上达到最优的候选；剔除被支配候选后，按候选出现在 Pareto 前沿中的频次 f[Φ] 概率采样，而不是总是贪心选全局最佳。\n4. **反思式变异**：选定候选与模块 j 后，从 minibatch 收集 feedback、scores、traces，调用 μ_f 生成模块级自然语言反馈，再由 LLM 执行 UpdatePrompt，产出新 prompt π′。\n5. **门控评估**：只在 minibatch 平均分 σ′ 优于原候选 σ 时，才把新候选加入池，并在完整 D_pareto 上重新评估。\n6. **返回策略**：预算耗尽后，返回在 D_pareto 上平均得分最高的候选。\n\n算法图中还提到 **System Aware Merge** 作为候选生成策略之一，但本次材料只给出名称与图示位置，未展开其完整细节，因此不应据此臆测其 merge 公式或实现。\n\n我们的分析推断：Pareto 选择是这个方法避免局部最优的关键工程点；minibatch 门控则像一种低成本筛选器，把昂贵评估留给“看起来变好”的候选。不过，该设计也把优化效果强绑定到反馈函数 μ_f 与 D_pareto 的覆盖面。\n\n## 实验结果与证据核查\n\n论文/作者自报：实验覆盖 6 类任务：HotpotQA 多跳推理、AIME 与 LiveBench-Math 数学、IFBench 指令遵循、PUPA 隐私感知委托、HoVer 检索增强验证；模型包括 Qwen3 8B 与 GPT-4.1 Mini。摘要与引言给出的主要数值包括：GEPA 平均优于 GRPO 6%，最高优 20%，同时使用最多 35x 更少 rollout；GRPO 对比口径为 24,000 rollouts。相对 MIPROv2，作者称 GEPA 超过 10%，并给出 AIME-2025 上 +12% accuracy 的例子；引言还写作 +13% aggregate gains，约为 MIPROv2 +5.6% 的两倍多。Figure 1 针对 HotpotQA 与 IFBench 的 Qwen3 8B 展示学习曲线，并用星号标出 held-out set 表现。\n\n论文/作者还自报：GEPA 可作为 inference-time search strategy 用于 NPUEval 与 KernelBench 的代码优化，并用于 Sec 5.2 的 adversarial prompt search；但本次材料未给出这些方向的数值结果，不能据此判断效果幅度。\n\n外部交叉证据：输入材料给出 Venue 为 ICLR 2026 Oral，OpenReview 条目同样显示 ICLR 2026 Oral；PwC 重建版给出 conference=ICLR 2026、official_code=True、repo_count=1、successor_papers=0、award=无；OpenAlex 记录 cited_by=853；alphaXiv 与外部引用数字段给出 1103；PwC 口径为 citations=782。HuggingFace 信号显示 upvotes=36、githubStars=7710，并有 models/datasets/spaces=2/2/1。官方代码仓库为 `https://github.com/gepa-ai/gepa`，项目页为 `https://gepa-ai.github.io/gepa/`。\n\n我们的分析推断：引用数在 782、853、1103 之间不一致，说明各平台统计口径不同，不能简单合并为单一权威数字；高星标和高引用说明关注度强，但不等同于独立复现成功。材料显示官方代码存在且产物较活跃，这明显降低了复现门槛；但 successor_papers=0 与“未见独立复现”也意味着目前证据仍主要来自作者实验。\n\n## 灌水风险与实验漏洞\n\n第一，**信息条件可能不等价**。GEPA 明确使用 μ_f 和轨迹文本，而 GRPO 被描述为使用稀疏标量 reward；如果 GRPO 基线没有消费同等结构化反馈，那么比较结果更像是“丰富语言反馈 vs 标量反馈”的系统级差异，而不只是优化算法差异。材料提到 reward 函数内部信息如 compiler error messages 在被压成标量前可用，这正是 GEPA 的优势来源，也可能成为公平性争议点。\n\n第二，**成本口径尚不完整**。摘要强调 rollout 数少，但反思式 prompt 更新本身要调用 LLM，Pareto 评估也要反复跑 D_pareto。材料没有给出 token 成本、API 费用、wall-clock time 或反思调用次数的完整披露，因此“35x fewer rollouts”不能直接等同于“35x 更便宜”。\n\n第三，**完整消融与泛化边界待核验**。正文节选展示了算法、部分图示和引言结果，但本次材料不足以核验完整消融：例如去掉 Pareto selection、去掉 reflection、去掉 System Aware Merge 后各自影响如何；也没有看到跨模型规模、跨任务长度、不同 verifier 噪声下的系统实验。\n\n第四，**公开审稿证据不足**。材料中暂无公开审稿记录：OpenReview 只给出 venue=ICLR 2026 Oral 与 ratings=无公开评分。Oral 是强录用信号，但不能替代可审阅的 weaknesses 列表。\n\n第五，**版本与元数据需谨慎**。输入材料给出发布日期 2026-04-24，而正文节选显示 arXiv:2507.19457v2 [cs.CL] 14 Feb 2026；输入“作者”字段与正文节选题名页出现的作者名单也不完全一致。正式引用时应以 arXiv 最新版本页面为准。\n\n## 可落地技术点与启发\n\n对 RSI / Agent 工程而言，最直接可复用的是这套 harness 模式：不改底座模型权重，保留模块边界，记录每次执行的 prompt、reasoning、tool calls、tool outputs 和 evaluator 反馈，再把失败轨迹转化为 prompt 修订建议。这种设计适合工具链昂贵、模型不可微调、但任务有可验证指标的场景。\n\n第二，**Pareto candidate pool** 可以作为 Agent 自改进系统的记忆结构：不为每个实例只保留一个“全局最佳”，而是保留在不同实例上表现最优、且互不支配的提示配置；采样时按 Pareto 出现频次偏向通用候选，同时保留多样性。这对多任务 Agent、检索问答、代码生成流水线都有工程价值。\n\n第三，**minibatch 门控 + 全量 Pareto 验证** 是一个实用的预算控制模板：先用小样本筛掉明显变差的 prompt 变异，再对有希望者做完整验证。实际部署时应额外隔离 D_feedback 与验证集，监控 prompt 是否过拟合 evaluator rubric 或 unit tests。\n\n第四，对代码优化与 verifier-driven 系统，材料把 NPUEval、KernelBench 作为 inference-time search 方向，并提到 evaluator metadata 可包含 code unit tests。可借鉴的思路是把编译器报错、测试结果、执行轨迹保留为文本反馈，而不是只把 pass/fail 交给搜索器。\n\n局限在于：GEPA 需要高质量 metrics、可序列化轨迹和可靠的反馈函数；如果任务奖励主观、反馈噪声大，或工具输出不可记录，收益可能显著下降。\n\n## 来源\n\n- 原文摘要页：https://arxiv.org/abs/2507.19457\n- PDF：https://arxiv.org/pdf/2507.19457.pdf\n- 官方代码仓库：https://github.com/gepa-ai/gepa\n- OpenReview：https://openreview.net/forum?id=RQm2KQTM5r\n- alphaXiv：https://www.alphaxiv.org/abs/2507.19457\n- 项目页：https://gepa-ai.github.io/gepa/\n- HuggingFace、Papers with Code（HF 重建版）统计来自输入材料；材料未提供可核验的对应页面直链。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:rsi",
+    "sub:harness",
+    "evidence:A",
+    "venue:ICLR 2026 Oral",
+    "Reflective Prompt Mutation",
+    "Evolutionary Search",
+    "Pareto Frontier",
+    "Natural-Language Feedback",
+    "System-Aware Merge"
+  ],
+  "recommendation": {
+    "total": 79,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 42,
+    "rubric_score": 37,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×5(+4)"
+      },
+      "credibility": {
+        "score": 20,
+        "max": 20,
+        "reason": "顶会精选/奖项:ICLR 2026 Oral(+14)；含held-out/OOD或榜单验证(+4)；高外部引用(1103)(+6)"
+      },
+      "community": {
+        "score": 10,
+        "max": 10,
+        "reason": "5个独立平台交叉(+4)；强社区关注(stars=7710,upvotes=36)(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 16,
+        "max": 20,
+        "reason": "把自然语言反思、模块级轨迹反馈与实例级 Pareto 候选选择组合成低 rollout 的复合系统提示优化器，相对 GRPO 与 MIPROv2 的对比有明确非平凡增量，但组件并非全新范式。"
+      },
+      "rigor": {
+        "score": 8,
+        "max": 15,
+        "reason": "材料给出六任务、两类模型、GRPO/MIPROv2 基线和 held-out 标记，但仅局部正文可核验，且缺公开审稿评分、完整消融、成本口径与独立复现。"
+      },
+      "practicality": {
+        "score": 13,
+        "max": 15,
+        "reason": "官方代码与冻结权重、只改 prompt 的 harness 模式便于接入 Agent/RSI 工作流，但依赖可验证指标和反馈函数设计。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2507.19457",
+    "title": "GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning",
+    "authors": [
+      "Lakshya A Agrawal",
+      "Shangyin Tan",
+      "Dilara Soylu",
+      "Noah Ziems",
+      "Rishi Khare",
+      "Krista Opsahl-Ong",
+      "Arnav Singhvi",
+      "Herumb Shandilya",
+      "Michael J Ryan",
+      "Meng Jiang",
+      "Christopher Potts",
+      "Koushik Sen"
+    ],
+    "published": "2026-04-24",
+    "url": "https://arxiv.org/abs/2507.19457",
+    "pdf_url": "https://arxiv.org/pdf/2507.19457.pdf",
+    "code_url": "https://github.com/gepa-ai/gepa"
+  }
+}

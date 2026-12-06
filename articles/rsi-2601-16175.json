@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2601-16175",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T14:15:13+08:00",
+  "title": "测试时继续训练：面向单次发现的 RL 搜索",
+  "summary": "TTT-Discover在测试时对单个科学问题做RL继续训练，并用偏向最优解的复用机制搜索；材料显示多任务SOTA与代码公开，但完整实验仍待核验。",
+  "markdown": "# 测试时继续训练：面向单次发现的 RL 搜索\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。论文/作者自报提出 TTT-Discover：在测试时对 LLM 针对单个科学问题做 RL 继续训练，并用偏向最优解的复用机制，把 test-time scaling 从“冻结模型多采样”推进到“边搜索边改权重”；外部信号支持其 ICML 2026 Spotlight 与代码公开，但独立复现和完整消融仍有限。\n\n## 核心问题与创新性\n\n论文/作者自报的核心问题是：能否让 AI 在测试阶段不只是“多试几次”，而是围绕当前科学问题继续学习，从而发现新的 state of the art。作者把 AlphaEvolve 一类方法归为“冻结 LLM + 提示搜索”：过去的尝试可以通过 prompt、buffer 或 evolutionary search 反馈给模型，但模型权重不变；TTT-Discover 则把测试问题定义成一个单问题环境，在其中执行 reinforcement learning。\n\n真正的增量不在“测试时训练”四个字本身，而在作者对 discovery task 的目标重构：标准 RL 通常追求期望奖励最大化和可反复部署的 policy；这里只要一个最佳解，policy 只是产出该解的工具，而且不要求泛化到其他问题。论文/作者自报因此设计了偏向高 promising solutions 的 `reuse` 与 `train` 子程序。\n\n我们的分析推断：这是一个面向科学发现场景的 test-time RL 范式整合与再设计，创新强度较高，但并非无前史。正文节选明确提到 EvoTune、MiGrATe、ThetaEvolve 等并发工作共享高层思想，其中 ThetaEvolve 最接近；因此应把它看作“单问题、best-of-one 导向的在线训练机制”，而不是完全凭空出现的新范式。\n\n## 方法与核心机制\n\n论文/作者自报的形式化很清楚：问题由文本描述 `d` 给出一个环境，候选解是 state `s`，连续奖励为 `R(s)`，当前最佳已知解为 `s_sota`，发现事件定义为 `R(s) > r_sota`。动作 `a` 通常是代码加可选 thinking tokens；环境解析代码，数学任务还会执行代码，无效解奖励为 0。\n\n主流程可压缩为四步：\n\n1. 从问题描述构建 reward 与 transition：`R, T = get_env(d)`；\n2. 维护历史 buffer `ℳ`，初始为空解 `<empty>`；\n3. 每轮从 `reuse(ℳ)` 采样初始 state 与 context，由当前权重 `θ_i` 生成动作，执行后得到 `s'_i` 与 `r_i`；\n4. 将本轮经验写入 buffer，并用 `train` 更新权重，最后返回历史最高奖励解，而不是返回训练后的 policy。\n\n论文/作者自报还区分了三类搜索基线：`Best-of-N` 独立采样；`state reuse` 从历史高分解中 warm start，但给低分解保留非平凡概率；`state-action reuse` 进一步把 thinking tokens、中间结果转成自然语言 context，这正是前人常称的 evolutionary search。TTT-Discover 的关键变化是：这些历史不只是改写 prompt，而是成为在线权重更新的训练数据。\n\n正文节选还提到朴素 test-time RL 可直接套用 PPO 或 GRPO，但标准算法优化平均奖励，与“只需一个最佳解”的发现目标不匹配。这是作者主张专用 learning objective 的理论动机。\n\n## 实验结果与证据核查\n\n论文/作者自报覆盖数学、GPU kernel engineering、AtCoder 算法竞赛与单细胞 denoising，并声称“report results for every problem attempted”、几乎所有任务刷新 SOTA，结果经专家或组织者审阅，全部使用 open model `OpenAI gpt-oss-120b`，代码公开，test-time training 通过 `Tinker` API 运行，成本为每题数百美元。\n\n| 任务 / 指标 | 材料中的基线 | TTT-Discover | 证据性质 |\n|---|---:|---:|---|\n| Erdős Min. Overlap ↓ | Best Human 0.380927；Prev. Best AI 0.380924 | 0.380876 | 论文/作者自报 |\n| TriMul A100 runtime ↓ | Haugland (2016) 4531 μs | 2198 μs | 论文/作者自报 |\n| TriMul H100 runtime ↓ | Haugland (2016) 1371 μs | 1161 μs | 论文/作者自报 |\n| AtCoder Heuristic Contest 39 ↑ | Best Human 566,997；Lange et al. (2025) 558,026 | 567,062 | 论文/作者自报 |\n| Single-cell denoising ↑ | Sakana (2024) 0.64 | 0.71 | 论文/作者自报 |\n\n摘要/作者自报另称在 autocorrelation inequality 上取得新 SOTA，但当前节选表格对该数学子项的数值提取不清，故不展开具体数字。GPU kernel 部分作者自报“up to 2× faster than prior art”，与表中 A100 数据方向一致。\n\n外部交叉证据：OpenReview 记录 venue 为 ICML 2026 Spotlight，评分为 `['5', '5', '5', '5']`；OpenAlex 给出 `cited_by=155`，alphaXiv 给出 `citations=162`，PwC 重建版给出 `citations=129`、`official_code=True`、`repo_count=1`、`successor_papers=0`，并标注 conference=ICML 2026、award=无。HuggingFace 信号包括 upvotes=46、githubStars=666，models/datasets/spaces=2/5/0。机构侧，PwC 摘要列 NVIDIA、Stanford University、UC San Diego；正文节选还列 Together AI、Astera Institute。\n\n我们的分析推断：多源引用数口径不一致但同量级，说明论文已有较高关注度；公开代码、Spotlight 和一致高分增强可信度。不过，`repo_count=1`、`successor_papers=0` 与 HF 产物数量有限，说明独立复现生态尚不强。\n\n## 灌水风险与实验漏洞\n\n我们的分析推断，首要限制是证据边界：本文只看到公开摘要与 HTML 正文节选，`reuse` 与 `train` 的完整实现细节、关键消融、超参数和所有任务表格都未完整核验，因此不能把“几乎全部 SOTA”当作完全独立确认的事实。\n\n第二，SOTA 依赖连续可计算 reward：runtime、MSE、test score、上下界等目标清晰，但若 reward proxy 与真实科学价值不一致，方法可能优化执行器或榜单指标。作者自报结果经专家/组织者审阅，但当前材料未给出审阅细节。\n\n第三，算力与预算公平性仍需核验。图中 best-of-N 声称使用相同总采样预算，但 TTT-Discover 包含权重更新、`Tinker` API 调用与每题数百美元成本；与 frozen prompting、AlphaEvolve、ThetaEvolve 比较时，是否统一计入训练、执行反馈、reuse 设计和工程调参成本，节选不足以判断。\n\n第四，污染风险不能忽略。AtCoder 历史竞赛、公开 kernel leaderboard、数学常数问题都可能被预训练语料覆盖；作者没有在材料中给出污染审计。OpenReview 当前只给出 ratings，没有公开 weaknesses 文本，因此本文不引用任何未披露审稿意见。\n\n## 可落地技术点与启发\n\n我们的分析推断，最可直接复用的是“问题即环境”的工程模式：把任务描述、候选解、执行器、连续 reward 和 verifier 封装成闭环，再用 buffer 保存 state、action、context、reward。这一模式适合 kernel 优化、代码竞赛、规则搜索、AutoML、数据分析脚本生成等有自动评分器的场景。\n\n第二，可借鉴的是“高分优先但不灭绝低分”的 reuse 策略。只从最佳解出发容易陷入局部结构，只从空解出发又难利用已有成果；保留低分候选的非零采样概率，是 exploration/exploitation 之间很实用的折中。\n\n第三，对 RSI / Agent 系统的启发是把经验沉淀从 prompt 层推进到权重层：Agent 不只是把历史写进 memory，而是在受控环境中用自身尝试更新策略，并始终保留全局最佳 artifact。但落地时必须加入沙箱执行、版本化候选、预算上限、回滚机制与 reward hacking 检测；若没有可靠 continuous reward，迁移到现实业务或具身任务的门槛会明显升高。\n\n## 来源\n\n- arXiv 原文：https://arxiv.org/abs/2601.16175\n- PDF：https://arxiv.org/pdf/2601.16175.pdf\n- 官方代码仓库：https://github.com/test-time-training/discover\n- OpenReview：https://openreview.net/forum?id=96zNuQrH9Y\n- 项目页：https://test-time-training.github.io/discover/\n- alphaXiv：https://www.alphaxiv.org/abs/2601.16175\n- HuggingFace / PwC / OpenAlex：输入材料提供计数与字段信号，但未提供可直接引用的页面 URL；为避免猜测，此处不列链接。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:rsi",
+    "sub:model",
+    "evidence:A",
+    "venue:ICML 2026 Spotlight",
+    "Test-Time Training",
+    "State-Action Reuse",
+    "Evolutionary Search",
+    "Best-of-N",
+    "Executable State"
+  ],
+  "recommendation": {
+    "total": 79,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 41,
+    "rubric_score": 38,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×7(+4)"
+      },
+      "credibility": {
+        "score": 20,
+        "max": 20,
+        "reason": "顶会精选/奖项:ICML 2026 Spotlight(+14)；含held-out/OOD或榜单验证(+4)；高外部引用(162)(+6)"
+      },
+      "community": {
+        "score": 9,
+        "max": 10,
+        "reason": "5个独立平台交叉(+4)；社区关注(stars=666,upvotes=46)(+3)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 16,
+        "max": 20,
+        "reason": "将测试时搜索推进到单问题在线RL，并把“只求一个最佳解”写入reuse与train目标，但并发工作削弱首创性。"
+      },
+      "rigor": {
+        "score": 10,
+        "max": 15,
+        "reason": "跨四领域、公开代码、专家复核与Spotlight增强可信度，但当前仅见局部正文，完整消融、预算与污染审计待核验。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "公开代码与“问题即环境—buffer复用—在线更新”模式可直接迁移到有可靠连续奖励的Agent工程场景。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2601.16175",
+    "title": "Learning to Discover at Test Time",
+    "authors": [
+      "Mert Yuksekgonul",
+      "Daniel Koceja",
+      "Xinhao Li",
+      "Federico Bianchi",
+      "Jed McCaleb",
+      "Xiaolong Wang",
+      "Jan Kautz",
+      "Yejin Choi",
+      "James Zou",
+      "Carlos Guestrin",
+      "Yu Sun"
+    ],
+    "published": "2026-07-09",
+    "url": "https://arxiv.org/abs/2601.16175",
+    "pdf_url": "https://arxiv.org/pdf/2601.16175.pdf",
+    "code_url": "https://github.com/test-time-training/discover"
+  }
+}

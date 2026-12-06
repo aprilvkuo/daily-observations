@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2505-19590",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T14:13:06+08:00",
+  "title": "用 self-certainty 替代外部奖励：Intuitor 的无监督推理训练",
+  "summary": "在仅基于公开摘要/局部页面核验的前提下，解读 Intuitor 如何用 self-certainty 作为唯一内在奖励替换 GRPO 外部奖励，并评估其数学内域表现、代码 OOD 提升与复现风险。",
+  "markdown": "# 用 self-certainty 替代外部奖励：Intuitor 的无监督推理训练\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。论文试图回答：LLM 能否在没有 gold answer、test case 或外部 verifier 的情况下，仅凭自身内部信号提升复杂推理？证据边界在于：作者自报 Intuitor 在 MATH 训练后于数学内域匹配 GRPO，并在代码 OOD 任务取得相对提升；外部信号确认 ICLR 2026、代码仓库与引用关注，但不等于独立复现。\n\n## 核心问题与创新性\n\n- **论文/作者自报**：当前提升 LLM reasoning 的主流 RL 路线有两类：RLHF 依赖人工偏好标注，成本高且可能引入偏好偏差；RLVR 用可验证奖励替代学习式 reward model，但在数学任务中需要 gold solutions，在代码任务中需要 test suites 与执行环境。作者认为，这使 RLVR 难以扩展到开放式场景，也可能限制从结果奖励向其他任务的迁移。\n\n- **论文/作者自报**：本文提出 Reinforcement Learning from Internal Feedback（RLIF）：模型不依赖外部验证，而是用自身内部状态或计算产生的 intrinsic signal 作为反馈。在该框架下，Intuitor 使用 self-certainty 作为唯一 reward signal，并将其嵌入 GRPO，用自生成置信度替代外部 verifiable reward。训练只需要清晰 prompt，不需要 gold answer 或测试用例。\n\n- **前序脉络**：文章把自身定位在 RLHF、RLVR、GRPO、self-play 与 intrinsic rewards 的交叉处。材料中提到 SPIN、Self-Rewarding LMs、STaR，以及 Genius、TTRL、SRT、Absolute Zero 等同时期工作；在内部信号方向上，又对比了 EMPO、SEED-GRPO、EM-RL 等 entropy 或 confidence 相关方法。\n\n- **我们的分析推断**：真实增量不在于重新发明 GRPO 或 self-certainty，而在于把“模型自信度”提升为一种可替换 GRPO 外部奖励的通用接口，并把它包装成 RLIF 范式。其科学负担也很明确：self-certainty 必须在训练动态中持续与输出质量相关，而不只是与“模型自我感觉良好”相关。\n\n## 方法与核心机制\n\n- **论文/作者自报**：RLIF 的优化目标写作：\n\n  \\[\n  \\max_{\\pi_\\theta}\\mathbb{E}_{o\\sim\\pi_\\theta(q)}\n  \\left[u(q,o)-\\beta \\mathrm{KL}[\\pi_\\theta(o|q)\\|\\pi_{\\text{ref}}(o|q)]\\right]\n  \\]\n\n  其中 \\(q\\) 是 query，\\(o\\) 是生成输出，\\(\\pi_{\\text{ref}}\\) 是参考策略，\\(\\beta\\) 控制 KL penalty，\\(u(q,o)\\) 是从模型内部得到的 intrinsic signal，而非外部 verifier 给出的正确性奖励。\n\n- **论文/作者自报**：Intuitor 的 intrinsic reward 是 self-certainty，即输出序列中每一步 next-token distribution 与均匀分布 \\(U\\) 之间 KL divergence 的平均值：\n\n  \\[\n  \\mathrm{SelfCert}(o|q)=\\frac{1}{|o|}\\sum_{i=1}^{|o|}\n  \\mathrm{KL}(U\\|p_{\\pi_\\theta}(\\cdot|q,o_{<i}))\n  \\]\n\n  self-certainty 越高，表示模型在自己的词表分布上越“确定”。作者强调，它使用的是 \\(KL(U\\|p)\\) 而非 entropy 或反向 KL 形式，并引用前序工作称其较不易偏向长生成。\n\n- **论文/作者自报**：实现上，Intuitor 沿用 GRPO。对每个 query 采样 \\(G\\) 个候选输出 \\(o_1,\\ldots,o_G\\)，对每个输出计算 \\(u_i=\\mathrm{SelfCert}(o_i|q)\\)，再在组内标准化得到 advantage：\n\n  \\[\n  \\hat{A}_{i,t}=\\frac{u_i-\\mathrm{mean}(\\{u_1,\\ldots,u_G\\})}{\\mathrm{std}(\\{u_1,\\ldots,u_G\\})}\n  \\]\n\n  随后用 importance weight、clip 和 KL penalty 进行 policy update。换言之，算法没有判断答案是否正确，只判断同一 query 下哪些输出让模型更自信。\n\n- **我们的分析推断**：直观机制是“让模型反复练习那些能形成更自信推理轨迹的回答”。这可能鼓励更完整的 reasoning chain，但也可能鼓励 overconfidence：错误答案若被模型表述得更确定，同样可能获得高 reward。KL penalty 与组内相对 advantage 有助于稳定更新，但不能从机制上保证 self-certainty 等同于 correctness。\n\n## 实验结果与证据核查\n\n- **论文/作者自报**：材料中的核心训练设置是使用 MATH 语料训练 Qwen2.5-3B Base，并比较 Base、GRPO 与 Intuitor。评测覆盖数学内域与代码 OOD 任务。\n\n| 类别 | 任务 / 模型 | 材料中的结果 |\n|---|---|---|\n| In-domain | GSM8K、MATH500，Qwen2.5-3B Base | 作者称 Intuitor 达到与 GRPO 可比的表现；材料未给出具体分数 |\n| OOD code | LiveCodeBench-v6 | 作者称 Intuitor 获得 65% relative improvement，GRPO 无提升 |\n| OOD code | CRUXEval-O | 作者称 Intuitor 获得 76% gain，GRPO 为 44% gain |\n| 小模型 | Qwen2.5-1.5B Base | 原始模型在 LiveCodeBench 为 0%，作者称调优后达到 9.9% accuracy |\n| 跨模型家族 | Llama、OLMo | 作者称也观察到 gains；节选材料未给出具体数值 |\n\n- **外部交叉证据**：题面给出的多源信号显示，OpenAlex cited_by=279，venue 为 International Conference on Learning Representations；PwC（HF 重建版）显示 conference=ICLR 2026、citations=247、official_code=True、repo_count=1、successor_papers=0，award 为无；alphaXiv 显示 citations=244；HuggingFace 显示 upvotes=31、githubStars=428、models/datasets/spaces=15/0/0。\n\n- **外部交叉证据**：官方代码仓库在材料中给出为 `sunblaze-ucb/Intuitor`，与论文页面和 PwC 记录的 code 信号一致。这说明代码产物和社区关注可被定位，但 repo_count=1、successor_papers=0 也提示：在本次材料中看不到独立复现生态。\n\n- **我们的分析推断**：外部信号能增强“这篇论文存在、被收录/关联到 ICLR 2026、有一定关注度、代码可访问”的可信度，但不能替代对完整实验表、超参数、随机种子和复现脚本的审查。尤其是 65%、76%、44% 都以相对增益或增益形式给出，缺少本次材料中的绝对分数和方差，不利于判断实际效果规模。\n\n## 灌水风险与实验漏洞\n\n- **暂无公开审稿记录**：题面给出了 venue 信息，但未提供 OpenReview 链接、审稿分数或 weaknesses。本文不能据此判断 ICLR 审稿阶段的具体批评。\n\n- **完整实验不可核验**：本文仅基于公开摘要/局部页面，材料未展示完整实验表格、误差条、随机种子、训练步数、采样数 \\(G\\)、\\(\\epsilon\\)、\\(\\beta\\)、算力预算等细节。因此，严谨度评分应受明显限制。\n\n- **核心假设有风险**：作者假设 self-certainty 能区分高质量与低质量输出，但优化 confidence 与提升 correctness 并非等价。模型可能学会生成“看起来更确定”的推理链，而非更正确的推理链。\n\n- **非平稳奖励问题**：self-certainty 由当前策略计算，而策略在训练中不断变化。奖励源随模型同步漂移，可能形成自我强化循环，导致 reward hacking 或 overconfidence collapse。\n\n- **Baseline 覆盖有限**：材料中主要比较 Base 与 GRPO。虽然作者提到 EMPO、SEED-GRPO、EM-RL、Self-Rewarding LMs 等相关路线，但节选材料未给出这些方法的数值对比，也未给出更完整的 verifier-free baseline 矩阵。\n\n- **OOD 解释需谨慎**：MATH 到 LiveCodeBench-v6、CRUXEval-O 的迁移是亮点，但材料没有给出绝对分数、显著性检验和数据泄漏分析。预训练语料中可能已包含代码知识，这不等同于泄漏，但需要通过更严格设置排除。\n\n- **热度不是有效性证据**：高引用量、HF upvotes 和 GitHub stars 说明关注度，不构成独立复现。material 中 successor_papers=0，也削弱了“已被社区验证”的论断。\n\n## 可落地技术点与启发\n\n- **可直接复用的架构模式**：最重要的是“reward source 可插拔”这一设计：保留 GRPO 的 group sampling、importance ratio、clip、KL penalty，只把外部 verifier reward 换成 self-certainty score。对于没有可执行验证器的任务，这提供了一个低改造成本的 RL 起点。\n\n- **可复用代码与数据线索**：材料给出的官方代码仓库可直接作为工程入口；训练语料线索是 MATH corpus，作者强调不需要 gold solutions 或 test cases。工程上可先在小规模 prompt 集合上验证 self-certainty reward 是否稳定，再扩展到更开放任务。\n\n- **评测启发**：文章把 in-domain 数学基准与 OOD code generation 分开报告，这一评测结构值得借鉴。实际落地时应同时监控：目标域性能、跨域性能、输出长度、置信度分布、错误样本上的 overconfidence 比例。\n\n- **对 RSI 的启发**：Intuitor 体现了一种典型的 self-improvement 路线：模型用内部信号为自己提供训练压力。但它更适合作为“弱监督优先级信号”或候选轨迹筛选器，而不应被视为外部安全验证的完全替代。\n\n- **对 Agent 的启发**：在长轨迹任务中，self-certainty 可用于轨迹排序、经验回放权重、self-consistency 辅助打分；但若 Agent 环境存在可验证反馈，仍应优先使用 verifier、执行结果或用户目标完成度作为主奖励。\n\n- **对业务系统的启发**：对 no-verifier 场景，例如开放问答、创意生成、复杂规划，Intuitor 提供一种“先无标签提升推理风格”的可能路径。但对高风险业务，必须保留外部审查、人工抽检和校准监控。具身场景在材料中无直接实验，暂以概念参考为主。\n\n## 来源\n\n- arXiv 摘要页：https://arxiv.org/abs/2505.19590\n- arXiv PDF：https://arxiv.org/pdf/2505.19590.pdf\n- 官方代码仓库：https://github.com/sunblaze-ucb/Intuitor\n- alphaXiv：https://www.alphaxiv.org/abs/2505.19590\n- 外部交叉证据：题面提供的 HuggingFace、PwC（HF 重建版）、OpenAlex 抓取信号；这些来源未给出具体 URL，本文不补猜链接。\n- OpenReview 审稿记录：题面未提供链接或审稿意见。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:rsi",
+    "sub:model",
+    "evidence:A",
+    "venue:ICLR 2026",
+    "GRPO",
+    "Intrinsic Reward",
+    "KL Regularization",
+    "Unsupervised RL"
+  ],
+  "recommendation": {
+    "total": 72,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 37,
+    "rubric_score": 35,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×15(+4)"
+      },
+      "credibility": {
+        "score": 16,
+        "max": 20,
+        "reason": "正式录用:International Conference on Learning Representations(+10)；高外部引用(279)(+6)"
+      },
+      "community": {
+        "score": 9,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；社区关注(stars=428,upvotes=31)(+3)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 16,
+        "max": 20,
+        "reason": "提出 RLIF 并把 self-certainty 作为 GRPO 唯一奖励，是有清晰接口的范式化增量，但核心组件来自已有 GRPO 与置信度选择研究。"
+      },
+      "rigor": {
+        "score": 8,
+        "max": 15,
+        "reason": "仅局部页面可核验，自报结果覆盖数学与代码 OOD 但本次材料未见完整消融、绝对分数、方差、算力预算和独立复现。"
+      },
+      "practicality": {
+        "score": 11,
+        "max": 15,
+        "reason": "代码仓库公开且奖励替换接口清晰，对无 verifier 的 RSI/Agent 训练有借鉴，但稳定性和奖励投机风险限制直接落地。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2505.19590",
+    "title": "Learning to Reason without External Rewards",
+    "authors": [
+      "Xuandong Zhao",
+      "Zhewei Kang",
+      "Aosong Feng",
+      "Sergey Levine",
+      "Dawn Xiaodong Song"
+    ],
+    "published": "2026-04-20",
+    "url": "https://arxiv.org/abs/2505.19590",
+    "pdf_url": "https://arxiv.org/pdf/2505.19590.pdf",
+    "code_url": "https://github.com/sunblaze-ucb/Intuitor"
+  }
+}

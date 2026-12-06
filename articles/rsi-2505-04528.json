@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2505-04528",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T14:21:00+08:00",
+  "title": "形式化解题 FPS：答案与证明同被验证",
+  "summary": "解读 FPS/D-FPS 如何将未知答案与证明义务绑定，并用 RPE 与三个形式化基准评测解题能力。",
+  "markdown": "# 形式化解题 FPS：答案与证明同被验证\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。论文/作者自报的核心主张是：把 LLM 数学解题从“只检查最终答案”推进到“未知答案与证明义务共同在 Lean 4 中被验证”；证据边界在于当前材料只包含 arXiv 官方 HTML 节选及多源交叉信号，附录证明、完整实验细节与独立复现仍需核验。\n\n## 核心问题与创新性\n\n论文/作者自报的起点是一个清晰缺口：Large language models 在数学推理上进展显著，但 intermediate reasoning 仍容易出现幻觉和逻辑错误；formal theorem proving（FTP）虽然提供 process-level verifiability，却主要验证“已知命题是否可证”，不直接覆盖“找出满足条件的未知项”这一 constructive problem-solving 过程。\n\n论文/作者自报称，本文的真实增量不是简单把答题结果拿去证明，而是把“问题—答案—证明”整体形式化：提出 FPS（Formal Problem-Solving），在 Lean 4 的 FTP 环境中把答案建模为未知 metavariable，并将答案填充与证明义务绑定；进一步提出 D-FPS（Deductive FPS），把求解拆成 forward derivation 与 backward verification，以更贴近人类可读的演绎步骤。作者还声称证明了框架的 expressiveness、soundness 与 completeness。\n\n从已有脉络看，论文/作者自报把 DTV 与 PutnamBench 这类“先非正式求解、再形式化验证答案”的工作视为前序：它们提升了 outcome-level correctness，但不保证完整求解链的 process-level correctness。本文声称把 answer derivation、soundness/completeness proof 与 correctness check 放进同一个形式化验证闭环，这是相对“FTP + 外部答案检查”的关键非平凡增量。\n\n我们的分析推断：这篇工作的创新性主要来自“问题定义”和“验证接口”的重新设计，而不是新模型或新搜索算法。它把 FTP 环境从 proof verifier 改写为 problem-solving verifier，这个转向比单纯的 prompting 或 post-hoc checking 更有结构性，但也意味着其适用边界取决于问题能否被高质量形式化。\n\n## 方法与核心机制\n\n论文/作者自报的方法可以分为五层：\n\n1. **问题形式化**：定义 problem `P(â)` 为一个把 direct answer `â` 映射到命题的谓词：在独立变量 `V`、假设 `Φ` 下，答案必须使结论 `Ψ` 成立。direct answer 被要求依赖此前定义的变量。作者还预设问题 satisfiable，即存在满足结论的答案，避免讨论不可解问题的空泛情形。\n\n2. **求解状态建模**：把 problem-solving 表述为 deterministic Markov decision process。solution state 写作 `S=(H,G)`，其中 `H` 是尚未填充的 holes，`G` 是尚未证明的 goals；solution step 将状态映射到新状态。初始状态把 queried variable 作为 hole，终止状态是所有 hole 被填充且所有 goal 被证明，即 `({}, {})`。\n\n3. **FPS 实现**：论文/作者自报称，FPS 复用现有 FTP 环境，把未知答案作为 metavariable，并要求 constructive proof 来完成填充。最终可从验证成功的推导中提取 direct answer 与 soundness proof。直观地说，答案不是“模型说了什么”，而是“填入哪个 term 后整个形式化命题可被 Lean 4 接受”。\n\n4. **D-FPS 解耦**：对 find-all problems，作者提出 D-FPS：forward stage 侧重逐步演绎答案，提升人类可读性；backward stage 再验证答案正确性。FPS 更像在证明搜索过程中同时完成填空与证明，D-FPS 则更接近“先推导、后验算”的人类解题流程。\n\n5. **RPE 评测**：论文/作者自报提出 RPE（Restricted Propositional Equivalence），用形式化验证中的受限证明自动化判断两个 answer terms 是否语义等价，替代 brittle string matching。论文给出的例子是 `{x∈ℝ | 0≤x≤1}`、`[0,1]` 与 `Set.Icc (0:ℝ) (1:ℝ)` 这类对象，表面形式不同但语义可等价；作者自报 RPE 与人类判断的 Cohen’s kappa 为 `0.9732`。\n\n## 实验结果与证据核查\n\n论文/作者自报构建了三个 benchmarks：`FormalMath500`（MATH500 子集的形式化）、`MiniF2F-Solving`（由 MiniF2F 重构）、`PutnamBench-Solving`（由 PutnamBench 重构），总量超过 1,000 道问题。\n\n论文/作者自报的基线包括两类 FTP 范式：proof search 使用 `InternLM2.5-StepProver`、`LeanSTaR`；whole-proof generation 使用 `DeepSeek-Prover-V1.5`、`TheoremLlama`。D-FPS 侧使用 direct in-context learning 与 Hybrid CoT 作为基线。\n\n| 任务 | 作者自报最高 solving rate | 作者自报给定答案后 proving rate | 备注 |\n|---|---:|---:|---|\n| FormalMath500 | 23.77% | 47.55% | 解题显著低于证明 |\n| MiniF2F-Solving | 27.47% | 53.60% | 解题显著低于证明 |\n| PutnamBench-Solving | 0.31% | 1.54% | 高难度下两者都低 |\n\n论文/作者自报据此总结：solving is significantly harder than proving，并把这种差距解释为从 loose validity checking 转向 constructive、human-aligned reasoning 时需要付出的 “alignment tax”。\n\n外部交叉证据方面：OpenReview 给出 `venue=ICML 2026 Spotlight`，评分列表为 `['3', '4', '5', '5']`；OpenAlex 记录 `cited_by=8` 且同为 Spotlight；alphaXiv 记录 citations=6；Papers with Code（HF 重建版）记录 `conference=ICML 2026`、`citations=7`、`official_code=True`、`repo_count=1`、`successor_papers=0`，但其 `award` 字段为“无”。HuggingFace 信号为 `upvotes=12`、`githubStars=31`，且 `models/datasets/spaces=0/0/0`。\n\n我们的分析推断：录用、代码公开和少量引用说明该工作已有初步社区可见度，但 `repo_count=1`、`successor_papers=0`、HF 无 models/datasets/spaces 产物，尚不足以说明形成独立复现生态。另需注意，材料中“发布日期”字段为 `2026-09-29`，而 arXiv 正文页眉显示 `2505.04528v1 [cs.AI] 07 May 2025`；本解读只报告材料差异，不自行裁定哪一个是最终时间线。\n\n## 灌水风险与实验漏洞\n\n首先，**证据完整性不足**。当前抓取范围只是 arXiv 官方 HTML 正文节选，无法核验附录中的完整证明、数据构造细节、RPE 人工评估样本、实验超参与失败案例。因此，任何“框架已被充分验证”的强结论都应保留。\n\n其次，**基线覆盖面可能偏窄**。论文/作者自报使用了四种 FTP 模型和两种 prompting 方法，但这些模型原本主要面向 theorem proving；对 formal problem-solving 而言，这可以作为合理起点，却未必代表最强专门化 agent、工具增强系统或经过搜索预算对齐的 baseline。材料未披露算力预算、推理调用次数和公平性控制。\n\n第三，**benchmark 来源带来污染与选择偏差风险**。FormalMath500 是 MATH500 子集的形式化，MiniF2F-Solving 与 PutnamBench-Solving 是对既有 FTP benchmarks 的重构。我们的分析推断：若模型预训练或指令调优阶段见过原始非正式题目，解题率可能受到记忆影响；材料中没有给出 decontamination 细节。同时，形式化子集是否保留原任务分布，也影响结论外推。\n\n第四，**RPE 自身的边界需要更细核验**。论文/作者自报 RPE 使用 restricted proof automation，并以高 Cohen’s kappa 证明 human-alignment；但受限自动化可能带来拒判、误判或计算成本问题。当前材料没有给出样本量、标注者一致性细节、失败案例和运行开销，暂不能把它视为普适答案评测器。\n\n第五，**公开审稿信息有限**。外部交叉证据显示 OpenReview 有四个评分，但材料没有提供 reviewer 文本或明确 weaknesses。因此只能说“暂无公开审稿意见全文可供核验”，不能虚构具体批评。PwC 的 `award=无` 与 OpenReview/OpenAlex 的 Spotlight 记录存在字段差异，也提示跨源元数据并非完全一致。\n\n## 可落地技术点与启发\n\n最直接的复用资产是官方代码仓库：`https://github.com/Purewhite2019/formal_problem_solving_main`。论文/作者自报称 code and data available，因此工程上可优先检查其中的 benchmark 格式、Lean 4 环境封装、答案抽取逻辑与 RPE 评测脚本。\n\n对 verifiable agent 而言，FPS 提供一个可迁移架构模式：不要把最终答案与推理过程分离评估，而是把答案作为状态中的 hole，把正确性作为必须关闭的 proof obligation。这种“answer-as-metavariable + proof-carrying answer”模式，可用于需要强验证的数学 agent、程序合成 agent、规则推理 agent 和规格驱动自动化系统。\n\nD-FPS 的启发在于把求解与验证解耦。对复杂业务系统，这种两阶段接口更易接入人工审阅：forward stage 生成候选答案与推导轨迹，backward stage 调用形式化验证器或规则引擎检查可靠性。相比端到端黑箱输出，它更适合审计、合规和高风险决策场景。\n\nRPE 的价值在于提醒评测设计：答案字符串相同不等于语义相同，字符串不同也不等于语义不同。只要任务存在规范等价关系，就可以考虑用受限求解器、证明器或规则等价检查替代 exact match。不过，在形式化成本高、对象空间开放的领域，暂以概念参考为主。\n\n对 RSI 的长期启发是：self-improvement 系统若使用未验证推理轨迹作为训练数据，可能放大错误；FPS 这类框架把“可验证解题轨迹”作为可积累资产，为 data generation、process supervision 与 verifier-in-the-loop 提供更干净的信号源。但其代价是强依赖 formalization 质量，短期内更适合数学、逻辑、程序与规格明确的领域。\n\n## 来源\n\n- arXiv 原文 HTML：https://arxiv.org/abs/2505.04528\n- arXiv PDF：https://arxiv.org/pdf/2505.04528.pdf\n- 官方代码仓库：https://github.com/Purewhite2019/formal_problem_solving_main\n- OpenReview：https://openreview.net/forum?id=hgMZraPlSv\n- alphaXiv：https://www.alphaxiv.org/abs/2505.04528\n- HuggingFace 交叉信号：材料给出 `upvotes=12`、`githubStars=31`、`models/datasets/spaces=0/0/0`；未提供具体页面 URL，故不补猜。\n- Papers with Code（HF 重建版）交叉信号：材料给出 `conference=ICML 2026`、`citations=7`、`official_code=True`、`repo_count=1`、`successor_papers=0`；未提供具体页面 URL，故不补猜。\n- OpenAlex 交叉信号：材料给出 `cited_by=8`、`venue=ICML 2026 Spotlight`；未提供具体页面 URL，故不补猜。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:rsi",
+    "sub:verifier",
+    "evidence:A",
+    "venue:ICML 2026 Spotlight",
+    "Formal Verification",
+    "Metavariable Coupling",
+    "Deterministic MDP",
+    "Proof Search",
+    "Symbolic Equivalence"
+  ],
+  "recommendation": {
+    "total": 68,
+    "max": 100,
+    "tier": "选择性浏览",
+    "objective_score": 32,
+    "rubric_score": 36,
+    "breakdown": {
+      "reproducibility": {
+        "score": 8,
+        "max": 20,
+        "reason": "官方开源代码(+8)"
+      },
+      "credibility": {
+        "score": 16,
+        "max": 20,
+        "reason": "顶会精选/奖项:ICML 2026 Spotlight(+14)；早期引用(8)(+2)"
+      },
+      "community": {
+        "score": 8,
+        "max": 10,
+        "reason": "5个独立平台交叉(+4)；初期关注(stars=31,upvotes=12)(+2)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 17,
+        "max": 20,
+        "reason": "作者提出将答案 metavariable 与证明义务绑定的 FPS/D-FPS，并配套 RPE 与三个 benchmarks，属于从 FTP 到 constructive problem-solving 的非平凡框架增量。"
+      },
+      "rigor": {
+        "score": 8,
+        "max": 15,
+        "reason": "材料显示多任务、多基线与并行 proving 结果，但抓取仅局部 HTML，附录证明、RPE 样本、消融、算力预算和去污染细节无法核验。"
+      },
+      "practicality": {
+        "score": 11,
+        "max": 15,
+        "reason": "代码与数据公开、Lean 4 环境复用路径明确，RPE 和 D-FPS 对 verifiable agent 有借鉴价值，但形式化门槛和任务范围限制直接落地。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2505.04528",
+    "title": "Beyond Theorem Proving: Formulation, Framework and Benchmark for Formal Problem-Solving",
+    "authors": [
+      "Qi Liu",
+      "Xinhao Zheng",
+      "Renqiu Xia",
+      "Xingzhi Qi",
+      "Qinxiang Cao",
+      "Junchi Yan"
+    ],
+    "published": "2026-09-29",
+    "url": "https://arxiv.org/abs/2505.04528",
+    "pdf_url": "https://arxiv.org/pdf/2505.04528.pdf",
+    "code_url": "https://github.com/Purewhite2019/formal_problem_solving_main"
+  }
+}

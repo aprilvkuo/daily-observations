@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2504-11536",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T14:10:47+08:00",
+  "title": "ReTool：让数学模型学会策略性调用代码解释器",
+  "summary": "ReTool 将代码解释器执行嵌入 PPO rollout，用答案奖励学习工具调用时机；AIME 自报成绩领先，但完整实验与独立复现仍需核验。",
+  "markdown": "# ReTool：让数学模型学会策略性调用代码解释器\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。论文/作者自报的核心问题是：长链文本推理在精确计算、几何推理、复杂方程等结构化任务上容易积累误差，ReTool 将代码解释器（Code Interpreter, CI）执行结果插入 PPO rollout，用最终答案奖励学习“何时、如何调用工具”；外部交叉证据显示其有 ICLR venue 信号与较高引用/开源热度，但不等于独立复现。\n\n## 核心问题与创新性\n\n论文/作者自报：近年 RL 训练的文本推理模型，如 OpenAI o1、DeepSeek R1，依赖长链 CoT 进行自我修正和分析性思考，但在需要精确数值计算、符号操作、几何推理和复杂方程求解的场景中存在结构性短板。相对地，CI 提供可执行、可验证、可枚举的形式化接口，能够降低文本推理中的中间误差累积。\n\n论文/作者自报：已有 prompting 与 SFT 路线虽然能给 LLM 加上工具使用能力，但通常只能模仿人工构造的数据分布，难以泛化到未见过的问题模式，也难以自适应决定“要不要调用工具”“何时调用”“调用哪种代码”“如何解释执行结果”。ReTool 的增量在于把工具使用本身纳入 RL 决策过程：先通过 cold-start SFT 建立基础工具能力，再在 PPO rollout 中允许多轮实时代码执行，最终只用任务结果奖励来驱动模型自主发现工具调用策略。\n\n外部交叉证据：OpenAlex 记录 cited_by=537，venue 为 International Conference on Learning Representations；Papers with Code（HF 重建版）显示 conference=ICLR 2026、official_code=True、citations=471、repo_count=2、successor_papers=0；alphaXiv 显示 citations=500。HuggingFace 信号为 upvotes=63、githubStars=397，并给出 models/datasets/spaces=5/6/1。预抓取建议 evidence=A，脚本客观证据分为 42/50。\n\n我们的分析推断：ReTool 的新意不只是“给模型加代码解释器”，而是把文本推理、代码片段、沙箱反馈三类 token/状态交织进同一条 rollout，并让最终答案奖励反向影响工具调用时机和代码使用习惯。若材料所述成立，这比固定模板式 tool use 更接近“策略性工具调用”；但它仍建立在 PPO、CI sandbox、SFT cold-start 和规则奖励等成熟组件之上，并非全新的学习理论或架构范式。\n\n## 方法与核心机制\n\n论文/作者自报：ReTool 分为两个阶段。\n\n1. **Cold-start SFT**：  \n   作者从 Open-Thoughts 等开源数学推理数据出发，使用人工专家筛选与 DeepSeek-R1 评估的双验证流程过滤无效样本，得到文本推理数据 \\( \\mathcal{D}_{init} \\)。随后用结构化 prompt 模板改写原始推理链：把适合代码执行的手动计算步骤替换为代码片段及对应执行结果。之后进行两类验证：格式验证确保工具调用标记与语法一致；答案验证剔除最终答案不匹配的数据。最终得到代码增强长链推理数据 \\( \\mathcal{D}_{CI} \\)，用于 SFT，使模型初步学会何时、如何调用 CI。\n\n2. **Tool-enhanced RL**：  \n   作者基于 PPO 训练策略模型，但在 rollout 阶段让策略模型与沙箱式 code interpreter 协作。模型在长链推理中生成自然语言和 `<code> </code>` 标记的代码块；系统检测代码块后执行，并把实时 interpreter feedback 插入后续上下文，再继续推理。这样形成 text → code → execution feedback → text 的多轮交织轨迹。\n\n3. **奖励设计**：  \n   论文/作者自报采用 rule-based outcome reward。模型需以指定格式给出最终答案，例如 `\\boxed{}`；若预测答案与 ground truth 等价，奖励为 1，否则为 -1。作者明确表示没有加入 code executability reward，目的是减少 reward hacking，并鼓励模型仅从结果反馈中发展多样的解题行为。\n\n4. **所谓“无人工先验”的边界**：  \n   摘要称 RL 能让模型在没有 human priors 的情况下发现最优工具调用模式。我们的分析推断：这里的“无先验”更准确应理解为“RL 阶段不手工规定工具调用策略”；但 cold-start 数据仍包含人工专家筛选、DeepSeek-R1 评估和结构化模板改写，因此不能理解成完全不依赖人工设计。\n\n## 实验结果与证据核查\n\n论文/作者自报：评测集中在 MATH Olympiad benchmark AIME2024 与 AIME2025。基于 Qwen2.5-32B-Instruct，ReTool-32B 在 AIME2024 上以 400 个 training steps 达到 67.0% accuracy；文本 RL baseline 在 1080 training steps 下为 40.0%。同一 backbone 下，cold-start model 为 40.9%，未训练 Qwen2.5-32B-Instruct 为 26.7%。作者据此主张，CI-integrated training 同时提升了性能和训练效率。\n\n论文/作者自报：在 DeepSeek-R1-Distill-Qwen-32B 基础上，ReTool 进一步提升，并超过 QwQ-32B-Preview、s1-32B 和 OpenAI o1-preview 等基线。摘要给出的扩展设置结果为 ReTool-32B 达到 72.5% accuracy，并称 surpassing OpenAI’s o1-preview by 27.9%。由于当前抓取只有摘要与局部正文，本文不将该数字解释为可独立核验的完整表格结论。\n\n论文/作者自报：行为分析称，RL 后 response length 相比训练前减少约 40%；code ratio、code lines 与 correct code counts 呈上升趋势；代码调用时机更早；并观察到 code self-correction 与 adaptive tool selection 等 emergent behaviors。作者将其描述为模型自主掌握自适应工具使用的 “aha moment”。\n\n外部交叉证据：官方代码仓库、项目页和 alphaXiv 页面均在输入材料中给出；PwC/HF 重建信号显示有官方代码与多个仓库记录，说明工程可访问性较强。但当前材料中没有任何第三方独立复现结果，也没有 OpenReview 审稿意见。Venue 与引用数据只能说明传播度和录用/索引信号，不能直接替代复现验证。\n\n我们的分析推断：现有证据链条里，“代码公开 + 多源引用 + ICLR venue + 明确数值”是正向信号；但实验结论仍主要来自作者自报，且关键数字集中在 AIME 竞赛数学场景。若后续完整正文提供多次运行方差、训练预算、沙箱调用统计和消融，结论可信度会显著提高。\n\n## 灌水风险与实验漏洞\n\n第一，抓取边界本身就是风险点。当前只有 arXiv 官方 HTML 正文节选和摘要，完整实验表格、附录、超参数、训练曲线和统计方差未核验；因此不应把“自报 SOTA”当作社区共识。\n\n第二，暂无公开审稿记录。输入材料给出了 ICLR venue 信号，但没有 OpenReview 链接或具体审稿意见，也没有 award 信息；Papers with Code 信号还显示 award=无。这里的“顶会录用信号”不能等同于“审稿中弱点已被公开澄清”。\n\n第三，benchmark 覆盖面偏窄。材料中的核心数值几乎都围绕 AIME2024/AIME2025 与 MATH Olympiad 场景。它能否泛化到更广泛的数学竞赛、科学推理、代码生成、表格分析、真实业务决策或开放式 Agent 任务，当前材料无法证明。\n\n第四，公平性需要进一步核验。ReTool 使用 CI sandbox 并允许多轮执行，文本 RL baseline 只做文本推理；两者在 wall-clock、FLOPs、environment calls、推理 token 预算和数据成本上并不天然可比。400 steps 对 1080 steps是有利于 ReTool 的效率叙事，但最终仍需完整成本披露。\n\n第五，数据污染与 cold-start 依赖不可忽视。cold-start 数据来自开源数学推理数据，并经 DeepSeek-R1 评估和人工专家筛选。材料未说明对 AIME2024/AIME2025 的去污染流程，也未披露构造数据的人力规模和模型调用成本，这会直接影响结论强度。\n\n第六，outcome-only reward 有归因模糊问题。只奖励最终答案正确，可以减少复杂 reward hacking，但也可能奖励“中间代码错误但最后碰巧答对”的轨迹。材料没有展示对代码执行成功率、无效调用率、错误传播路径的细粒度审计。\n\n第七，引用数需谨慎解读。OpenAlex 537、alphaXiv 500、PwC 471 都显示关注度较高，但引用可能来自预印本热度、机构关注或后续相关性讨论；PwC 同时记录 successor_papers=0，材料中也没有独立复现条目，因此引用热度不能替代实验复现。\n\n第八，日期存在不一致。输入元数据给出发布日期 2026-04-20，而正文节选页眉显示 April 15, 2025；arXiv ID 也为 2504.11536。该差异应视作抓取元数据/版本口径问题，正式引用前需核验。\n\n## 可落地技术点与启发\n\n最直接的复用点是 **Interleaved Rollout** 架构：把模型输出中的 `<code> </code>` 作为动作边界，检测到代码块后调用隔离沙箱执行，再把执行反馈写回上下文继续推理。这个模式可用于 Agent harness、RSI 训练框架、数据分析助手和工程诊断系统，尤其适合“自然语言推理 + 可执行子程序 + 外部状态反馈”的任务闭环。\n\n第二个可复用点是 **outcome-verifiable RL**：当任务有明确答案或可执行验证器时，可以避开复杂 process reward，只用规则化最终答案奖励训练工具调用策略。代价是中间过程归因弱，因此工程上应额外记录工具调用日志、执行结果、失败类型和答案一致性，便于离线审计。\n\n第三个可复用点是 **cold-start 数据构造流水线**：把人工计算步骤替换为代码片段和执行结果，再做格式验证与答案验证。该思路可迁移到数学题、统计问答、表格计算、符号推导和业务流程规则校验。 ReTool 的经验提示，SFT cold-start 不一定只是教格式，也可以教“工具使用轨迹的分布”。\n\n对 Agent 系统的启发是：工具调度不应完全写死为固定 workflow，而可以让策略模型在可验证反馈中学习何时调用工具。对 RSI/具身系统而言，本文提供的是抽象模式而非直接方案：真实环境反馈比代码沙箱更高延迟、更不可逆，仍需要安全约束、权限隔离和人类监督。\n\n开源资产方面，输入材料给出官方代码仓库 `https://github.com/ReTool-RL/ReTool` 和项目页 `https://retool-rl.github.io/`，可作为实现参考；但材料没有展示评测脚本、训练配置或数据集下载细节，落地时仍需自行补齐复现实验。\n\n## 来源\n\n- arXiv 原文：https://arxiv.org/abs/2504.11536\n- PDF：https://arxiv.org/pdf/2504.11536.pdf\n- 官方代码仓库：https://github.com/ReTool-RL/ReTool\n- 项目页：https://retool-rl.github.io/\n- alphaXiv：https://www.alphaxiv.org/abs/2504.11536\n- 外部交叉证据：输入材料列示的 HuggingFace、Papers with Code（HF 重建版）、OpenAlex 信号；材料未提供这些页面的具体 URL，故不猜测链接。\n- OpenReview：输入材料未提供链接或公开审稿记录，故未列。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:agent",
+    "sub:harness",
+    "evidence:A",
+    "venue:ICLR 2026",
+    "Interleaved Rollout",
+    "Code Interpreter",
+    "PPO",
+    "Outcome Reward",
+    "Token Efficiency"
+  ],
+  "recommendation": {
+    "total": 78,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 42,
+    "rubric_score": 36,
+    "breakdown": {
+      "reproducibility": {
+        "score": 17,
+        "max": 20,
+        "reason": "官方开源代码(+8)；多仓库/社区实现×2(+5)；HF模型/数据集产物×12(+4)"
+      },
+      "credibility": {
+        "score": 16,
+        "max": 20,
+        "reason": "正式录用:International Conference on Learning Representations(+10)；高外部引用(537)(+6)"
+      },
+      "community": {
+        "score": 9,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；社区关注(stars=397,upvotes=63)(+3)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 16,
+        "max": 20,
+        "reason": "把 CI 实时执行纳入 PPO 多轮 rollout 并以结果奖励学习调用时机，超出普通 SFT/prompt 拼接，但仍基于成熟组件。"
+      },
+      "rigor": {
+        "score": 8,
+        "max": 15,
+        "reason": "AIME 主结果和开源信号较明确，但当前仅局部正文，完整消融、算力预算、泛化、方差与独立复现未核验。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "提供可复用的工具增强 RL rollout、cold-start 数据构造和规则验证闭环，但落地依赖沙箱与 RL 基础设施。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2504.11536",
+    "title": "ReTool: Reinforcement Learning for Strategic Tool Use in LLMs",
+    "authors": [
+      "Jiazhan Feng",
+      "Shijue Huang",
+      "Xingwei Qu",
+      "Ge Zhang",
+      "Yujia Qin",
+      "Baoquan Zhong",
+      "Chengquan Jiang",
+      "Jinxin Chi",
+      "Wanjun Zhong"
+    ],
+    "published": "2026-04-20",
+    "url": "https://arxiv.org/abs/2504.11536",
+    "pdf_url": "https://arxiv.org/pdf/2504.11536.pdf",
+    "code_url": "https://github.com/ReTool-RL/ReTool"
+  }
+}

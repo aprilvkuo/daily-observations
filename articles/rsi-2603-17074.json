@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2603-17074",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T14:21:30+08:00",
+  "title": "PRISM：Mid-Training 如何决定推理与 RL 上限",
+  "summary": "PRISM 自报用约27B高质量token的mid-training提升math/code/science并改善后续RL；多源信号支持ICML录用，但代码与独立复现仍缺。",
+  "markdown": "# PRISM：Mid-Training 如何决定推理与 RL 上限\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。PRISM 关注 LLM 在预训练与下游 RL 之间的 mid-training：论文/作者自报用约 27B 高质量 token 的短阶段稳定提升 math/code/science，并显著改善后续 RL；外部信号支持其 ICML 2026 Spotlight 与少量引用/产物存在，但代码与独立复现仍不足。\n\n## 核心问题与创新性\n\n**论文/作者自报的核心缺口**：mid-training 近年被用于提升 LLM reasoning，但概念使用并不统一：有工作把它当作 long-context extension，有工作把它当作高质量数据 annealing，也有工作用它注入 instruction-following 或 chain-of-thought 数据以为 RL 做准备。作者认为，既有研究常常只报告单一领域的收益，例如 math 或 code，却忽视 general ability retention、long-context retention、跨领域交互，以及 mid-training 与 downstream RL 的兼容关系。\n\n**论文/作者自报的真实增量**：PRISM 不是提出一个新模型架构或新 RL 算法，而是把 mid-training 拆成一组可审计设计轴：数据组合、评测口径、训练时机、domain interaction、long-context restoration、RL compatibility、scaling behavior。正文节选称实验覆盖 seven base models、four families（Granite、LLaMA、Mistral、Nemotron-H）、two architecture types（dense Transformer 与 attention-Mamba hybrid）、3B–24B 参数规模。其关键主张是：mid-training 不是简单“多喂一点领域数据”，而是决定后续 RL 能否有效放大的前置条件。\n\n**外部交叉证据**：OpenReview 给出 venue=ICML 2026 Spotlight，ratings 为 `['4', '5', '5']`；OpenAlex 同样显示 venue=ICML 2026 Spotlight，cited_by=7；Papers with Code（HF 重建版）显示 conference=ICML 2026、citations=3，机构字段为 IBM，但 award=无、official_code=False、repo_count=0。alphaXiv 页面显示 citations=6。HuggingFace 信号为 upvotes=2、githubStars=0、repo=无、models/datasets/spaces=6/0/1。\n\n**我们的分析推断**：这项工作的创新性主要来自“系统性实证框架”和“机制审计”，不是算法范式突破。最有价值的问题设定是：把 mid-training 从经验性 warm-up 提升为可被 retention、cross-domain、RL-compatibility 三个维度共同约束的训练阶段。这比单一 benchmark 上追分更接近工程可分发的训练 recipe。\n\n## 方法与核心机制\n\n**论文/作者自报的训练流程**可概括为：\n\n`Base Model → Mid-training（约 27B high-quality tokens） → RL`\n\n其中 mid-training 配置包括 Math-only、Math+Code、Math+Code+Science 三类渐进式数据混合。表 1 给出候选数据源与 token 计数，例如 DCLM-EDU 为 general web data，Nemotron Post-Training v1、Megamath-Web-Pro 用于 math，OpenCodeReasoning-2、RefinCode、StarCoder2 用于 code，OpenThoughts3 用于 science reasoning，Tulu-3 SFT Personas、UltraChat-200k、WildChat-1M 用于 chat/instruction-following。需要注意：表 1 的 token 数是候选数据源规模，不等同于最终采样后的 27B token 配方。\n\n**论文/作者自报的数据处理要点**：\n\n- DCLM-EDU：保留 quality score ≥ 3 的文档。\n- OpenCodeReasoning-2：只保留 QwQ evaluator 标记为 right，且 `pass_rate ≠ -1` 的样本，再随机抽样 60k Python 与 60k C++ 样本。\n- Chat 数据：显式添加 `User:` / `Assistant:` 角色前缀；WildChat-1M 只保留 GPT-4 生成的高质量对话。\n- Reasoning 与 chat 数据：question 与 answer 用单换行拼接，遵循 OctoThinker 类似格式。\n\n**论文/作者自报的评测设计**强调 breadth + depth：\n\n- General ability：Leaderboard-V1（ARC、HellaSwag、MMLU、TruthfulQA、Winogrande、GSM8K）与 Leaderboard-V2（IFEval、BBH、MATH、GPQA、MUSR、MMLU-Pro）。\n- Long-context：RULER。\n- Code：LiveCodeBench、Codeforces。\n- Math：AIME'24、AIME'25、MATH500。\n- Science：GPQA-Diamond。\n- AVG 定义为 Code Avg（LiveCodeBench 与 Codeforces 均值）、Math Avg（AIME'24、AIME'25、MATH500 均值）和 GPQA-Diamond 三个 domain score 的均值。\n\n**论文/作者自报的机制分析**包括 weight divergence、representation similarity（CKA）、prediction entropy、correctness study 与 RL weight trajectory dynamics。正文节选给出三个强主张：mid-training 密集重塑 >90% 参数；RL 只稀疏调整约 5% 参数，且变化主要集中在前 200–400 steps；RL 后 CKA >0.998，说明 RL 基本保持 mid-training 形成的 representation geometry。作者据此推断，mid-training 把模型放入一个“RL 可有效改善”的权重配置，而 RL 本身更像局部 refinement。\n\n**我们的分析推断**：如果这些机制结果在完整论文中成立，它支持一种“初始化流形塑造”解释：mid-training 负责大范围重整能力结构，RL 负责在已具备可解路径的区域上做稀疏策略优化。这也解释了为什么“先 mid-training 再 RL”可能比“直接 RL base model”更稳定。\n\n## 实验结果与证据核查\n\n**论文/作者自报的主结果**：\n\n- 摘要口径：在 Granite-3.3 8B、LLaMA-3.1 8B、Mistral-7B/24B base models 上，约 27B token 的 mid-training 带来约 6–10 points 的 coding benchmark 增益、约 17–30 points 的 math reasoning 增益，并保持 general performance。\n- 摘要口径：PRISM 后再做 RL，在 LiveCodeBench、Codeforces、AIME、MATH500 等任务上再增加约 3–8 points，在 GPQA-Diamond 上增加约 17–20 points；直接对 base model 做 RL 效果显著更弱。\n- 正文节选口径：seven base models 上，mid-training 带来 +15 to +40 points math、+5 to +12 points code、+6 to +13 points science。\n- 正文节选口径：完整 `PRISM → RL` pipeline 把六个 reasoning benchmarks 上的 macro-average 从 under 12 提升到 29–42，即约 3–4×；直接 RL base model 时 AIME scores 接近 zero。\n- 正文节选口径：把 mid-training mix 从 Math+Code 改为 Math+Code+Science，AVG 提高 +3 to +6 points；而改变 RL mix 的差异 <2 points。Science data 出现在 mid-training 中，会在 RL 阶段释放 +17 to +28 points 的 GPQA-Diamond 增益。\n- 正文节选口径：在 held-out MATH500 上，full pipeline 将 pass rates 从 base 的 2.6–66.6% 提升到 64.6–83.0%，覆盖 three model families。\n\n**论文/作者自报的训练时机消融**：表 3 使用 Granite-4 Micro（3B），比较 Phase 3、Phase 4、After LC 三个阶段施加同一 Math+Code+Science、8k context 的 mid-training。节选中的关键数值如下：\n\n| Stage | General V1 / V2 | GPQA / AIME'24 / MATH500 | LCB / CF |\n|---|---:|---:|---:|\n| Phase 3 | 63.30 / 19.44 | 19.53 / 9.38 / 65.88 | 7.05 / 8.61 |\n| Phase 4 | 62.84 / 20.85 | 17.85 / 10.00 / 61.70 | 7.89 / 7.95 |\n| After LC | 62.91 / 20.53 | 25.93 / 23.59 / 77.44 | 10.39 / 6.18 |\n\n该表显示，“After LC” 在 GPQA、AIME'24、MATH500、LiveCodeBench 上最好，但 Codeforces 反而低于 Phase 3/Phase 4，LB-V1/V2 也不是全面最高。因此它支持“时机重要”，但不支持“After LC 无条件最优”。\n\n**外部交叉证据的可核验部分**：\n\n- Venue：OpenReview 与 OpenAlex 均显示 ICML 2026 Spotlight。\n- Review signals：OpenReview ratings 为 `['4', '5', '5']`，但输入材料没有给出公开审稿意见文本。\n- Citation signals：OpenAlex cited_by=7，alphaXiv citations=6，PwC/HF 重建版 citations=3，口径并不一致。\n- Artifact signals：HF upvotes=2、models/datasets/spaces=6/0/1，说明存在一定模型或 space 产物；但 HF repo=无、githubStars=0，PwC 显示 official_code=False、repo_count=0。\n- Benchmark coverage：PwC/HF 重建版记录 GPQA Diamond、AIME 2025、AIME 2024、MATH500，与正文节选中的 math/science benchmark 基本对应。\n\n**我们的分析推断**：外部信号能证明这篇工作已经被会议体系接受并产生少量关注，但引用数、upvotes、模型产物数量都不能替代独立复现。当前最强证据仍是论文自报的大规模实验矩阵；可验证性主要受限于公开代码与完整实验细节不足。\n\n## 灌水风险与实验漏洞\n\n1. **材料边界风险**：本文仅看到 arXiv 官方 HTML 正文节选，节选在 Table 3 附近截断。完整附录、训练超参、随机种子、方差、显著性检验、全部消融和 cost analysis 均未核验，因此不能把结果视为完整复现后的结论。\n\n2. **数字口径不一致**：摘要称 code 增益约 6–10 points、math 约 17–30 points；正文节选称 code +5 to +12、math +15 to +40。两者可能来自不同子集或不同版本统计，但当前材料没有解释差异。严谨解读不应把两组数字合并成一个统一结论。\n\n3. **代码与复现缺口**：PwC/HF 重建版显示 official_code=False、repo_count=0；HF 显示 repo=无、githubStars=0。项目页和 HF 模型/space 产物存在，但材料没有给出统一代码仓库或完整 pipeline 复现路径。\n\n4. **算力预算与公平性未核验**：节选提到 token budget、long-context restoration 等分析，但当前材料没有展示完整等算力对比。若 `PRISM → RL` 相比 direct RL 消耗更多 mid-training token，就需要明确：“增益来自阶段设计，还是来自额外训练预算？”在完整数据缺失前，这个问题不能被排除。\n\n5. **数据泄漏与去污染风险**：mid-training 使用 math、code、science reasoning 数据，且与 AIME、MATH500、LiveCodeBench、Codeforces、GPQA-Diamond 等评测高度同域。节选只说明 standard deduplication 和若干过滤规则，未给出完整 decontamination 细节，因此存在待核验的污染风险；这里不能断言存在泄漏，只能指出材料不足。\n\n6. **General retention 的证据仍需展开**：作者自报 preserving general performance，但表 3 中 LB-V1、LB-V2 和 Codeforces 均有阶段性波动。跨七模型上 general ability 是否严格保持，需要完整曲线和方差支撑。\n\n7. **机制解释不等于因果证明**：CKA >0.998 表明表示几何高度相似，但高 CKA 本身不必然保证功能等价；“RL applies identical weight changes regardless of starting point”也需要更精确的操作定义。我们的分析是：机制分析很有启发，但因果结论应谨慎。\n\n8. **审稿信息有限**：OpenReview 只有 ratings 和 Spotlight 结果，输入材料没有给出 reviewer weaknesses。故不能引用具体审稿批评，只能说“暂无可核验的公开审稿意见文本”。\n\n## 可落地技术点与启发\n\n**可直接借鉴的不是代码，而是工程范式**。由于当前材料没有官方代码仓库，PRISM 更适合作为 training recipe 与 evaluation protocol 的参考，而不是可立即运行的组件。\n\n- **Mid-training 前置化**：在 reasoning RL 或 Agent post-training 之前插入一个短而高质量的 mid-training stage。论文自报约 27B token 足以稳定 math/code/science 表现，但具体规模需按模型和数据质量重新校准。\n- **Retention gate**：每次 mid-training 后同时跑 general leaderboard、long-context RULER 和目标 domain benchmarks。只有当 domain gain 不伴随 general/long-context regression 时，才进入 RL。\n- **数据组合优先级**：如果目标是 science/GPQA-Diamond，优先考虑在 mid-training 阶段加入 science reasoning data；论文自报 RL mix 改变带来的差异 <2 points，而 mid-training mix 改变更大。\n- **领域交互管理**：不要只做 Math-only。材料显示 Math+Code+Science 相比 Math+Code 在 AVG 上有 +3 to +6 points 自报增益，且在 RL 阶段释放 GPQA-Diamond 收益。\n- **长上下文时机**：在 Granite-4 Micro（3B）的局部结果中，After LC 对 GPQA、AIME'24、MATH500、LiveCodeBench 更有利，但 Codeforces 下降。工程上应把它视为“需要按模型验证的时机消融”，而非固定规则。\n- **训练审计**：把 weight divergence、CKA、RL trajectory 作为 pipeline monitoring 的可选诊断项，用来判断 RL 是否只是在局部 refinement，还是破坏了 mid-training 形成的能力结构。\n- **对 RSI / Agent 的启发**：在构建 reasoning agent 或 self-improvement system 时，RL 不应直接从原始 base model 起步；先让模型在高质量、带 retention 约束的中间阶段形成稳定 reasoning geometry，再做工具使用、搜索或 verifier-feedback RL，可能更可靠。\n- **对业务系统的启发**：评测矩阵比单点分数更重要。上线前同时监控通用能力、长上下文、代码/数学/科学推理，可避免“领域分数涨了，实际助手能力退化了”的隐性风险。\n\n## 来源\n\n- 原文 arXiv 页面：https://arxiv.org/abs/2603.17074\n- 原文 PDF：https://arxiv.org/pdf/2603.17074.pdf\n- Project Page：https://bharat-runwal.github.io/PRISM/\n- OpenReview：https://openreview.net/forum?id=giNBsVVFGt\n- alphaXiv：https://www.alphaxiv.org/abs/2603.17074\n- OpenAlex 交叉信号：输入材料给出 cited_by=7、venue=ICML 2026 Spotlight；材料未提供可引用 URL。\n- HuggingFace 交叉信号：输入材料给出 upvotes=2、githubStars=0、repo=无、models/datasets/spaces=6/0/1；材料未提供可引用 URL。\n- Papers with Code（HF 重建版）交叉信号：输入材料给出 conference=ICML 2026、citations=3、official_code=False、repo_count=0、successor_papers=0、机构 IBM；材料未提供可引用 URL。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:rsi",
+    "sub:model",
+    "evidence:A",
+    "venue:ICML 2026 Spotlight",
+    "Data Mixture",
+    "Retention-Aware Evaluation",
+    "Reinforcement Learning",
+    "CKA"
+  ],
+  "recommendation": {
+    "total": 66,
+    "max": 100,
+    "tier": "选择性浏览",
+    "objective_score": 33,
+    "rubric_score": 33,
+    "breakdown": {
+      "reproducibility": {
+        "score": 7,
+        "max": 20,
+        "reason": "HF模型/数据集产物×7(+4)；公开Benchmark评测(+3)"
+      },
+      "credibility": {
+        "score": 20,
+        "max": 20,
+        "reason": "顶会精选/奖项:ICML 2026 Spotlight(+14)；含held-out/OOD或榜单验证(+4)；早期引用(7)(+2)"
+      },
+      "community": {
+        "score": 6,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 14,
+        "max": 20,
+        "reason": "提出 retention-aware 的跨模型 mid-training 研究框架并给出 RL 交互与机制分析，但主要是系统实证而非新方法范式。"
+      },
+      "rigor": {
+        "score": 8,
+        "max": 15,
+        "reason": "跨模型与多基准信号较广，但当前仅局部页面、数字口径有差异且无公开代码或独立复现可核验。"
+      },
+      "practicality": {
+        "score": 11,
+        "max": 15,
+        "reason": "提供可借鉴的数据配方、评测矩阵与 PRISM→RL 流程，但缺现成组件且大规模训练门槛高。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2603.17074",
+    "title": "PRISM: Demystifying Retention and Interaction in Mid-Training",
+    "authors": [
+      "Bharat Runwal",
+      "Ashish Agrawal",
+      "Anurag Roy",
+      "Rameswar Panda"
+    ],
+    "published": "2026-09-29",
+    "url": "https://arxiv.org/abs/2603.17074",
+    "pdf_url": "https://arxiv.org/pdf/2603.17074.pdf"
+  }
+}

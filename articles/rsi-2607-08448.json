@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2607-08448",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T14:44:11+08:00",
+  "title": "Harness VLA：冻结策略变可重试接触原语",
+  "summary": "Harness VLA 将冻结 VLA 封装为可重试接触原语，用任务轨迹与全局失败规则驱动固定解析原语编排，在扰动操作中报告显著提升，但当前材料仅能核验局部证据。",
+  "markdown": "# Harness VLA：冻结策略变可重试接触原语\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。该文试图解决端到端 VLA 在语义重定向、布局变化和长程组合下易失效的问题：把冻结 VLA 封装成可重试的 contact-rich primitive，再由带记忆的 agentic planner 调用固定解析原语完成重定位、搬运与恢复。\n\n## 核心问题与创新性\n\n**论文/作者自报：** 文章将机器人语言操控中的两大路线对立起来看：端到端 Vision-Language-Action（VLA）模型擅长局部视觉运动控制，尤其是抓取不规则物体、紧容差放置、操作关节件等 contact-rich 阶段；但它们通常在训练轨迹分布内有效，遇到 semantic retargeting、goal re-binding、spatial-layout shifts 或局部接触失稳时会退化。另一边，LLM coding agents 擅长语言 grounding、组合推理和工具调用，但纯解析原语在 irregular grasping、constrained placement、articulated-object interaction 上不够稳健。\n\n**论文/作者自报：** Harness VLA 的核心增量不是继续扩大 skill library，而是保持一个小而固定的 primitive library，让 planner 学会这些原语的适用边界。系统把 frozen VLA 暴露为 `vla_act`，作为短时、可重试的接触专家；把目标 grounding、非接触搬运、姿态调整、移动基座 staging、失败后重新摆位和 release 等非接触结构交给解析原语。作者强调无需 finetune VLA，也无需在部署时扩展原语词表。\n\n**外部交叉证据：** 输入材料显示该工作为 arXiv 预印本，PwC 重建版给出 `official_code=True`、`repo_count=1`、`successor_papers=0`、`conference=无`、`award=无`；OpenAlex 给出 `cited_by=178`，alphaXiv 给出 `citations=133`，PwC 重建版为 `citations=143`。这些信号说明已有一定关注度和官方代码链接，但引用口径并不一致，也不能替代同行评审或独立复现。\n\n**我们的分析推断：** 这项工作的真正创新点是“责任重新分配”：不让一个 VLA 同时承担语义解析、长程规划、空间重绑定和低层接触控制，而是把语义与组合负担上移到 agentic planner，把 frozen VLA 降级为局部、可重试、可被重新 staging 的接触模块。它不是新的 VLA 架构，也不是全新的机器人控制理论，更接近一种有明确系统设计的 agentic harness 方案；但若结果成立，对具身 Agent 的工程路线有实质意义。\n\n## 方法与核心机制\n\n**论文/作者自报：** 系统输入包括自然语言任务描述 ℓ、agent-view RGB 图像、对齐的 metric depth map、机器人本体状态 q，以及任务完成时才会给出的稀疏成功信号 𝒢。每个执行 turn 中，planner Π 结合当前观测、任务描述和两类 memory，输出一个结构化 JSON primitive 调用；环境执行该原语直到其内部 post-condition 满足，然后返回新观测。循环持续到 𝒢 满足或 step budget 耗尽。\n\n**论文/作者自报：** 固定 primitive library 包括：\n\n- `move_to`：把末端执行器移动到世界坐标 Cartesian target。\n- `move_pose`：移动末端执行器并协同改变 pitch 等姿态变量，用于受限可达构型。\n- `rotate_wrist` / `rotate_pitch`：保持空间位置，调整 wrist-yaw 或 wrist-pitch。\n- `set_gripper`：驱动夹爪开合固定步数。\n- `release`：在释放 post-condition 下打开夹爪。\n- `vla_act`：以短 burst 调用 frozen VLA，执行局部 contact-rich 交互。\n- `navigate_to`：RoboCasa365 中用于厨房尺度 staging 的移动基座原语。\n\n**论文/作者自报：** Harness runtime 类似 REPL：暴露 primitive schemas，把 planner 决策序列化为 JSON，执行原语，刷新 RGB-D 与本体观测，记录 traces，检索 memory，执行 reset 与预算策略，并用 benchmark predicate 检查进展。planner 因此不必直接输出 low-level actions，而只负责选择原语和参数。\n\n**论文/作者自报：** 系统生命周期分为两阶段：\n\n1. **Exploratory Bootstrapping Phase**：在单个 reference instantiation 上探索可行解。planner 可以使用 reset primitive，并有较宽松 wall-clock budget，反复尝试 staging order、pre-contact pose、`vla_act` invocation timing 和 early-return thresholds。成功后，将验证过的 primitive invocation 序列参数化为 JSONL：具体空间坐标被替换为 symbolic perception queries，存入 Task Specific Memory。同时提取通用规则写入 Global Memory，例如使用完整任务指令的 prompting strategy，以及 empty-grasp、false success detection 等 failure models。\n2. **Deployment Evaluation Phase**：在未见环境变体上测试，包括 position swaps、instruction redirections 和 multiple initial state seeds。此阶段禁用 reset，step budget 缩短。planner 从 Task Specific Memory 检索 JSONL trace，用实时 RGB-D grounding，并参考 Global Memory 中的成功规则与失败模型执行。\n\n**我们的分析推断：** 这里最值得关注的不是单个原语，而是“把 VLA 当成一个可被 planner 管理的不确定工具”。`vla_act` 被允许失败、被检查、被重新 staging，这使 frozen policy 的训练分布限制从“全局失败点”变成“局部可重试阶段”。这种设计也解释了为什么作者强调学习 operating range，而不是学习更多技能。\n\n## 实验结果与证据核查\n\n**论文/作者自报：** 给定材料涉及三类基准场景：perturbed tabletop manipulation、household kitchen manipulation、clean-to-randomized bimanual manipulation。报告结果集中在 LIBERO-Pro、RoboCasa365 和 RoboTwin C2R。\n\n| 场景 / 基准 | 作者自报结果 | 证据边界 |\n|---|---:|---|\n| LIBERO-Pro | 相对最强相关基线提升 38.6 percentage points | 材料未列出具体基线名称和完整表格 |\n| RoboCasa365 | 元信息摘要为 +25.4 pp；正文节选摘要与贡献段为 +27.1 pp | 输入材料内部数值不一致，需查 PDF 定稿 |\n| RoboTwin C2R | 达到 58.4% | 材料未给出对照组数值与方差 |\n| standard LIBERO | 作者称保持 competitive performance | 未见具体数值 |\n| dual-Franka 真实机器人 | 展示 target redirection、grasp recovery、new task compositions | 材料描述为 demonstrations，未提供完整量化表 |\n\n**论文/作者自报：** 真实机器人部分使用 dual-Franka robots，声称同一 frozen VLA 可完成目标重定向、抓取恢复和新任务组合。这是论文用来证明机制可迁移到真实平台的关键证据，但当前材料只给出概述，无法核验试验次数、成功率、失败类型和视频证据。\n\n**外部交叉证据：** 官方代码仓库字段指向 https://github.com/RLinf/RPent，项目页为 https://harnessvla.github.io/。HF 交叉信号给出 `upvotes=1`、`githubStars=1855`、`models/datasets/spaces=0/0/1`；PwC 重建版给出 `official_code=True`、`repo_count=1`；OpenAlex 给出 `cited_by=178`。输入材料未提供 OpenReview 审稿记录，也未给出独立复现证据或多仓库实现证据。\n\n**我们的分析推断：** 现有外部信号更像“有代码、有网页、有引用关注度”，还不能证明结果被独立验证。尤其是 RoboCasa365 增幅在输入材料中出现 25.4 和 27.1 两个版本，不能直接替作者择一解释；正式引用时应以 arXiv PDF 最新版本为准。\n\n## 灌水风险与实验漏洞\n\n**我们的分析推断：** 当前材料的主要风险不是“没有代码”，而是“可核验深度不足”。\n\n- **暂无公开审稿记录。** 输入材料没有 OpenReview 链接或审稿意见；PwC 重建版显示 conference=无、award=无。该工作目前应按 arXiv 预印本看待。\n- **核心数值存在材料内冲突。** LIBERO-Pro 的 38.6 pp 一致，但 RoboCasa365 的增幅在不同输入片段中为 25.4 pp 与 27.1 pp。若是因为版本更新导致差异，需要查看 PDF 版本历史；在此之前不应只引用其中一个数字。\n- **基线披露不足。** 摘要反复称“strongest relevant baselines”，但给定材料没有列出基线名称、选择标准、是否同等使用 planner 和 memory，无法判断对比是否公平。\n- **消融与成本证据不足。** 论文主张“small fixed primitive library is sufficient”，但材料中没有完整消融：去掉 Task Specific Memory、去掉 Global Memory、禁用 retry/re-staging、扩大 primitive library、finetune VLA 等对照均未见数值。planner 模型规模、API 成本、VLA 调用次数、wall-clock budget 和 step budget 也未在给定材料中披露。\n- **Task Specific Memory 的泛化边界需审查。** 成功轨迹来自单个 reference instantiation，再迁移到 position swaps、instruction redirections 和不同 seeds。这个设计高效，但也可能把任务模板结构显式写入 memory；需要确认测试变体是否真正未见，以及 symbolic perception queries 是否足够抽象。\n- **依赖外部成功谓词。** 文中 𝒢 仅在终止时作为稀疏成功信号，并被 harness 用于检查进展。仿真 benchmark 可用，但真实部署往往需要 camera-ready verifier、human-in-the-loop 或多模态状态估计；否则 false success detection 会成为系统性风险。\n- **真实机器人证据偏展示性。** dual-Franka 演示能说明可行性，但若没有试验次数、成功率、扰动强度和失败案例分布，就不能替代严格真实世界 benchmark。\n\n## 可落地技术点与启发\n\n**论文/作者自报：** 可直接复用的第一层是 harness runtime：固定 primitive schema、JSON 调用接口、post-condition、execution trace、reset/budget policy 和 predicate check。这套结构并不依赖特定 VLA，适合迁移到机器人软件栈或一般 Agent 工具调用框架中。\n\n**论文/作者自报：** 第二层是 memory 设计。Task Specific Memory 存参数化成功轨迹，Global Memory 存可泛化成功规则与失败模型。这个二分法很适合工程落地：前者提高相似任务复用效率，后者避免 planner 在不同任务中重复踩坑。\n\n**我们的分析推断：** 对 RSI / Agent 系统而言，最有价值的模式是“冻结大模型 + 可执行小工具 + 记忆化编排 + 失败后重试”。当基础模型训练昂贵、微调风险高或部署环境变化快时，与其反复改模型，不如让 agent 学会何时调用模型、如何准备输入、如何验收输出、何时回滚和重新 staging。\n\n**我们的分析推断：** 对业务 Agent 也有类比意义：把不可靠但能力强的模块封装成 retryable primitive，把确定性流程交给解析工具，把成功路径和失败诊断写回 memory，这通常比让大模型直接端到端生成所有动作更可控。不过在具身场景中，该方案仍依赖 RGB-D、机器人状态、可靠 solver、VLA 推理服务和成功检测器，落地门槛明显高于普通软件 Agent。\n\n**论文/作者自报：** 官方代码仓库为 https://github.com/RLinf/RPent，项目页为 https://harnessvla.github.io/。复用前应核对仓库文档、环境版本和论文版本是否对应，尤其要确认实现中是否包含完整 benchmark、memory 写入逻辑和真实机器人接口。\n\n## 来源\n\n- 原文 / arXiv 摘要页：https://arxiv.org/abs/2607.08448\n- PDF：https://arxiv.org/pdf/2607.08448.pdf\n- 官方代码仓库：https://github.com/RLinf/RPent\n- 项目页：https://harnessvla.github.io/\n- alphaXiv：https://www.alphaxiv.org/abs/2607.08448\n- OpenAlex：输入材料给出 `cited_by=178`、`venue=arXiv`，但未提供可引用页面 URL，因此不构造链接。\n- HuggingFace / Papers with Code：输入材料给出 upvotes、githubStars、official_code、citations、repo_count、successor_papers 等信号，但未提供对应页面 URL，因此不构造链接。\n- OpenReview：输入材料未提供审稿记录或链接；暂无公开审稿记录。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:embodied",
+    "sub:vla",
+    "evidence:A",
+    "Memory-Guided Planning",
+    "Primitive Library",
+    "Retryable Contact Primitive",
+    "Execution Trace",
+    "Failure Models"
+  ],
+  "recommendation": {
+    "total": 68,
+    "max": 100,
+    "tier": "选择性浏览",
+    "objective_score": 34,
+    "rubric_score": 34,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×1(+4)"
+      },
+      "credibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；高外部引用(178)(+6)"
+      },
+      "community": {
+        "score": 10,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；强社区关注(stars=1855,upvotes=1)(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "将冻结 VLA 变成可重试接触原语，并用记忆学习固定原语操作范围，属于实质机制增量但非全新范式。"
+      },
+      "rigor": {
+        "score": 7,
+        "max": 15,
+        "reason": "主结果覆盖多类基准并有真实机器人演示，但材料局部、基线未列名、RoboCasa365 增幅数值冲突且缺完整消融与成本披露。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "JSON 原语接口、两类记忆和重摆式重试可直接借鉴到具身 Agent 工程，但依赖 VLA、RGB-D 与机器人平台。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2607.08448",
+    "title": "Harness VLA: Steering Frozen VLAs into Reliable Manipulation Primitives via Memory-Guided Agents",
+    "authors": [
+      "Yixian Zhang",
+      "Huanming Zhang",
+      "Feng Gao",
+      "Xiao Li",
+      "Zhihao Liu",
+      "Yi Nie",
+      "Chunyang Zhu",
+      "Jiaxing Qiu",
+      "Yuchen Yan",
+      "Jiyuan Liu",
+      "Zhengru Fang",
+      "Jiaji Rao"
+    ],
+    "published": "2026-07-09",
+    "url": "https://arxiv.org/abs/2607.08448",
+    "pdf_url": "https://arxiv.org/pdf/2607.08448.pdf",
+    "code_url": "https://github.com/RLinf/RPent"
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2505-14362",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T14:07:35+08:00",
+  "title": "DeepEyes：用RL让VLM学会主动看图思考",
+  "summary": "DeepEyes用端到端GRPO激励VLM把原生grounding当作内部动作，在文本推理中交错裁剪图像区域；材料显示多项视觉任务提升，但完整实验仍待核验。",
+  "markdown": "# DeepEyes：用RL让VLM学会主动看图思考\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。论文/作者自报：DeepEyes 试图解决 LVLM 长 CoT 主要困在文本模态、难以把视觉信息真正嵌入推理过程的问题；关键结论是模型可通过端到端 RL 学会“何时看图、看哪里、如何继续推理”。外部交叉证据显示该工作被 Venue 标注为 ICLR、有代码信号和较高引用，但本次材料未提供公开审稿记录，也未提供足以独立复现实验的完整表格与细节。\n\n## 核心问题与创新性\n\n论文/作者自报： recent LVLMs 虽然具备长 Chain-of-Thought 能力，但推理链仍以文本为主，视觉输入大多在进入语言模型前被一次性编码，后续推理并没有持续、主动地回到图像中取信息。这造成一个核心缺口：模型可以“看了图再说话”，但不擅长“边想边看”。\n\n论文/作者自报：已有若干路线试图把视觉信息纳入 CoT，包括预定义 workflow、外部 ROI 定位模型、模块化视觉工具或多步提示流程。论文认为这些方法存在两类问题：一是人工设计流程不够灵活，容易在任务迁移时失效；二是模块间分开优化，难以达到端到端全局最优。论文还提到 OpenAI o3 展示了图像参与的推理能力，但内部机制未向开源社区披露。\n\n相对这些前序脉络，DeepEyes 的真实增量主要有三点：\n\n1. **把“看图”变成模型自己可学习的动作**：不是外部固定流程，而是模型在文本推理过程中自主生成 grounding 坐标，触发图像裁剪，再把裁剪结果作为新的 observation 接回推理轨迹。\n2. **取消冷启动 SFT 依赖**：论文/作者自报该方法只需要 question-answer pairs，通过 outcome reward 端到端训练，不要求预先收集中间视觉推理数据。\n3. **主动感知行为由奖励塑造**：作者设计了针对 active perception 的数据选择机制和条件奖励，鼓励模型在确实有助于答题时使用 zoom-in，而不是简单堆叠视觉动作。\n\n我们的分析推断：这不是从零发明“视觉工具调用”，而是把 visual grounding、tool-using Agent、GRPO 式 RL 与交错多模态 CoT 组合成一个较完整的训练机制。其创新性不在于单个组件，而在于把“图像二次感知”放进策略优化闭环，并让模型自行学习调用时机。\n\n## 方法与核心机制\n\n论文/作者自报：DeepEyes 的统一建模方式可以概括为一个 agentic RL 过程。给定用户问题和原始图像 \\(I_0\\)，模型在每一步文本 CoT 后有两个选择：直接给出答案，或生成 bounding box 坐标触发 zoom-in。zoom-in 会裁剪指定区域，得到新的图像 observation，例如 \\(I_{t1}\\)、\\(I_{t2}\\)，再追加到当前轨迹中。模型可以多次主动感知，直到给出最终答案或达到最大 active perception 次数。\n\n其核心状态定义是交错式的：\n\n\\[\ns_t=\\{(X_0,I_0),(X_1,I_1),\\dots,(X_t,I_t)\\}=\\{\\mathbf{X}_{\\leq t};\\mathbf{I}_{\\leq t}\\}\n\\]\n\n其中 \\(X\\) 表示累积文本 token，\\(I\\) 表示累积图像 observation。动作 \\(a_t\\sim\\pi_\\theta(a|s_t)\\) 由 VLM 策略采样，动作既包含文本推理 token，也包含用于 grounding 的坐标 token。外部函数返回的 observation token 会被拼回序列，供后续推理使用。\n\n论文/作者自报：奖励由三部分组成：accuracy reward、format reward 和 conditional tool bonus。总奖励写作：\n\n\\[\nR(\\tau)=R_{\\text{acc}}(\\tau)+R_{\\text{format}}(\\tau)+\\mathbb{I}_{R_{\\text{acc}}(\\tau)>0}R_{\\text{tool}}(\\tau)\n\\]\n\n关键在于 indicator：只有当答案正确时，active perception bonus 才会生效。作者的意图是让模型学会用视觉动作帮助解题，同时抑制无意义 zoom-in。\n\n论文/作者自报：优化采用 GRPO。对于多轮推理轨迹，训练时使用 token-wise loss mask，忽略并非由模型生成的 observation token，只对模型自身产生的文本和动作 token 计算策略梯度。这样可以把文本 CoT、动作决策和最终答案放在同一条轨迹中联合优化。\n\n论文/作者自报：由于没有 SFT 冷启动，早期模型并不自然会调用 zoom-in，常见问题包括“不愿放大图像”和“放大区域质量差”。因此作者提出 active-perception data selection，用于挑选更有利于激发主动感知行为的训练样本。本次抓取的正文节选在该处中断，未给出具体筛选准则、阈值或数据规模，因此这里不能进一步细节化。\n\n论文/作者自报：训练过程中，作者观察到 active perception 从无效探索，到频繁使用，再到选择性、高效率使用的三阶段演化；并报告了 visual search、visual comparison、visual confirmation、hallucination mitigation 等多类 reasoning pattern。\n\n我们的分析推断：这套机制最重要的工程价值是把“工具调用”从外部 controller 转移进模型策略本身。它不同于传统 Agent 中由规则决定何时调用 OCR、crop 或 detector，而是让奖励信号直接决定调用习惯。\n\n## 实验结果与证据核查\n\n论文/作者自报：摘要与引言中出现的定量结果如下：\n\n| 来源属性 | 任务/基准 | 报告数值 | 证据边界 |\n|---|---|---:|---|\n| 论文/作者自报 | \\(V^{*}\\) | 90.1%，标注 +18.9% | 未给出 baseline 绝对分数 |\n| 论文/作者自报 | HR-Bench-4K | 提升 6.3% | 未给出绝对分数与完整表格 |\n| 论文/作者自报 | HR-Bench-8K | 提升 7.3% | 未给出绝对分数与完整表格 |\n| 论文/作者自报 | grounding、hallucination、math reasoning 等 | 称有改善 | 本次材料未给出具体数值 |\n\n论文/作者自报：作者还在摘要中声称 DeepEyes 在 general perception 与 reasoning benchmarks 上取得 gains，并观察到 active perception 的训练动态和多样化 iMCoT 模式。由于当前抓取范围仅为 arXiv 官方 HTML 正文节选，且节选在 Method 部分中断，这些结论无法通过完整实验表格、附录或轨迹样例逐项核验。\n\n外部交叉证据：输入材料显示 Venue 为 International Conference on Learning Representations；PwC 多源交叉验证信号标注 conference=ICLR 2026、award=无、official_code=True、repo_count=1、successor_papers=1；OpenAlex 标注 venue=International Conference on Learning Representations，cited_by=577；alphaXiv 标注 citations=599；PwC 重建版 citations=405。不同数据库引用数口径不一致，但都显示该工作已有较高关注度。\n\n外部交叉证据：HuggingFace 信号为 upvotes=6、githubStars=0、repo=无、models/datasets/spaces=2/1/0。论文摘要和输入材料给出代码仓库地址；PwC 标注 official_code=True。这说明存在官方代码信号，但不能等同于独立复现成功。\n\n外部交叉证据：材料中的机构信号包括 Xiaohongshu、Xi’an Jiaotong University，以及 PwC 重建版给出的 dots studio。正文节选中作者机构主要写为 Xiaohongshu Inc. 与 Xi’an Jiaotong University。\n\n我们的分析推断：引用数和代码可见度是正向信号，但不是方法正确性的替代证据。尤其是当前材料没有完整实验表格、统计显著性、baseline 明细、算力预算与独立复现结果，因此对这些提升数值应保持“作者报告级”判断。\n\n## 灌水风险与实验漏洞\n\n我们的分析推断：首先，最大风险来自证据边界。本文目前只能基于摘要和局部正文解读，完整实验、消融表、训练曲线、案例展示和附录均未在材料中给出。因此不能确认作者所称消融是否足以支撑“data selection”和“conditional reward”各自的有效性，也不能确认提升是否来自更长的 test-time compute、更多视觉 token 或额外训练开销。\n\n我们的分析推断：奖励设计存在可被利用的空间。conditional tool bonus 只在答案正确时发放，虽然能减少无效调用，但也可能导致模型学到“只要答对，随手 crop 一次即可拿奖励”的浅层策略。材料中未给出每次 crop 的因果贡献分析，例如随机 crop、forced crop、no-crop 对照，也未说明是否验证过 active perception 对最终答案的必要性。\n\n我们的分析推断：数据选择机制可能带来分布偏差。如果筛选样本偏向那些容易通过局部放大获益的任务，模型在 benchmark 上可能形成“看起来像人类视觉搜索”的行为，但跨任务泛化是否真实仍需要更广泛 OOD 评测。当前节选没有给出筛选准则，无法判断是否存在测试集线索泄漏或任务过拟合。\n\n我们的分析推断：成本问题未核验。多次 zoom-in 会增加图像 token、上下文长度、推理延迟和显存占用。材料没有提供平均调用次数、最大调用次数、单次训练/推理成本、token budget 或与文本 CoT 的等算力比较。如果提升主要来自更高测试时计算，而非更优推理机制，结论的工程含义会明显不同。\n\n我们的分析推断：外部审稿证据不足。输入材料没有提供 OpenReview 审稿记录或审稿意见，因此暂无公开审稿记录可引用。ICLR Venue 信号说明工作已进入相关发表/审稿体系，但不能替代对 weaknesses 的具体核查。\n\n我们的分析推断：日期元信息也存在口径差异：输入材料给出发布日期 2026-04-20，而正文节选页眉显示 arXiv:2505.14362v3 [cs.CV] 01 Mar 2026。本文 METADATA 按输入字段记录，不据此推断版本历史。\n\n## 可落地技术点与启发\n\n我们的分析推断：最值得复用的是架构模式，而不是某个具体分数。DeepEyes 把 grounding 坐标生成、图像裁剪和 observation 回注设计成一条可微优化的策略轨迹，这对视觉 Agent、文档审核、商品细粒度识别、遥感局部核验等场景有直接启发：与其固定地先检测再回答，不如让模型在推理过程中自己决定是否需要二次观察。\n\n可借鉴的工程组件包括：\n\n- **Native grounding as internal tool**：不依赖外部专用 detector 或 API，直接用模型自身 grounding 能力触发 crop。\n- **Interleaved trajectory**：文本推理与图像 observation 交错进入上下文，保留“为什么看、看哪里、看完后怎么改判断”的链路。\n- **GRPO + token-wise mask**：对整条轨迹做策略优化，同时屏蔽非模型生成的 observation token。\n- **Conditional reward**：把工具使用奖励与最终正确性绑定，减少无目的工具调用。\n- **行为阶段分析**：从 exploration、exploitation 到 selective usage 的角度审计 Agent 工具学习过程，而不只看最终准确率。\n\n对 RSI 的启发更偏间接：这篇工作不是递归自我改进系统，也没有展示模型改模型或自我生成训练策略，但它展示了“工具使用策略可以被内生学习”的路径。若放入 RSI/Agent 框架，可进一步研究模型是否能自我提出验证动作、选择证据、修订策略，并用可执行反馈闭合循环。\n\n对业务系统而言，落地前至少应补齐几类评测：no-tool、random-crop、external-grounding、forced-tool 对照；调用次数与延迟统计；跨领域 OOD 测试；错误 crop 的鲁棒性；以及消费者隐私或敏感图像场景下的权限边界。现有材料只提供了初步方法和结果信号，不能完全支撑生产级部署判断。\n\n## 来源\n\n- arXiv 摘要页：https://arxiv.org/abs/2505.14362\n- arXiv PDF：https://arxiv.org/pdf/2505.14362.pdf\n- 论文代码仓库：https://github.com/Visual-Agent/DeepEyes\n- alphaXiv：https://www.alphaxiv.org/abs/2505.14362\n- 多源交叉验证信号：HuggingFace、Papers with Code HF 重建版、OpenAlex；输入材料未提供这些条目的具体链接，故不猜测 URL。\n- OpenReview：输入材料未提供公开审稿记录或链接，本文不引用审稿意见。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:ai",
+    "sub:reasoning",
+    "evidence:A",
+    "venue:ICLR 2026",
+    "GRPO",
+    "Active Perception",
+    "Visual Grounding",
+    "Outcome Reward",
+    "Token-wise Loss Mask"
+  ],
+  "recommendation": {
+    "total": 69,
+    "max": 100,
+    "tier": "选择性浏览",
+    "objective_score": 34,
+    "rubric_score": 35,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×3(+4)"
+      },
+      "credibility": {
+        "score": 16,
+        "max": 20,
+        "reason": "正式录用:International Conference on Learning Representations(+10)；高外部引用(599)(+6)"
+      },
+      "community": {
+        "score": 6,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 16,
+        "max": 20,
+        "reason": "以端到端RL把原生grounding变成可学习的内部视觉动作，并形成交错多模态CoT，属于关键瓶颈上的实质改进。"
+      },
+      "rigor": {
+        "score": 7,
+        "max": 15,
+        "reason": "材料仅含局部正文，虽报告主结果与消融声称，但基线表、完整消融、显著性、算力与成本均无法核验。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "提供可直接迁移到视觉Agent的tool-use轨迹和奖励设计，并有代码信号，但训练数据与完整实现仍需核验。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2505.14362",
+    "title": "DeepEyes: Incentivizing \"Thinking with Images\" via Reinforcement Learning",
+    "authors": [
+      "Ziwei Zheng",
+      "Yang",
+      "Michael",
+      "Jack Hong",
+      "Chenxiao Zhao",
+      "Guohai Xu",
+      "Le Yang",
+      "Chao Qun Shen",
+      "Xinghuo Yu"
+    ],
+    "published": "2026-04-20",
+    "url": "https://arxiv.org/abs/2505.14362",
+    "pdf_url": "https://arxiv.org/pdf/2505.14362.pdf",
+    "code_url": "https://github.com/Visual-Agent/DeepEyes"
+  }
+}

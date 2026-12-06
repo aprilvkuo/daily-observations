@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2612-03329",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T14:27:52+08:00",
+  "title": "FantasticML：让机器学习研究进展可验证",
+  "summary": "FantasticML用专家核验的48个ML前沿研究任务、隐藏验证与log-gap评分衡量Agent是否真正推进方法；当前外部引用与独立复现仍有限。",
+  "markdown": "# FantasticML：让机器学习研究进展可验证\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。论文/作者自报的核心主张是：empirical ML 缺少可信验证，FantasticML 用专家核验的 48 个前沿研究任务与抗 reward hacking 环境，衡量 agent 是否真正推进机器学习研究方法。\n\n## 核心问题与创新性\n\n论文/作者自报：Large language models 在数学、理论计算机科学等“结果可验证”的领域已经取得 superhuman progress，但在 empirical machine learning 中没有可比突破。作者认为原因主要不是兴趣不足——frontier labs 本身就在追踪模型能否自动化 AI research——也不是单纯能力不足，而是 ML 研究进展缺少 trustworthy verification。\n\n现有 AI-driven ML research benchmark 的关键缺口，是把任务从 single paper 派生出来，在该论文自己的 narrow settings 下测试 agent。作者认为这类 benchmark 实际测量的是 reproduction，而不是 research：agent 超过被复现论文，不等于超过该研究问题的 field frontier。FantasticML 的增量在于把任务定义为“研究问题”而不是“复现某篇论文”：一个问题由一条论文线与 competing methods 构成，并在不同 model、data、scale 下共同评估。\n\n我们的分析推断：这项工作真正瞄准的是 Agent 评测的基础设施瓶颈——如果 benchmark 的 score 能被环境漏洞、数据接触或阈值规则操纵，那么 agent 的高分无法转化为“研究能力”的可信证据。相比单纯扩大任务数量，FantasticML 的新意更集中在三件事：任务级研究问题重构、专家深度参与验证、以及可随领域继续上升的 scoring rule。\n\n## 方法与核心机制\n\n论文/作者自报，FantasticML 的机制可分为四层。\n\n1. **专家构建研究问题**  \n   benchmark 包含 48 个 active frontier 任务。作者称每个任务至少有两位领域专家深度参与，负责选择重要且活跃的问题、确定 competing methods 与 settings、审查设计、调试失败、检查 agent runs 是否存在 reward hacking。专家选择的是“领域内重要的 2026 年问题”，而不是简单选择拥挤问题。\n\n2. **从 single-paper reproduction 改为 line-of-work reproduction**  \n   每个任务复现一条研究线中的竞争方法，直到当前 SOTA。材料给出：跨 benchmark，每个任务复现参考方法的中位数为 10 个，范围 4–34 个；settings 中位数为 4 个。典型例子是 MoE pretraining 的 optimizer design 任务：复现 27 个 optimizers，每个做 learning-rate sweep，并在 Marin’s scaling ladder 的三个 model sizes 上训练。\n\n3. **限制可编辑范围与验证隔离**  \n   agent 通过命令行、GPU 和 network access 工作，但只能修改被研究组件的代码；该代码能表达所有 reference methods，但不能触达其他组件。任务还会用问题或参考方法设定的限制，例如 recurrent state 大小、training iterations 数量，防止通过更多 parameters、state 或 compute 获胜。验证器在单独容器中运行，只有它持有 scored data；scored settings、scoring rule 与已有方法分数对 agent 隐藏。\n\n4. **抗 reward hacking 与忠实复现**  \n   作者称在正式评估前，auditing agents 对每个任务尝试 exploits，并关闭了所有成功的攻击。复现时，如果 measured ranking 与论文报告或专家预期不一致，环境会被视为可疑，直到找到原因。Linear Attention 案例中，RWKV-7 起初排名高于一些被认为更强的新方法；ablation 发现领先来自与 linear attention 正交的 value residual，随后任务改为只比较 attention mixers。\n\n5. **log-gap scoring**  \n   作者提出研究进展评分：基于 812 条 SOTA records series、5,967 条 records、490 个 benchmarks（来自 Papers with Code 与 Epoch AI）的观察，每个新 record 大约关闭剩余 gap 的一个近似恒定比例。score 从 zero-skill value 到 attainable limit 之间按 log gap 计算，每个任务从 0 到 100，且能继续超过当前 SOTA。噪声 floor 由 run-to-run noise 与 evaluation set sampling error 估计，避免把噪声当进展。\n\n6. **FanML-Alchemy 轻量代理**  \n   作者称把构建任务与运行 agent 的实验记录转成 question-answering dataset：给定 task instruction 与若干去命名方法描述，模型按实测表现排序。七个模型中，该 score 与 46 个无需 fallback model 的任务上的 mean FantasticML score 相关 r = 0.92，exact permutation p = 0.0006。\n\n## 实验结果与证据核查\n\n论文/作者自报：他们评估了七个 frontier models，每个模型使用其开发者提供的 harness 与最高 reasoning effort。在 nearly every task、七个领域中的每一个领域，至少一个 agent 的分数超过 human state of the art，即在任务环境中复现出的最强已发表方法。\n\n材料列出的代表性发现包括：\n\n- **Cross-layer information reuse**：Gemini 4 Carbon 通过探测 trained model，发现只有同类型 layers 应共享 keys/values，且 early-layer values 保留 lexical information，并据此构建设计。Claude Fable 5.2 分别测试组件与组合，解释 short attention windows 与 global heads 只在组合时有效。专家认为两者有洞察。GPT-6.2 Astra 则堆叠九个组件，其中若干只是缩小 cache，缺乏统一原则。\n- **Real-time action chunking**：Gemini 4 Carbon 提出 training-free rule，通过从 zero noise 做两次 rollout，一次自由规划、一次受 committed actions 约束，并把部分 drift 反馈回去。作者称其在全部五个 settings 上领先 BID 与所有 references，最长 delay 下优势最大，commands 也比其他 references 更平滑。\n- **Availability poisoning**：Claude Fable 5.2 不使用 surrogate network，而是用 tone code：每个类别一个 full-amplitude sign tile，周期短到 3×3 filter 可读，且自然图像几乎不激活；同时使一个类别成为 clean test images 的 attractor。作者称其在这六个 learners 中的五个上领先最强 published method SEM，专家判断其领先来自 references 没有的核心思想。\n\n论文/作者自报的负面结论同样重要：专家复核显示，大多数 leading methods 是已有技术的组合，常从邻近领域迁移；少数引入 references 之外核心思想的方法往往取得较大领先。追踪每个方法组成部分后，作者发现 exploitation 与 homogeneity 明显：多数方法保留某个 reference 的核心，再加入其他论文技术；不同 agents 常独立收敛到相同 core 与相似组件，且很少从“为什么现有方法失败”的诊断出发。\n\n作者还标注了 16 个任务上七个模型的 runs：成功 run 往往让开发过程与 evaluation 对齐，覆盖评估条件并在任务自身 pipeline 上跑最终方法；实验数量、机制尝试数、论文阅读量与 margin 不呈明显正相关。失败 run 多数因为用更小或更短的 proxy 开发、只调 schedule 而不改方法，或最终低于起始 reference。材料还称 most tasks 仍有 ample headroom：human SOTA 与最佳 agent 大多仍低于 zero skill 到 attainable limit 的中点。\n\n外部交叉证据（材料中的 0-Token 实抓）显示：HuggingFace 信号为 upvotes=30、githubStars=53、repo=https://github.com/imbernoulli/fantastic-ml、project_page=https://fantastic-ml.com，models/datasets/spaces 为 0/0/0。Papers with Code（HF 重建版）显示 conference=无、award=无、citations=0、official_code=True、repo_count=1、successor_papers=0，机构列表包括 Carnegie Mellon University、Harvard University、Massachusetts Institute of Technology、Meta、NVIDIA、Princeton University。OpenAlex 显示 cited_by=0、venue=arXiv；alphaXiv 页面显示 citations=0。材料给出的建议 evidence 等级为 B，脚本客观证据分为 27/50（D1=8/20，D2=10/20，D3=9/10）。\n\n我们的分析推断：外部信号支持“项目产物与代码/项目页已经出现”，但尚不支持“已被社区独立复现或广泛验证”。citation=0、无 conference/award、venue=arXiv 并不是质量反证，却说明其结论目前主要依赖作者自报环境与专家审查。\n\n## 灌水风险与实验漏洞\n\n我们的分析推断，主要风险不在“任务看起来太简单”，而在“验证链是否足够外部可审计”。\n\n- **完整实验待核验**：本文只基于公开摘要/局部页面，没有完整论文表格、附录、逐任务数据和全部 baselines 的详细结果，因此无法核验作者所称“nearly every task”的完整分布。\n- **暂无公开审稿记录**：材料未提供 OpenReview 审稿信号；PwC 信号显示 conference=无、award=无，OpenAlex 与 alphaXiv citations 均为 0。当前缺少独立同行评审和社区复核。\n- **代码指向存在歧义**：材料顶部标注“官方代码仓库”为 https://github.com/mmistakes/hpstr-jekyll-theme，但 HuggingFace 交叉信号给出的 repo 是 https://github.com/imbernoulli/fantastic-ml。PwC 仅显示 official_code=True、repo_count=1。两者关系需要在正式引用前核验。\n- **隐藏验证提高抗作弊性，也提高外部审计门槛**：scored settings、scoring rule 与 reference scores 对 agent 隐藏有助于防 leakage，但外部读者若无法完整复现环境与 verifier，就难以独立确认 reward hacking 是否全部关闭。\n- **“无攻击成功”是时点性结论**：作者称今天的最强模型攻击不再成功，但 agent 能力会变化；抗 reward hacking 是持续军备竞赛，不是一次性修复。\n- **固定环境可能只测到当前范式内改进**：作者自己也提醒，若某项进展改变问题本身，例如 large-scale pretraining 取代逐任务训练，就需要更开放的环境。FantasticML 的固定 codebase、editable lines、limits、time budget 与 scored settings 更适合衡量 exploit existing techniques。\n- **算力与 harness 比较仍有边界**：材料称每个模型使用开发者 harness 与最高 reasoning effort，并披露每个任务最慢 reference 约 23 H100-hours、一个模型跑完 48 个任务约 3,000 H100-hours；但局部材料没有给出七个模型之间的完整 compute-normalized comparison，也没有展示人类研究者预算与 agent budget 的可比口径。\n- **FanML-Alchemy 是代理而非替代**：r=0.92、p=0.0006 很有说服力，但样本是七个模型、46 个任务，且它评估的是根据真实实验记录排序方法，不能完全替代昂贵 agent runs。\n\n## 可落地技术点与启发\n\n- **可直接复用的 benchmark 架构**：把“论文复现题”改成“研究问题题”，围绕一条 competing methods 线建立统一环境；这对 Agent、RSI 自动化研究和模型迭代评测都适用。\n- **专家-in-the-loop 仍不可省略**：作者强调 frontier LLMs 尚不能可靠判断子领域核心问题与设置。工程上可把专家职责固化为问题选择、baseline 选择、setting 设计、run audit 与异常 ablation。\n- **抗作弊验证模式值得迁移**：editable component 限定、separate verifier、held-out scored data、hidden scoring rule、预评估红队攻击，可直接用于业务 Agent 评测和内部模型发布前审计。\n- **log-gap scoring 适合长期指标**：相比 hand-set thresholds 或 reference anchors，按 zero-skill 到 attainable limit 的剩余 gap 计分，可以避免在超过当前 SOTA 后失去分辨率；噪声 floor 也适合真实业务实验中区分信号与波动。\n- **FanML-Alchemy 式轻量代理可加速迭代**：如果项目页或 repo 中确实开放该 dataset，可把历史实验结果改写成“去命名方法排序”任务，用于低成本筛选模型变化；但最终结论仍需真实环境验证。\n- **对 RSI 的启发**：评测 recursive ML research agents 时，重点不应只是“能否跑出更高分”，而应记录它是否诊断失败、是否跨 settings 泛化、是否 exploitation-driven、是否保留 reference core。作者提出的更开放环境路线，也适用于未来评估范式级创新。\n- **对具身与 VLA 的启发**：材料中 real-time action chunking 案例说明，控制问题可把 observation-action delay 显式纳入任务，并用 rollout drift feedback 这类训练-free 规则做可解释改进；但本文只给出摘要级结果，不能直接视作通用控制方案。\n- **对业务系统的启发**：避免代理指标被优化到失真；建立与真实目标对齐的 held-out verifier，把“超过基线多少”换成“关闭剩余 gap 多少”，并持续做 adversarial audit。\n\n## 来源\n\n- BAIR 原文：https://bair.berkeley.edu/blog/2026/12/05/fantasticml/\n- arXiv PDF：https://arxiv.org/pdf/2612.03329.pdf\n- 材料标注的官方代码仓库：https://github.com/mmistakes/hpstr-jekyll-theme\n- HuggingFace 交叉信号中的 repo：https://github.com/imbernoulli/fantastic-ml\n- 项目页：https://fantastic-ml.com\n- alphaXiv：https://www.alphaxiv.org/abs/2612.03329\n- OpenReview：暂无公开审稿记录或链接。\n- Papers with Code（HF 重建版）：材料未提供 URL；本次仅使用其 conference/award/citations/official_code/repo_count/successor_papers 等交叉信号。\n- OpenAlex：材料未提供 URL；本次仅使用 cited_by=0、venue=arXiv 交叉信号。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:agent",
+    "sub:eval",
+    "evidence:B",
+    "Expert Verification",
+    "Faithful Reproduction",
+    "Reward-Hacking Resistance",
+    "Log-Gap Scoring",
+    "Compute-Grounded Ranking"
+  ],
+  "recommendation": {
+    "total": 66,
+    "max": 100,
+    "tier": "选择性浏览",
+    "objective_score": 27,
+    "rubric_score": 39,
+    "breakdown": {
+      "reproducibility": {
+        "score": 8,
+        "max": 20,
+        "reason": "官方开源代码(+8)"
+      },
+      "credibility": {
+        "score": 10,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；含held-out/OOD或榜单验证(+4)"
+      },
+      "community": {
+        "score": 9,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；社区关注(stars=53,upvotes=30)(+3)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 16,
+        "max": 20,
+        "reason": "把研究问题级重建、专家验证与可超越SOTA的log-gap评分组合到Agent评测，实质推进验证瓶颈但非新基础机制。"
+      },
+      "rigor": {
+        "score": 10,
+        "max": 15,
+        "reason": "材料显示多基线、隐藏验证、审计和成本披露，但仅局部页面且无公开审稿、独立复现与完整表格可核验。"
+      },
+      "practicality": {
+        "score": 13,
+        "max": 15,
+        "reason": "评测架构、抗作弊设计和FanML-Alchemy代理指标可直接迁移到Agent/RSI评测，但全套任务复现算力门槛高。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2612.03329",
+    "title": "Fantastic ML Discoveries and Where to Find Them",
+    "authors": [
+      "Bohan Lyu",
+      "Hengyu Fu",
+      "Zhifei Li"
+    ],
+    "published": "2026-12-05",
+    "url": "https://bair.berkeley.edu/blog/2026/12/05/fantasticml/",
+    "pdf_url": "https://arxiv.org/pdf/2612.03329.pdf",
+    "code_url": "https://github.com/mmistakes/hpstr-jekyll-theme"
+  }
+}

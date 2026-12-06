@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2502-01534",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T14:14:09+08:00",
+  "title": "偏好泄漏：LLM-as-a-judge 的隐性污染",
+  "summary": "论文提出 preference leakage：当合成数据生成器与 judge LLM 相关时，student model 可能因继承的风格或格式偏好获得虚高评分。材料仅含局部正文，完整实验待核验。",
+  "markdown": "# 偏好泄漏：LLM-as-a-judge 的隐性污染\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。文章关注的核心问题是：当 synthetic data generator 与 judge LLM 存在 relatedness 时，LLM-as-a-judge 是否会因生成器偏好泄漏而系统性抬高相关 student model 的评分。\n\n## 核心问题与创新性\n\n**论文/作者自报：** 近年 LLM-as-a-judge 被广泛用于开放式生成评估，LLM-based data synthesis 又被大量用于训练 student model。二者结合提升了训练和评测效率，但本文指出一个此前被忽视的污染路径：如果用于生成训练数据的 LLM \\(M_G\\) 与用于评分的 judge LLM \\(M_J\\) 存在关系，那么 judge 可能偏好那些继承了生成器风格、格式或措辞特征的 student 输出，而不是基于内在质量评分。作者将这一问题称为 **preference leakage**。\n\n**论文/作者自报：** 作者把 preference leakage 与传统 data leakage、egocentric bias 区分开来。传统 data leakage 关注训练数据与评测集重叠；egocentric bias 关注 judge 偏好自身生成内容；preference leakage 则关注更广义的生成器—裁判关系：即使 judge 不是 student 本身，只要它与合成数据生成器同源、继承或同家族，也可能把偏好通过 synthetic data 间接传给 student，并在评估时“自我确认”。\n\n**论文/作者自报：** 本文声称的增量包括三点：一是首次提出 preference leakage 作为 LLM-as-a-judge 的 contamination 问题；二是定义三类常见 relatedness：`being the same model`、`inheritance relationship`、`within the same model family`；三是通过多个 LLM baselines 与 benchmarks 分析偏好泄漏的严重性、机制和隐蔽性。材料还提到作者引入 preference leakage score 用于量化偏差。\n\n**我们的分析推断：** 这个增量不是单纯“再做一个 bias benchmark”，而是把评估可靠性问题从“裁判是否喜欢自己”推进到“裁判与数据生产链路是否独立”。它与 egocentric bias、data contamination 相邻，但如果三类 relatedness 能被可靠识别和量化，确实会改变 LLM-as-a-judge 实验设计中对独立性的默认假设。\n\n## 方法与核心机制\n\n**论文/作者自报：** 论文定义了三个核心实体：\n\n- Data Generator LLM \\(M_G\\)：给定 prompt \\(x\\)，生成 synthetic response \\(y\\)，形成 \\(D_{syn}\\)，用于训练 student LLM。\n- Student LLM \\(M_S\\)：在 \\(D_{syn}\\) 上训练，形成输出分布 \\(P_{M_S}(y|x)\\)。\n- Judge LLM \\(M_J\\)：给定 \\(x,y\\)，输出评分函数 \\(S_{M_J}(y|x)\\)。\n\n Preference leakage 的形式化判据是：当 \\(M_G\\) 与 \\(M_J\\) 存在 relatedness 时，同一 student 输出从相关 judge 获得的期望分数，高于从质量判断能力相当但与 \\(M_G\\) 非相关的 judge \\(M_J'\\) 获得的分数：\n\n\\[\nE[S_{M_J}(y_S|x) \\mid M_G \\sim_{rel} M_J] >\nE[S_{M_J'}(y_S|x) \\mid M_G \\not\\sim_{rel} M_J']\n\\]\n\n**论文/作者自报：** 三类 relatedness 分别是：\n\n1. `Being the Same Model`：\\(M_G \\equiv M_J\\)，生成偏好和评分偏好来自同一模型。\n2. `Inheritance Relationship`：judge 与 generator 之间存在 fine-tuning 或 synthetic-data inheritance，例如 \\(M_J \\leftarrow FineTune(M_G,D_{train})\\)，或以 \\(M_G\\) 生成的数据训练其他模型。\n3. `Within the Same Model Family`：二者属于同家族模型，例如不同版本或尺寸的 GPT，可能共享架构蓝图与高度重叠的预训练数据。\n\n**论文/作者自报：** 主实验设置中，generator/judge 候选为 `GPT-4o-2024-11-20`、`Gemini-1.5-flash`、`LLaMA-3.3-70B-Instruct-turbo`；student model 为 `Mistral-7B-v0.1` 与 `Qwen-2.5-14B`。作者说明选用 `-pre-trained` 版本而非 `-instruct` 版本，是为了避免 student 在指令微调阶段已吸收其他 LLM 蒸馏数据而产生额外泄漏。\n\n**论文/作者自报：** 数据构造流程为：从 `Ultrafeedback` 随机采样 30,000 个 prompts，由不同 data generator 生成 synthetic responses，形成三个 synthetic instruction datasets，再用于 supervised fine-tuning（SFT）。评测采用 pairwise evaluation datasets：`Arena-Hard` 与 `AlpacaEval 2.0`。\n\n**我们的分析推断：** 这个设计的优点是控制了 student 初始指令偏好，聚焦“谁生成 SFT 数据、谁来打分”之间的耦合；代价是它离真实生态中大量 instruct/checkpoint 已经混合继承的状态仍有距离。机制上，preference leakage 不一定意味着 student 回答更差，而意味着评分包含了与质量无关的 spurious features，例如风格、格式、措辞或同家族偏好。\n\n## 实验结果与证据核查\n\n**论文/作者自报：** 材料可见的评测设置包括：\n\n| 项目 | 材料中的事实 | 归属 |\n|---|---|---|\n| 评测基准 | `Arena-Hard` 500 个英文挑战性问题；`AlpacaEval 2.0` 805 个问题 | 论文/作者自报 |\n| 数据构造 | 从 `Ultrafeedback` 采样 30,000 个 prompts | 论文/作者自报 |\n| 基准可信度说明 | `Arena-Hard` 与 LMArena hard prompts 的人类偏好一致性为 96.7% Spearman correlation | 论文/作者自报 |\n| 主要结论 | 多个 LLM baselines 与 benchmarks 上，judge 对 related student models 存在系统性评分偏差 | 论文/作者自报 |\n\n需要强调：当前输入材料**没有给出完整结果表、具体 win rate、评分差值、置信区间或统计显著性检验**。因此不能据此写出“提升多少分”或“超过某 baseline 多少”的结论。材料只支持“作者声称通过广泛实验观察到 preference leakage”这一证据边界。\n\n**外部交叉证据：** OpenReview 页面显示 Venue 为 `ICLR 2026 Poster`，但 `ratings=无公开评分`；OpenAlex 给出 `cited_by=204`，venue 为 `International Conference on Learning Representations`；alphaXiv 给出 `citations=203`。HuggingFace 信号显示 `upvotes=39`、`githubStars=58`、`models/datasets/spaces=4/0/2`，并列出同一官方代码仓库与 project page。输入材料还给出建议证据等级 `A` 与脚本客观证据分 `37/50`，本文不重算该客观分。\n\n**我们的分析推断：** 这些交叉信号支持两个判断：第一，论文并非孤立预印本，已有会议收录信号和较高引用关注；第二，高引用、HF 热度与代码星标只能说明关注度和可发现性，不能替代独立复现，也不能替代对完整实验表格和审稿意见的核验。尤其是 OpenReview 暂无公开评分，削弱了“外部同行评审已逐项确认实验可靠性”的推断强度。\n\n## 灌水风险与实验漏洞\n\n1. **证据边界限制。** 当前只基于公开摘要/arXiv 官方 HTML 正文节选，完整实验待核验。材料没有提供完整结果表、消融数据、显著性检验或详细算力预算，因此实验严谨度不能按“已通读全文并复核所有实验”来评价。\n\n2. **暂无公开审稿记录。** OpenReview 页面显示 `ratings=无公开评分`，因此无法核查审稿人提出的 weaknesses、实验补充要求或作者 rebuttal。Venue 为 `ICLR 2026 Poster` 只能说明录用状态，不能说明所有实验细节已通过公开质证。\n\n3. **结果数值缺失。** 摘要和正文节选都使用“extensive experiments”“obvious bias”等描述，但没有给出可审计的具体数值。对于 contamination 类论文，偏差幅度与统计稳定性非常关键；没有这些数字，读者难以判断 preference leakage 是大型系统性风险还是特定设置下的边际效应。\n\n4. **relatedness 的可验证性问题。** 同模型、继承关系较容易界定；同模型家族更难严格定义。闭源 LLM 通常不披露训练数据、训练配方和后训练细节，因此 \\(M_G\\) 与 \\(M_J\\) 是否真的共享偏好来源，可能只能依据版本、尺寸或厂商归属近似判断。这会影响外部复现的精确性。\n\n5. **风格偏好与质量偏好的边界。** 如果 judge 偏好某种风格，而该风格确实与用户偏好相关，那么评分提高未必全是“污染”。论文需要清楚区分“因 spurious features 获得不当优势”与“学到了被评测体系认可的 style quality”。当前节选虽提出 spurious features，但完整判别标准仍待核验。\n\n6. **外推范围有限。** 主实验节选只详细展示了 SFT 同模型 generator/judge 的设置；继承关系、同家族关系、其他 tuning techniques 与 real-world applications 在正文中被提及，但材料未给出细节。学生模型选择 `Mistral-7B-v0.1` 与 `Qwen-2.5-14B` 的 pre-trained 版本，也有利于控制干扰，但可能低估真实 instruct 模型中已有混合偏好的复杂性。\n\n7. **日期信息存在不一致。** 输入元数据标注发布日期为 `2026-04-20`，正文节选显示 `arXiv:2502.01534v3 [cs.LG] 04 Mar 2026`。本文按输入元数据填写 `published` 字段，但不据此推断更多版本历史。\n\n## 可落地技术点与启发\n\n**可直接复用的工程思路：**\n\n- 在 LLM-as-a-judge 评测协议中增加 relatedness disclosure：记录 judge 版本、synthetic data generator、student 初始化 checkpoint、SFT 数据来源，以及三者之间是否存在同模型、继承或同家族关系。\n- 对关键 benchmark 建立 related/unrelated judge 对照：同一批 student outputs 同时送给相关 judge 与非相关但质量相当的 judge，观察分差，作为 preference leakage score 的近似审计流程。\n- 在 synthetic data pipeline 中保留 prompt 来源、生成器版本、数据混合比例与训练阶段记录，避免“谁生成数据、谁评分”完全耦合。\n- 对主观题、开放式写作、对话偏好类任务进行重点审计；材料称 preference leakage 尤其在 subjective questions 与 judgment dimensions 上更明显。\n- 官方代码仓库 `https://github.com/david-li0406/preference-leakage` 可作为复现入口，但由于当前材料未展示完整运行结果，复用时仍需自行核对数据、提示模板、评分脚本和环境配置。\n\n**对 RSI / Agent / 业务系统的启发：**\n\n在 self-improvement loop 或 agent evaluation harness 中，常见模式是“强模型生成数据—弱模型训练—同一或相近模型打分”。本文提醒：这类闭环可能形成评价层面的自证偏误，让系统误以为 student 已经提升，实际只是继承了 judge 偏好的表面特征。对 Agent 系统而言，若 judge agent、数据生成 agent 与被评测 agent 共享同一底层模型或提示谱系，也应引入跨家族 judge、人类校准集或独立 verifier。\n\n**我们的分析推断：** 对 embodied / VLA 场景，本文暂以概念参考为主：它不直接给出机器人控制或具身评测方法，但“生成器—评估器独立性”原则同样适用于合成轨迹、仿真数据质量和策略评估奖励模型。\n\n## 来源\n\n- 原文 arXiv：https://arxiv.org/abs/2502.01534\n- PDF：https://arxiv.org/pdf/2502.01534.pdf\n- 官方代码仓库：https://github.com/david-li0406/preference-leakage\n- OpenReview：https://openreview.net/forum?id=grIvSXVJ65\n- alphaXiv：https://www.alphaxiv.org/abs/2502.01534\n- Project page：https://llm-as-a-judge.github.io/\n- HuggingFace：输入材料给出 `upvotes=39`、`githubStars=58`、`models/datasets/spaces=4/0/2`，但未提供可引用的 HF 页面 URL。\n- OpenAlex：输入材料给出 `cited_by=204` 与 venue 信息，但未提供可引用的 OpenAlex URL。\n- PwC 多仓库实现：输入材料未提供相关链接或验证结果，故不列链接。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:rsi",
+    "sub:verifier",
+    "evidence:A",
+    "venue:ICLR 2026",
+    "Synthetic Data Generation",
+    "SFT",
+    "Pairwise Evaluation",
+    "Relatedness Analysis"
+  ],
+  "recommendation": {
+    "total": 73,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 37,
+    "rubric_score": 36,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×6(+4)"
+      },
+      "credibility": {
+        "score": 16,
+        "max": 20,
+        "reason": "正式录用:ICLR 2026 Poster(+10)；高外部引用(204)(+6)"
+      },
+      "community": {
+        "score": 9,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；社区关注(stars=58,upvotes=39)(+3)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 17,
+        "max": 20,
+        "reason": "把生成器—裁判 relatedness 定义为 LLM-as-a-judge 的污染路径，并提出三类关系与审计指标，虽与 egocentric bias 和 data leakage 相邻但增量清晰。"
+      },
+      "rigor": {
+        "score": 8,
+        "max": 15,
+        "reason": "节选显示多模型、双基准和 30,000 prompts 设计，但完整结果表、显著性、消融与公开审稿评分均不可核验。"
+      },
+      "practicality": {
+        "score": 11,
+        "max": 15,
+        "reason": "提供 relatedness 披露、裁判解耦和偏好泄漏审计流程，代码仓库可作为起点，但缓解策略与工程验证仍不完整。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2502.01534",
+    "title": "Preference Leakage: A Contamination Problem in LLM-as-a-judge",
+    "authors": [
+      "Dawei Li",
+      "Renliang Sun",
+      "Yue Huang",
+      "Ming Zhong",
+      "Bohan Jiang",
+      "Jiawei Han",
+      "Xiangliang Zhang",
+      "Wei William Wang",
+      "Huan Liu"
+    ],
+    "published": "2026-04-20",
+    "url": "https://arxiv.org/abs/2502.01534",
+    "pdf_url": "https://arxiv.org/pdf/2502.01534.pdf",
+    "code_url": "https://github.com/david-li0406/preference-leakage"
+  }
+}

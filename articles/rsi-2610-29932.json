@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2610-29932",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T14:39:46+08:00",
+  "title": "FrontierCS 2：让 Agent 重写论文贡献并超越作者代码",
+  "summary": "FrontierCS 2 从论文仓库删除关键贡献代码，要求 Agent 在隐藏工作负载上逐指标超越作者实现；材料显示头部模型最高 28/48 通过，但完整实验与独立复现仍待核验。",
+  "markdown": "# FrontierCS 2：让 Agent 重写论文贡献并超越作者代码\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。FrontierCS 2 的核心是：从已发表论文仓库中删除关键贡献代码，让 Agent 在真实 repo、开发反馈、隐藏工作负载和作者代码门槛下“写回并超越”；现有材料显示最高通过率为 28/48，但这仍是 BAIR 页面与交叉元数据层面证据，不等于独立复现。\n\n## 核心问题与创新性\n\n**论文/作者自报：** FrontierCS 2 瞄准的是一类很具体的计算机科学 R&D 工作：研究生或研究员接手一篇论文的代码库，替换关键组件，重跑论文工作负载，再判断是否超过原始结果。作者认为，这类工作在真实科研与工程 iterate 中很常见，但传统 benchmark 往往只给 problem statement、只收一个最终程序，或只用 unit test、leaderboard、rubric / re-implementation 做评判，难以模拟这种“在真实代码库中改进已有研究系统”的过程。\n\n**论文/作者自报：** 相对 FrontierCS 1，FrontierCS 2 的增量集中在评测机制而非模型算法：从“问题陈述 + 单一程序”变为“真实 repo + 任意时刻 patch 提交”；从“无已知最优”变为“作者释放的代码作为硬基线”；从无过程反馈变为开发集打分；覆盖从 algorithms + six research areas 扩展到 13 个 CS domains，并新增 pass rate、mean score、FCI（FrontierCS Capabilities Index）等指标。\n\n**我们的分析推断：** 这个设计的真正创新点是“building tasks by subtraction”：不是重新出题，而是把论文贡献从原仓库中抠掉，再让 Agent 重建一个在作者原工作负载上更强的版本。它把 benchmark 从“解题”推向“可验证的研发替代”，但本质上仍是评测范式与任务构建创新，不是新的 Agent 架构或训练机制。\n\n## 方法与核心机制\n\n**论文/作者自报：** 每个任务从一篇 published paper 及其作者释放代码开始。构建者定位实现论文关键贡献的代码，将其删除，保留依赖项与调用关系；被删除代码成为私有 oracle。最终通过条件非常严格：Agent 的 final patch 必须在 hidden suite 上，对每一个 metric、每一个 held-out workload 都超过作者代码；平均分数更高但某项指标回退，仍算失败。\n\n**论文/作者自报：** 以 SVG-EAR 为例，任务是 ECCV 2026 的 video diffusion sparse-attention 方法。构建者从 Sparse VideoGen repo 中移除 error-aware attention class，以及 cluster averaging、选择哪些 cluster pairs 需要精确计算、估计其余部分三个 routines。Agent 只能编辑这些函数原本所在文件。门槛为：latency 至多 0.96× reference，PSNR 在 0.25 dB 内，SSIM 在 0.01 内，LPIPS 在 0.005 内，并且要对每个 held-out clip 成立。\n\n**论文/作者自报：** 运行时，Agent 侧只持有 repository 和 driver；evaluator、hidden suite、reference 位于 judge 侧独立 sandbox。Agent sandbox 除 driver 外无网络访问，不能下载原始实现。GPU 任务中 Agent 可启动自己的 development GPUs，但评分在独立 verifier hardware 上完成。每次运行 wall-clock 时间为五小时，可随时提交 patch；每次提交只返回 development score 和脱敏后的阈值达成计数，不暴露 reference 原始分数。最终由 Agent 主动指定一个 patch 作为 final submission，系统不会替它挑选 dev 最优 patch。\n\n**论文/作者自报：** FCI 是从 Epoch AI 的 Epoch Capabilities Index fork 的 item-response model，利用两类信息拟合：某次运行超过了任务的哪些 metrics，以及 final score 距离 reference 多远。同一拟合给出 FDI（FrontierCS Difficulty Index），表示 Agent 有 50% 概率通过某任务时的 FCI。材料称 Kimi K2.7 作为 scale anchor，10 点等于一个 logit。\n\n## 实验结果与证据核查\n\n**论文/作者自报：** 主要 leaderboard 覆盖 20 个模型，每个模型与一个 harness 配对（如 Claude Code、Codex CLI 等），每个任务运行一次。材料中的头部结果如下：\n\n| Agent | Pass / 48 | FCI |\n|---|---:|---:|\n| Claude Opus 5.5 in Claude Code | 28（58%） | 51.3 |\n| Gemini 4 Carbon | 26 | 51.0 |\n| Gemini 4 Argon | 26 | 48.4 |\n| Claude Sonnet 5.5 | 24 | 50.7 |\n| GPT-6 Astra | 22 | 48.6 |\n\n**论文/作者自报：** 作者称 FCI 上前三者差距很小：Claude Opus 5.5、Gemini 4 Carbon、Claude Sonnet 5.5 分别为 51.3、51.0、50.7，0.6 点差距落在 bootstrap intervals 内。材料还称 top eight 之后没有模型通过超过 11 个任务；在论文的 12-agent evaluation 中，48 个任务里有 16 个没有任何运行通过。\n\n**论文/作者自报：** 成本信号被单独披露。pass rate 隐藏了约 400× 成本差异：头部模型大致每次运行 $17–40；GPT-6.1 Terra 和 Sol 约 $3/run 达到约 40% pass rate；DeepSeek V4.1 Flash 约一角钱/run，仍约每八个任务通过一个。完整 48-task Claude Opus 5.5 评估约 $1,000 API 费、$300 GPU 时间、$100 CPU。成本为估计值，Gemini 4 Carbon 按 Gemini 4 Argon 价格计费。预算上限会改变排名：小预算下 DeepSeek V4.1 Flash 领先，但材料提醒其成本为下界且依赖 token pricing；大预算下 Claude Opus 5.5 领先。\n\n**论文/作者自报：** case studies 展示了“通过/失败”之外的细节。QuarterPIR 中，Muse Wonder 1.0 用两个 checksums 替代每个 database group 的 parity value，借用 RAID-6 式思路，bytes per lookup 从 1,760 降到 1,280，privacy 不变。BBQ 中，Gemini 4 Argon 在 read 仍 in flight 时解决 read-after-write check；Claude Opus 5.5 将 counters 移入 registers 并每周期更新一整个 tree level，最高达到 reference 的 1.84× operations per second，Argon 为 1.56×，但 Opus 的 circuit 也属于最大之列，而最终分数不计面积。SVG-EAR 上无人通过；GPT-6 Astra 最接近，48 项检查中 43 项通过，但最终在两个 Wan 2.1 clips 上质量不达标。另有 KV Compaction 案例：Claude Opus 5.5 综合分数高于 human reference，却在 24 篇文章中的 2 篇 accuracy 不达标，因此失败。\n\n**外部交叉证据：** HuggingFace 信号显示 upvotes=6、githubStars=101、repo 为 https://github.com/FrontierCS/FrontierCS-2，models/datasets/spaces 为 0/1/0；Papers with Code（HF 重建版）显示 conference=无、award=无、citations=1、official_code=True、repo_count=1、successor_papers=0，并列出 Georgia Institute of Technology、Massachusetts Institute of Technology、New York University、NVIDIA、Princeton University、Scale AI 等机构。OpenAlex 显示 cited_by=3、venue=arXiv；alphaXiv 页面为 https://www.alphaxiv.org/abs/2610.29932，citations=1。项目页为 https://frontier-cs.org。\n\n**我们的分析推断：** 外部信号支持“有官方代码、已有少量引用和项目页”，但不支持“已被顶会录用”或“已有独立复现”。尤其 repo_count=1、successor_papers=0、venue=arXiv，说明它目前更像早期 benchmark 发布，而非经过社区多实现验证的成熟基准。\n\n## 灌水风险与实验漏洞\n\n**我们的分析推断：** 第一，材料存在元数据冲突：输入字段里的“官方代码仓库”写的是 https://github.com/mmistakes/hpstr-jekyll-theme，而多源交叉验证和正文均指向 https://github.com/FrontierCS/FrontierCS-2。前者 URL 名称呈现 Jekyll theme 风格，不能据此确认其属于 FrontierCS 2。本文采信材料中明确出现的 FrontierCS-2 仓库，并把该冲突视为证据管理瑕疵。\n\n**我们的分析推断：** 第二，暂无公开审稿记录。PwC 信号显示 conference=无、award=无，OpenAlex venue=arXiv；因此不能把作者自报结论当成经过同行评审的结果。引用方面，输入汇总为外部引用数 3，OpenAlex cited_by=3，但 PwC 与 alphaXiv 均为 citations=1，口径不同，不宜合并成单一“社区认可度”结论。\n\n**我们的分析推断：** 第三，统计稳定性有限。材料明确说每个模型与 harness 配对后，每个任务只运行一次；Agent 表现对 harness、工具链、提示、随机采样、硬件状态都可能敏感。FCI 有 bootstrap intervals 是加分项，但仅凭当前局部材料无法检查拟合细节、任务参数与原始 trajectory 是否足以支撑强结论。\n\n**我们的分析推断：** 第四，自动化的“作者代码基线”既是优势也是风险。如果原论文实现包含特殊假设、隐藏 bug 或只对论文设定优化，那么“超过作者代码”并不等价于获得科学最优或生产级正确实现。hidden workloads 能缓解过拟合，但不能消除 oracle 定义本身的偏差。\n\n**我们的分析推断：** 第五，污染与泄漏控制仍待核验。作者称 Agent sandbox 无网络访问，evaluator、hidden suite、reference 与 Agent 隔离，这是重要设计；但模型 pretraining 是否已见过论文与代码、公开 48 任务发布后如何长期抗污染，材料未给出完整方案。作者称另有 100+ private tasks 将于后续公布，但这部分目前不可核验。\n\n**我们的分析推断：** 第六，指标覆盖仍有明显缺口，且作者自己也承认。QuarterPIR 中 pass/fail 无法区分 27% byte reduction 与边际改进；BBQ 奖励速度却不计算 circuit area；SVG-EAR 中平均更优仍可能因少数 clip 质量失败。严格逐指标通过避免了“平均数掩盖回退”，但也可能把 side costs 和 worst-case trade-off 排除在核心分数之外。\n\n## 可落地技术点与启发\n\n**我们的分析推断：** 对 Agent 系统而言，最值得复用的是任务构造模式：从真实 repo 中删除一个可定位、可调用、可验证的贡献模块，保留周边依赖，用原实现作为 oracle，再用 hidden workloads 做最终裁决。这比 unit-test-only benchmark 更接近软件研发与科研工程中的真实修改场景。\n\n**我们的分析推断：** 对 RSI（自动化研发/自我改进系统）而言，FrontierCS 2 提供了一个可借鉴的闭环骨架：agent sandbox 负责生成 patch，driver 控制开发反馈节奏，judge sandbox 保管 evaluator、reference 与 hidden suite，最终只评估 Agent 主动选择的 submission。这个设计把“探索—验证—交付决策”拆开，适合迁移到需要可审计验证的自动化实验系统。\n\n**论文/作者自报 + 我们的分析推断：** 工程上，材料称 48 个任务、evaluators 和 judge 均公开于 https://github.com/FrontierCS/FrontierCS-2，可安装到自己的 AWS account，GPU 任务使用 Modal，并支持任意 OpenAI-compatible model endpoint。这意味着它不仅能作为排行榜，也可以作为企业内部 coding agent 的回归评测模板；但完整评测成本高、任务依赖论文代码与工作负载，落地门槛不低。\n\n**我们的分析推断：** 对业务系统，最重要的启发不是“让 Agent 跑得更快”，而是评测口径：不要只用平均 pass rate，要把逐指标硬约束、隐藏工作负载、成本预算、side costs 与 worst-case failures 一起上报。对 RSI / Agent / 自动化研发平台来说，这种口径能更早发现“平均赢、关键约束输”的伪进展。\n\n## 来源\n\n- 原文：BAIR Blog，https://bair.berkeley.edu/blog/2026/12/03/fcs2/\n- PDF：https://arxiv.org/pdf/2610.29932.pdf\n- FrontierCS 2 代码仓库：https://github.com/FrontierCS/FrontierCS-2\n- 项目页：https://frontier-cs.org\n- alphaXiv：https://www.alphaxiv.org/abs/2610.29932\n- 元数据冲突项：输入给出的“官方代码仓库”字段 https://github.com/mmistakes/hpstr-jekyll-theme，本文未将其采信为 FrontierCS 2 代码仓库。\n- 外部交叉证据：HuggingFace、Papers with Code（HF 重建版）、OpenAlex；输入材料未给出这些页面的可引用 URL，故不拼接链接。OpenReview 暂无公开审稿记录。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:agent",
+    "sub:eval",
+    "evidence:A",
+    "Code Reconstruction",
+    "Held-out Evaluation",
+    "Item Response Model",
+    "Sandbox Isolation",
+    "Cost-Constrained Evaluation"
+  ],
+  "recommendation": {
+    "total": 71,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 32,
+    "rubric_score": 39,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×1(+4)"
+      },
+      "credibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；含held-out/OOD或榜单验证(+4)；早期引用(3)(+2)"
+      },
+      "community": {
+        "score": 8,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；初期关注(stars=101,upvotes=6)(+2)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 16,
+        "max": 20,
+        "reason": "以删除论文贡献、作者代码作为硬门槛和隐藏工作负载构建真实 R&D 评测，是实质性的 benchmark 机制增量但非新算法范式。"
+      },
+      "rigor": {
+        "score": 10,
+        "max": 15,
+        "reason": "材料包含48任务、20模型、FCI与成本分析，但每任务每模型仅运行一次且暂无公开审稿或独立复现。"
+      },
+      "practicality": {
+        "score": 13,
+        "max": 15,
+        "reason": "公开任务、evaluator、judge 与 OpenAI-compatible endpoint 接入方式，对 Agent 评测和自动化研发验证具有直接复用价值。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2610.29932",
+    "title": "FrontierCS 2: A Benchmark for Computer Science R&D",
+    "authors": [
+      "BAIR"
+    ],
+    "published": "2026-12-03",
+    "url": "https://bair.berkeley.edu/blog/2026/12/03/fcs2/",
+    "pdf_url": "https://arxiv.org/pdf/2610.29932.pdf",
+    "code_url": "https://github.com/FrontierCS/FrontierCS-2"
+  }
+}

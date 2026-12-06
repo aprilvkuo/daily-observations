@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2506-11763",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T14:10:08+08:00",
+  "title": "DeepResearch Bench：给深度研究 Agent 建立可核验评测尺",
+  "summary": "围绕深度研究 Agent 的端到端评测空白，DeepResearch Bench 以100个博士级任务、RACE报告评分与FACT引用核验构建双轨评测；开源与外部信号较强，但完整实验与独立复现仍需核验。",
+  "markdown": "# DeepResearch Bench：给深度研究 Agent 建立可核验评测尺\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。论文/作者自报：DeepResearch Bench 试图为 Deep Research Agents（DRAs）建立端到端评测标准，核心是用 100 个博士级任务、RACE 与 FACT 同时衡量报告质量和引用 grounding。外部交叉证据显示代码、项目页和引用信号较完整，但独立复现与公开审稿细节在材料中缺席。\n\n## 核心问题与创新性\n\n论文/作者自报：Deep Research Agents 的典型能力链路是“多轮网页探索—定向检索—高阶综合—产出 analyst-grade、citation-rich 报告”。这类系统内部推理和信息检索过程不透明，最终报告因此成为评估其性能的主要接口。但复杂研究问题几乎不存在唯一 ground truth，长篇报告的开放性又使传统固定 checklist 或静态 rubric 难以覆盖不同任务、不同专业领域和细微质量差异。\n\n论文/作者自报：现有 benchmark 更多评估孤立能力，例如 web browsing、information retrieval，或脱离实时信息获取的生成能力，缺少面向端到端 research agent 的系统评测。DeepResearch Bench 的真实增量主要有三点：\n\n- **任务层**：构建 100 个 PhD-level research tasks，覆盖 22 个领域，中英文各 50 个。\n- **需求分布层**：作者称从 96,147 条匿名化真实用户 query 出发，用 DeepSeek-V3-0324 过滤出 44,019 条符合 deep research 定义的 query，再基于 WebOrganizer 的 22 类 taxonomy 统计需求分布，并据此压缩到 100 个任务。\n- **评测层**：提出 RACE 评估报告质量，FACT 评估检索与引用可信度，将“写得好不好”和“证据链是否可靠”拆成两条独立评分轴。\n\n我们的分析推断：这篇论文的核心创新不属于提出新的 Agent 训练范式，而是把一个此前模糊、产品演示驱动的评测问题，转化成可执行的 benchmark + protocol。其价值集中在评测方法论：参考报告、动态标准、引用支持判断，都是面向真实 long-form research workflow 的工程化抽象。\n\n## 方法与核心机制\n\n论文/作者自报：RACE 全称是 *Reference-based and Adaptive Criteria-driven Evaluation framework with Dynamic Weighting*，用 LLM-as-a-Judge 报告质量评分。它先设定四个顶层正交维度：\n\n- Comprehensiveness（Comp）\n- Insight/Depth（Depth）\n- Instruction-Following（Inst）\n- Readability（Read）\n\n在动态权重与自适应标准生成阶段，Judge LLM 对每个维度进行多次采样，取平均得到维度权重：\n\n\\[\nW_d=\\frac{1}{T}\\sum_{j=1}^{T}w_d^{(j)}\n\\]\n\n随后，每个维度下生成若干 task-specific criteria，并为 criterion 分配归一化权重。RACE 的关键设计不是孤立给报告打分，而是引入高质量参考报告 \\(R_{\\mathrm{ref}}\\)，让 Judge LLM 同时看任务、目标报告、参考报告和 criteria，再对两者逐条评分。最终得分为相对分数：\n\n\\[\nS_{\\mathrm{final}}(R_{\\mathrm{tgt}})=\\frac{S_{\\mathrm{int}}(R_{\\mathrm{tgt}})}{S_{\\mathrm{int}}(R_{\\mathrm{tgt}})+S_{\\mathrm{int}}(R_{\\mathrm{ref}})}\n\\]\n\n论文/作者自报：这一设计是为缓解 LLM 孤立打分时普遍给出高分、区分度不足的问题。实现上，RACE 会先清理生成报告中的 citation formatting，避免复杂引用格式干扰 Judge；报告质量 Judge 使用 Gemini-2.5-pro。参考报告来自 2025 年 4 月可得的 Gemini-2.5-pro-based Deep Research 生成内容，作者也注明无法确认期间是否存在模型迭代。\n\n论文/作者自报：FACT 全称是 *Framework for Factual Abundance and Citation Trustworthiness*，聚焦检索与引用质量，流程包括：\n\n1. 用 Judge LLM 从报告中提取 statement-URL pair。\n2. 去重：同一 URL 下描述完全相同事实的多条 statement 只保留一条。\n3. 用 Jina Reader API 抓取 URL 对应网页文本。\n4. 用 Judge LLM 判断网页内容是否支持该 statement，输出 support / not support。\n5. 计算 Citation Accuracy（C. Acc.）与 Average Effective Citations per Task（E. Cit.）。\n\nFACT 的实现中，Statement-URL pair 提取与支持判断均使用 Gemini-2.5-flash，原因是 citation verification token 消耗较大且该模型更经济。\n\n## 实验结果与证据核查\n\n论文/作者自报：实验覆盖四类早期发布的专门 Deep Research Agents：Gemini-2.5-pro-based Deep Research、OpenAI Deep Research、Grok Deeper Search、Perplexity Deep Research；同时也评估若干带内置 web search 的 LLMs，并将 search_context_size 统一设为 high。\n\n需要强调：当前抓取范围仅为 arXiv 官方 HTML 正文节选，Table 1 在 GPT-4o-Mini-Search-Preview 行后被截断，专门 Deep Research Agents 的完整数值行未展示。因此本文不对其排名作结论，只列出材料中真实出现且可核验的节选数值。\n\n按表格抽取顺序，列为 Overall / Comp. / Depth / Inst. / Read. / C. Acc. / E. Cit.：\n\n- **Claude-3.7-Sonnet w/Search**：40.67 / 38.99 / 37.66 / 45.77 / 41.46 / 93.68 / 32.48\n- **Claude-3.5-Sonnet w/Search**：28.48 / 24.82 / 22.82 / 35.12 / 35.08 / 94.04 / 9.78\n- **Perplexity-Sonar-Reasoning-Pro(high)**：40.22 / 37.38 / 36.11 / 45.66 / 44.74 / 39.36 / 8.35\n- **Perplexity-Sonar-Pro(high)**：38.93 / 36.38 / 34.26 / 44.70 / 43.35 / 78.66 / 14.74\n- **Gemini-2.5-Pro-Grounding**：35.12 / 34.06 / 29.79 / 41.67 / 37.16 / 81.81 / 32.88\n- **GPT-4o-Search-Preview(high)**：35.10 / 31.99 / 27.57 / 43.17 / 41.23 / 88.41 / 4.79\n\n从节选可见，报告质量分数与 citation accuracy 并不总是同步：例如 Claude-3.5-Sonnet w/Search 的 C. Acc. 高于 Claude-3.7-Sonnet w/Search，但 Overall 明显更低；Perplexity-Sonar-Reasoning-Pro(high) 的 RACE Overall 接近 Claude-3.7-Sonnet w/Search，但 C. Acc. 显著较低。我们的分析推断：这正说明将“文本质量”和“引用可信度”拆开评估是必要的，单一总分容易掩盖失败模式。\n\n外部交叉证据方面：\n\n- OpenAlex 记录 cited_by=367，venue 为 International Conference on Learning Representations。\n- 输入材料给出外部引用数 367；alphaXiv 记录 citations=293；Papers with Code（HF 重建版）记录 citations=305。\n- Papers with Code（HF 重建版）记录 conference=ICLR 2026、award=无、official_code=True、repo_count=1、successor_papers=0。\n- HuggingFace 信号记录 upvotes=76、githubStars=862，repo 与官方 GitHub 一致；models/datasets/spaces=0/1/1。\n- 官方代码仓库与 project page 均已给出。\n\n我们的分析推断：不同平台引用数差异明显，通常反映索引口径与更新时间差异，不宜相加或平均。PwC 的 official_code=True 与 repo_count=1 能证明官方代码被索引，但不能等同于已有第三方独立复现。材料标注了 ICLR 相关 venue 信息，但未提供 OpenReview 审稿记录，因此无法核验审稿意见或作者回复。\n\n## 灌水风险与实验漏洞\n\n论文/作者自报层面，作者声称 RACE 和 FACT 与人类判断有强对齐，并进行了 comprehensive human studies；但当前材料只有摘要与局部正文，未包含附录中的相关性统计、human alignment 细节、完整实验表和消融结果。因此“强对齐”目前只能按作者声明处理，不能视为本文已独立核验的结论。\n\n主要风险如下：\n\n1. **抓取边界风险**：当前仅基于 arXiv 官方 HTML 正文节选，完整附录 B/D/E/G 未核验，完整实验、计算预算、采集时间窗与 judge prompt 细节都待查。\n2. **benchmark 规模风险**：100 个任务覆盖 22 个领域，平均每域任务数有限；材料未展示置信区间、方差或跨领域稳定性分析。\n3. **参考报告偏向**：RACE 的 \\(R_{\\mathrm{ref}}\\) 来自 Gemini-2.5-pro-based Deep Research，且 Judge LLM 也是 Gemini-2.5-pro。我们的分析推断：这可能引入 judge preference、参照系偏向或模型家族相关性，尤其需要消融来排除对 Gemini 系模型的系统性优势。\n4. **真实查询分布外推风险**：任务分布来自 in-house web search-enabled LLM chatbot query logs。即使经过匿名化和 LLM 过滤，它仍代表特定平台、特定时期的用户需求，不一定等同所有 deep research 场景。\n5. **引用自动核验误差**：FACT 依赖网页抓取、statement-URL 抽取和 binary support judgment。动态网页、访问失败、复杂 PDF、隐含引用、同义改写都可能导致误判；材料中未展示人工抽检错误率。\n6. **商业系统迭代不透明**：作者说明商业 Deep Research 产品迭代周期不透明，并在附录 D 指定采集时间，但节选不可见。这会影响后续复现与公平比较。\n7. **公开审稿记录缺失**：材料中暂无公开审稿记录，也没有 OpenReview 链接。此处不能把“缺少材料”误写成“论文没有被审”或“不存在 weaknesses”。\n8. **独立复现不足**：外部信号证明代码、项目页、引用和 venue 信息存在，但没有给出第三方多仓库实现或复现实验；successor_papers=0 也不代表后续工作一定不存在，只说明 PwC 重建版未记录。\n\n## 可落地技术点与启发\n\n对 RSI / Agent / 业务系统而言，最值得复用的不是某个模型分数，而是 DeepResearch Bench 的评测架构。\n\n首先，**任务构造流程可以直接迁移**：真实 query 收集与匿名化、任务定义过滤、taxonomy 分类、需求分布对齐、专家出题、人工筛选，这套流程适合搭建企业内部的 research agent evaluation set，例如投研问答、竞品研究、政策追踪、技术尽调等场景。\n\n其次，**RACE 可作为 long-form report reviewer**。自适应 criteria 让不同任务不再共用一套粗粒度 rubric；dynamic weighting 能体现任务意图；reference-based relative scoring 能降低 LLM judge 一味给高分的倾向。落地时需要注意参考报告质量、judge 模型偏差和 criteria prompt 的可审计性。\n\n第三，**FACT 可作为 Agent verifier 或 evidence audit 模块**。statement-URL pair 提取、去重、网页文本抓取、support judgment、C. Acc. / E. Cit. 指标，能嵌入研究型 Agent 的后端质量门控，用于发现“文采很好但证据不足”“引用很多但有效信息很少”“引用存在但不支持结论”等问题。\n\n第四，**双轴评测适合产品迭代诊断**。业务系统不必只追求一个总分，而应同时追踪 report quality 与 citation trustworthiness；前者优化生成组织和洞察深度，后者优化检索、证据链和来源选择。\n\n最后，官方代码仓库与 project page 已给出，理论上可复现评测协议。但代码许可证、依赖成本、Judge API 费用、网页抓取稳定性与数据时效性都需要在实际部署前核对。我们的分析推断：这套方法更适合作为 Agent 评测平台的一部分，而不是一次性 leaderboard 脚本。\n\n## 来源\n\n- arXiv 摘要页：https://arxiv.org/abs/2506.11763\n- arXiv PDF：https://arxiv.org/pdf/2506.11763.pdf\n- 官方代码仓库：https://github.com/Ayanami0730/deep_research_bench\n- 项目页：https://deepresearch-bench.github.io\n- alphaXiv：https://www.alphaxiv.org/abs/2506.11763\n- OpenAlex 外部信号：材料给出 cited_by=367、venue=International Conference on Learning Representations；未提供具体 URL。\n- Papers with Code（HF 重建版）外部信号：材料给出 conference=ICLR 2026、award=无、citations=305、official_code=True、repo_count=1、successor_papers=0；未提供具体 URL。\n- HuggingFace 外部信号：材料给出 upvotes=76、githubStars=862、models/datasets/spaces=0/1/1；未提供具体 URL。\n- OpenReview：材料中未提供可引用审稿链接，故不列猜测链接。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:agent",
+    "sub:eval",
+    "evidence:A",
+    "venue:ICLR 2026",
+    "LLM-as-a-Judge",
+    "Adaptive Criteria",
+    "Reference-Based Scoring",
+    "Dynamic Weighting",
+    "Citation Verification"
+  ],
+  "recommendation": {
+    "total": 72,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 37,
+    "rubric_score": 35,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×2(+4)"
+      },
+      "credibility": {
+        "score": 16,
+        "max": 20,
+        "reason": "正式录用:International Conference on Learning Representations(+10)；高外部引用(367)(+6)"
+      },
+      "community": {
+        "score": 9,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；社区关注(stars=862,upvotes=76)(+3)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "端到端深研评测任务与双框架在关键瓶颈上有实质增量，但主要不是新理论范式。"
+      },
+      "rigor": {
+        "score": 8,
+        "max": 15,
+        "reason": "有专家任务构造、真实查询分布和多模型实验，但当前仅局部页面，完整消融、成本与独立复现均待核验。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "RACE/FACT 与官方代码可转化为 Agent 报告评测和引用审计组件，但依赖参考报告与 Judge 模型。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2506.11763",
+    "title": "DeepResearch Bench: A Comprehensive Benchmark for Deep Research Agents",
+    "authors": [
+      "Mingxuan Du",
+      "Benfeng Xu",
+      "Chiwei Zhu",
+      "Xiaorui Wang",
+      "Zhendong Mao"
+    ],
+    "published": "2026-04-20",
+    "url": "https://arxiv.org/abs/2506.11763",
+    "pdf_url": "https://arxiv.org/pdf/2506.11763.pdf",
+    "code_url": "https://github.com/Ayanami0730/deep_research_bench"
+  }
+}

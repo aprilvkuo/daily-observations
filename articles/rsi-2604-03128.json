@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2604-03128",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T14:07:33+08:00",
+  "title": "RLSD：用环境定方向、自蒸馏定步长",
+  "summary": "RLSD把RLVR的环境奖励用于更新方向、把特权teacher的自蒸馏差异用于token级步长，试图解决OPSD信息泄漏与早峰后退化；材料仅局部可核验且无公开代码。",
+  "markdown": "# RLSD：用环境定方向、自蒸馏定步长\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。论文/作者自报的核心问题是：OPSD 让同一模型在拿到 reference answer / verified reasoning trace 等特权信息时充当 teacher，但 student 推理时看不到这些信息，因而产生信息不对称；RLSD 的答案是把 dense signal 从“模仿目标”改造成“幅度调制器”。\n\n## 核心问题与创新性\n\n论文/作者自报的断点在于：RLVR（如 GRPO）依赖可验证环境奖励，方向可靠但信号稀疏；OPD（On-policy distillation）用更大 teacher 提供 token-level 信号，细粒度但需要外部模型、同词表与额外算力；OPSD（On-policy self-distillation）让同一模型在特权信息 `r` 条件下充当 teacher，看似省去外部模型，却把 teacher 与 student 放在不对称信息条件下。\n\n论文/作者自报的关键判断是：OPSD 的失败不是简单调参问题，而是目标函数病态。student 只看得到 `x`，teacher 看得到 `(x, r)`，要求 `P_S(·|x)` 匹配 `P_T(·|x,r)`，等于让一个无法访问隐变量 `r` 的策略去拟合每个样本的条件分布。论文给出 KL 分解视角：`L_OPSD = L* + I(Y_t; R | X, Y_<t)`，即存在不可约互信息差距。\n\n相对前人工作，真正的增量不是“把 self-distillation 加到 RLVR”，而是重新分配两类信号的职责：环境奖励只决定更新方向，teacher 的证据比 `P_T(y_t)/P_S(y_t)` 只决定 token 级更新幅度。论文/作者自报称这能保留 RLVR 的稳定性，同时获得 OPSD 的 token efficiency。\n\n## 方法与核心机制\n\n方法可从三层理解：\n\n1. **GRPO 基线**：对每个问题 `x` 采样一组回答，序列奖励 `R(x,y^{(i)}) ∈ {0,1}` 归一化为组内优势：\n   `A^{(i)} = (R(x,y^{(i)}) - μ_G) / σ_G`。  \n   局限是同一回答内所有 token 共享同一 `A^{(i)}`，credit assignment 很粗。\n\n2. **OPSD 的问题**：student 为 `P_S(·|y_<t)=π_θ(·|x,y_<t)`，teacher 为 `P_T(·|y_<t)=π_θ(·|x,r,y_<t)`，训练最小化沿 student rollout 的 token-level divergence。论文/作者自报称，早期有益梯度占优，性能快速上升；随后与 `r` 相关的梯度偏差累积，模型把 `x→r` 相关性写进参数，表现为 inference 时引用不可见 reference solution，即 privileged information leakage。\n\n3. **RLSD 设计**：论文/作者自报将 teacher 从“生成目标”改成“幅度评估器”。形式上，方向来自环境反馈，例如 GRPO 的优势符号或奖励锚定；幅度来自 self-distillation 产生的 token-level policy difference，即特权 teacher 对当前 token 的概率修正程度。材料未给出完整伪代码与幅度函数细节，因此这里不臆造具体实现。\n\n论文/作者自报称该设计可作为标准 GRPO 中 uniform advantage 的 drop-in replacement，不需要 auxiliary loss 或额外模型，只需一次额外 forward pass 获得 per-token credit 信息。\n\n## 实验结果与证据核查\n\n论文/作者自报的结果主要集中在 Qwen3-VL-8B-Instruct 与多模态推理任务上：\n\n- Figure 1(a)：OPSD 早峰后退化；RLSD 继承 GRPO 的训练稳定性，并有更高 convergence ceiling。\n- Figure 1(b)：在 200 training steps 时，RLSD 已超过训练 400 steps 的 GRPO。\n- 贡献段落称：RLSD 在五个多模态 reasoning benchmarks 上取得最佳平均准确率，相对 base LLM 提升 `4.69%`，并在 OPSD 开始退化后继续提升。\n- 诊断实验称：OPSD 的 leakage frequency 在 100 training steps 中单调上升；validation accuracy 在前 `10–20` steps 达峰后下降；OPD 的 on-policy KL 持续下降，而 OPSD 的 KL 短暂下降后停滞。\n\n外部交叉证据方面：\n\n- OpenReview / 输入材料标注 venue 为 NeurIPS 2026 Spotlight，但 OpenReview ratings 为“无公开评分”。\n- Papers with Code（HF 重建版）记录 conference=NeurIPS 2026、award=无、citations=134、official_code=False、repo_count=0、successor_papers=0。\n- HuggingFace 信号为 upvotes=140、githubStars=0、repo=无、models/datasets/spaces=0/1/0。\n- OpenAlex 记录 cited_by=238、venue=arXiv；alphaXiv 记录 citations=227；输入材料给定的外部引用数为 238。不同平台引用口径明显不同。\n- 材料可核验的 benchmark 名称包括 MMMU、MathVista、MathVision、ZeroBench；作者称五个 benchmark，但第五个名称在当前材料中未出现。\n\n## 灌水风险与实验漏洞\n\n- **证据边界**：当前只拿到 arXiv 官方 HTML 正文节选，且 Theorem 1 后文被截断；完整证明、实验表格、超参、算力预算、数据构成都无法核验。\n- **复现风险**：外部信号显示 official_code=False、repo_count=0、HF repo=无，暂无公开代码或独立复现证据。\n- **审稿缺口**：OpenReview 有论坛与 Spotlight 标注，但无公开评分；PwC 的 award 字段又为无。现有材料无法看到 reviewer 指出的 weaknesses。\n- **泛化边界**：可核验任务集中在多模态数学/推理基准，是否适用于通用 Agent、长程工具使用、开放域决策仍未知。\n- **理论假设需检验**：论文把 `P(r|x)` 视为非退化隐变量分布，但训练中每个 `x` 往往只配一个 reference trace；实践中如何获得可靠边际、幅度函数是否稳定，材料未给足细节。\n- **我们的分析推断**：即使 teacher 只影响 magnitude，也可能通过 token 权重间接编码 `r` 的可预测性；因此 RLSD 是否彻底避免 leakage，需要完整的 leakage rate 消融来证明，而不能只凭目标解耦推断。\n\n## 可落地技术点与启发\n\n最值得复用的是“方向与幅度解耦”这一架构模式：在 RSI / Agent 训练中，可让 verifier 或环境结果决定哪些轨迹应被强化/惩罚，再用 privileged trace、reference answer 或执行反馈生成 token-level magnitude，用于细粒度 credit assignment。这样避免让不可验证的 dense signal 直接决定策略方向。\n\n对 GRPO 类系统，RLSD 提供了一个低成本改造思路：不再让一条 rollout 内所有 token 共享同一 advantage，而是用 self-teacher 的概率差做 token-level modulation，同时保持环境奖励作为 anchor。这对数学推理、代码执行、工具调用轨迹等“最终可对错、中间难评分”的任务尤其有启发。\n\n但落地仍有限制：材料中没有官方代码、数据处理脚本或完整实现细节；短期更适合作为训练目标设计与消融框架的概念参考，而非直接可复制的工程组件。评测时应同时跟踪 validation accuracy、leakage frequency、on-policy KL、equal steps 与 equal compute 下的结果。\n\n## 来源\n\n- 原文 arXiv 摘要页：https://arxiv.org/abs/2604.03128\n- 原文 PDF：https://arxiv.org/pdf/2604.03128.pdf\n- OpenReview 论坛：https://openreview.net/forum?id=TAt6jrbMb8 ；材料标注 venue=NeurIPS 2026 Spotlight，无公开评分。\n- alphaXiv：https://www.alphaxiv.org/abs/2604.03128 ；材料记录 citations=227。\n- HuggingFace：材料记录 upvotes=140、githubStars=0、repo=无、models/datasets/spaces=0/1/0；未提供可引用 URL。\n- Papers with Code（HF 重建版）：材料记录 conference=NeurIPS 2026、award=无、citations=134、official_code=False、repo_count=0、successor_papers=0；未提供可引用 URL。\n- OpenAlex：材料记录 cited_by=238、venue=arXiv；未提供可引用 URL。\n- 代码仓库：材料显示无官方代码与仓库，未提供 URL。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:rsi",
+    "sub:model",
+    "evidence:A",
+    "venue:NeurIPS 2026 Spotlight",
+    "GRPO",
+    "RLVR",
+    "Self-Distillation",
+    "Token-Level Credit Assignment",
+    "Information Asymmetry"
+  ],
+  "recommendation": {
+    "total": 71,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 37,
+    "rubric_score": 34,
+    "breakdown": {
+      "reproducibility": {
+        "score": 7,
+        "max": 20,
+        "reason": "HF模型/数据集产物×1(+4)；公开Benchmark评测(+3)"
+      },
+      "credibility": {
+        "score": 20,
+        "max": 20,
+        "reason": "顶会精选/奖项:NeurIPS 2026 Spotlight(+14)；高外部引用(238)(+6)"
+      },
+      "community": {
+        "score": 10,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；强社区关注(stars=0,upvotes=140)(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 17,
+        "max": 20,
+        "reason": "提出方向/幅度解耦的新训练范式，并以互信息差距解释OPSD失败，非简单组合。"
+      },
+      "rigor": {
+        "score": 7,
+        "max": 15,
+        "reason": "当前仅局部正文可核验，缺少完整表格、超参与算力披露，且无独立复现。"
+      },
+      "practicality": {
+        "score": 10,
+        "max": 15,
+        "reason": "提供可迁移到GRPO的token级信用分配模式，但缺少代码与完整实现细节。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2604.03128",
+    "title": "Self-Distilled RLVR",
+    "authors": [
+      "Chenxu Yang",
+      "Chuanyu Qin",
+      "Qingyi Si",
+      "Minghui Chen",
+      "Naibin Gu",
+      "Dingyu Yao",
+      "Zheng Lin",
+      "Weiping Wang",
+      "Nan Duan",
+      "Jiaqi Wang"
+    ],
+    "published": "2026-12-06",
+    "url": "https://arxiv.org/abs/2604.03128",
+    "pdf_url": "https://arxiv.org/pdf/2604.03128.pdf"
+  }
+}

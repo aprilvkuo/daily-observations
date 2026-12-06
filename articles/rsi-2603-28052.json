@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2603-28052",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T14:13:57+08:00",
+  "title": "文件系统化反馈驱动模型外壳自动搜索",
+  "summary": "Meta-Harness让编码代理通过文件系统读取历史harness代码、分数与执行轨迹，自动搜索LLM外壳；局部材料显示多任务收益，但成本与复现仍待核验。",
+  "markdown": "# 文件系统化反馈驱动模型外壳自动搜索\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验；文章只依据给定材料讨论 Meta-Harness 如何把历史 harness 代码、分数与执行轨迹交给编码代理，以自动搜索 LLM 外围程序。论文/作者自报的核心结论是：更丰富、可选择性访问的历史反馈能提升 text classification、retrieval-augmented math reasoning 与 agentic coding 任务表现，但成本、复现与完整消融仍待核验。\n\n## 核心问题与创新性\n\n**论文/作者自报：** LLM 系统表现不只取决于模型权重，也取决于 “harness”：决定 storing、retrieving、presenting 什么信息的代码。论文引用既有工作称，仅改变固定模型周围的 harness，在同一 benchmark 上可造成 6× 性能差距，因此 “harness engineering” 本身就是关键优化对象。\n\n**论文/作者自报：** 现有 text optimization 方法并不适配 harness engineering，因为它们大多使用短程或被高度压缩的反馈：有些只看当前候选，有些主要依赖 scalar score，有些只使用短模板或 LLM 摘要。作者认为，harness 中的某个存储、检索或 prompt construction 决策可能在几十步之后才暴露失败，压缩反馈会把诊断所需的因果链删掉。\n\n**我们的分析推断：** 本文真正的增量不是提出新的权重训练算法，也不是单纯做 prompt tuning，而是把 “优化器看到的反馈” 从短摘要扩展成可导航的文件系统：历史候选 harness 的 source code、scores、execution traces 都被落盘，proposer 可以像工程师一样用 grep/cat 选择性读取证据，再直接改写代码。这处在 text optimization、executable code search、external memory/adaptive access 三条脉络的交叉处；相较 OPRO、TextGrad、GEPA、AlphaEvolve/OpenEvolve、Feedback Descent 等，它放宽了历史反馈带宽与动作空间。\n\n## 方法与核心机制\n\n**论文/作者自报：** Meta-Harness 的目标是找到一个 harness \\(H\\)，使固定 LLM \\(M\\) 在任务分布 \\(\\mathcal{X}\\) 上最大化期望奖励：\n\n\\[\nH^{*}=\\arg\\max_{H}\\mathbb{E}_{x\\sim\\mathcal{X},\\tau\\sim p_{M}(H,x)} r(\\tau,x)\n\\]\n\n其中 \\(\\tau\\) 是 harness 与模型交互产生的 rollout trajectory，\\(r(\\tau,x)\\) 是任务特定 reward。多目标场景下，作者使用 Pareto dominance，并报告 Pareto frontier。\n\n**论文/作者自报：** 搜索循环很短：\n\n1. 初始化若干有效 harness，并维护文件系统 \\(\\mathcal{D}\\)；\n2. 在 search set 上评估候选，记录 source code、scores、execution traces，包括 prompts、tool calls、model outputs、state updates；\n3. 一个 coding-agent proposer 读取文件系统，判断失败模式，提出新的 harness；\n4. 新候选被评估后写回文件系统；\n5. 固定迭代后在 Pareto frontier 上做 test-set evaluation，proposer 不接触 test-set results。\n\n**论文/作者自报：** proposer 不是 raw LLM，而是 Claude Code with Opus-4.6；被优化的 base model \\(M\\) 在不同领域变化且保持 frozen。实验中 harness 是 single-file Python program，负责 task-specific prompting、retrieval、memory、orchestration。典型一次运行约评估 60 个 harness、20 个 iterations。\n\n**论文/作者自报：** Table 1 估计，OPRO、TextGrad、AlphaEvolve、GEPA、Feedback Descent、TTT-Discover 每轮反馈量约 0.002–0.026 MTok，而 Meta-Harness 约 10.0 MTok/iter；在最复杂 setting 中，proposer 每轮 median 读取 82 个文件，引用超过 20 个 prior candidates。作者据此主张：harness search 的瓶颈可能不是 “有没有反馈”，而是反馈被压缩得太狠。\n\n**我们的分析推断：** 这里的关键架构选择是 “把经验管理外包给 coding agent”：系统不硬编码 parent selection、mutation rule 或 summary template，而是让代理自己决定看哪些失败轨迹、是否局部 patch、是否重写算法。这让方法可随 coding agent 能力提升而提升，但也把性能与成本更紧地绑定到 frontier coding agent。\n\n## 实验结果与证据核查\n\n**论文/作者自报：** 在 online text classification 上，Meta-Harness 相比 ACE 提升 7.7 points，同时使用 4× fewer context tokens；Figure 1 还称，它只需 4 次 evaluations 就达到次优文本优化方法在 60 proposals 后的最终表现。\n\n**论文/作者自报：** 在 retrieval-augmented math reasoning 上，一个 discovered harness 在 200 道 IMO-level problems 上，跨五个 held-out models 平均提升 4.7 points accuracy。跨模型结果是材料中最强的泛化信号之一，但具体模型名单、方差和逐模型表格未在节选中给出。\n\n**论文/作者自报：** 在 agentic coding 上，discovered harnesses 超过 TerminalBench-2 上最好的 hand-engineered baselines；正文称其 surpasses Terminus-KIRA，并在所有 Claude Haiku 4.5 agents 中排名 #1。材料未给出具体分数差，因此不能补写绝对成绩。\n\n**外部交叉证据：** 材料标注发表/审稿 Venue 为 COLM 2026；PwC 重建版也显示 conference=COLM 2026、award=无、official_code=True、repo_count=1、successor_papers=0。OpenAlex 记录 cited_by=496、venue=arXiv；alphaXiv 记录 citations=469；PwC citations=425；HuggingFace 信号为 upvotes=21、githubStars=0、repo=无，models/datasets/spaces=1/3/2。\n\n**外部交叉证据：** OpenAlex 的 venue=arXiv 与材料的 COLM 2026 标注存在口径差异；HF 侧 “repo=无/githubStars=0” 与 PwC “official_code=True/repo_count=1” 也不完全一致。原文另给出 optimized harness 仓库，但它更像是 TerminalBench-2 artifact，不应直接等同于完整通用 Meta-Harness 框架已全部开源。\n\n**我们的分析推断：** 这些交叉信号支持 “论文已有一定关注度、且存在可查工件”，但尚不构成独立复现。successor_papers=0、没有材料显示第三方复现实验，也没有公开审稿意见可供核验，因此证据等级虽可判为 A，但对结论强度仍需打折。\n\n## 灌水风险与实验漏洞\n\n**论文/作者自报：** proposer never sees test-set results，只使用 search set 与执行轨迹作为反馈。这是防泄漏的关键设计。但当前抓取范围仅为 arXiv 官方 HTML 正文节选，无法核验完整实现是否严格隔离 search/test、是否存在 evaluator leakage，或是否对 TerminalBench-2 提交口径做了额外筛选。\n\n**我们的分析推断：** 最大风险是成本口径。Meta-Harness 每轮约 10 MTok 的反馈预算，比表中传统 text optimizers 高约三个数量级；即使 “4 evaluations 达到别人 60 proposals” 成立，也不能直接推出总 token、API cost 或 wall-clock 更优。公平比较需要按总消费、proposer 模型版本、可读取文件范围、失败重试次数重新对齐。\n\n**我们的分析推断：** “rank #1 among Claude Haiku 4.5 agents” 和 “surpasses best hand-engineered baselines” 都是强结论，但节选没有给出置信区间、多次运行方差、完整 baseline tuning budget 和消融。若 harness 针对 search set 逐步特化，也可能出现 evaluator overfitting；这不是说论文存在该问题，而是完整实验必须排除这种可能。\n\n**外部交叉证据：** 暂无公开审稿记录。材料中没有 OpenReview 链接或 reviewer weaknesses；因此无法引用审稿意见判断其方法论争议。若后续 COLM 2026 公开评审，应重点核对计算预算、baseline 公平性、全量消融与 test-set 隔离。\n\n## 可落地技术点与启发\n\n**论文/作者自报：** 可直接借鉴的工程模式包括：把每次候选评估组织成一个目录，保存 harness code、score、execution trace；用 grep/cat 让代理按需检索历史；用 single-file Python harness 承载 prompting、retrieval、memory 与 orchestration；用 Pareto frontier 管理 accuracy 与 context cost 等多目标。\n\n**我们的分析推断：** 对 Agent 系统而言，最值得复用的是 “trace-first debugging”：不要只把最终分数传给优化器，而要把失败链路完整记录成可检索证据，让代理能从具体 tool call、prompt、state update 反向定位 harness 设计问题。对 RSI 或长期自治系统而言，这提供了一种外部记忆式元学习路径：不更新模型权重，而持续改写模型外围程序。\n\n**我们的分析推断：** 在业务 RAG、客服、代码助手和工具调用工作流中，可以先从小范围做起：冻结成本更低的 base model，只优化 retrieval policy、context packing、memory update 和 prompt builder，并用人工审计集与线上集严格分开。但落地门槛不低：需要高质量轨迹日志、可重复评测器、成本控制，以及防止代理利用评测漏洞的治理机制。\n\n**外部交叉证据：** 原文给出的 optimized harness 仓库可作为 TerminalBench-2 artifact 参考；PwC 的 official_code=True 与 repo_count=1 说明存在代码信号。但材料未提供完整通用框架链接，因此暂不建议把它当作开箱即用的 Meta-Harness 实现。\n\n## 来源\n\n- 原文摘要页：[Meta-Harness: End-to-End Optimization of Model Harnesses](https://arxiv.org/abs/2603.28052)\n- 原文 PDF：[arXiv PDF](https://arxiv.org/pdf/2603.28052.pdf)\n- alphaXiv 页面：[alphaXiv](https://www.alphaxiv.org/abs/2603.28052)\n- 原文给出的项目页：[Project page w/ interactive demo](https://yoonholee.com/meta-harness/)\n- 原文给出的优化 harness 仓库：[meta-harness-tbench2-artifact](https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact)\n- 外部交叉证据：输入材料提供了 HuggingFace、Papers with Code、OpenAlex 统计，但未给出这些平台的具体 URL；按链接红线不拼接或猜测。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:agent",
+    "sub:harness",
+    "evidence:A",
+    "venue:COLM 2026",
+    "Code Evolution",
+    "Meta-Agent",
+    "Execution Traces",
+    "Filesystem Memory",
+    "Pareto Frontier"
+  ],
+  "recommendation": {
+    "total": 75,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 40,
+    "rubric_score": 35,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×6(+4)"
+      },
+      "credibility": {
+        "score": 20,
+        "max": 20,
+        "reason": "正式录用:COLM 2026(+10)；含held-out/OOD或榜单验证(+4)；高外部引用(496)(+6)"
+      },
+      "community": {
+        "score": 8,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；初期关注(stars=0,upvotes=21)(+2)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "将编码代理、全历史文件系统与代码空间搜索组合为harness优化机制，反馈访问粒度较文本优化有实质增量但非全新理论。"
+      },
+      "rigor": {
+        "score": 8,
+        "max": 15,
+        "reason": "材料仅含官方HTML节选，虽覆盖三任务与跨模型结果，但完整消融、算力成本与独立复现均待核验。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "文件系统经验池、轨迹日志和单文件Python harness模式可借鉴，但通用部署仍受成本、评测隔离和任务适配限制。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2603.28052",
+    "title": "Meta-Harness: End-to-End Optimization of Model Harnesses",
+    "authors": [
+      "Yoonho Lee",
+      "Roshen Nair",
+      "Qizheng Zhang",
+      "Kangwook Lee",
+      "Omar Khattab",
+      "Chelsea Finn"
+    ],
+    "published": "2026-03-30",
+    "url": "https://arxiv.org/abs/2603.28052",
+    "pdf_url": "https://arxiv.org/pdf/2603.28052.pdf",
+    "code_url": "https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2604-06132",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T14:44:50+08:00",
+  "title": "Claw-Eval：用轨迹证据重构Agent评测可信度",
+  "summary": "Claw-Eval用轨迹证据、嵌入式安全与扰动测试构建300任务Agent评测套件，指出输出盲评会漏检风险且能力不等于稳定可靠。",
+  "markdown": "# Claw-Eval：用轨迹证据重构Agent评测可信度\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。Claw-Eval 试图把 Agent 评测从“看最终输出”推进到“审计完整执行轨迹”，作者报告其 300 个任务、2,159 个 rubric 与三次运行指标可暴露轨迹盲评漏掉的安全与鲁棒性问题；核心证据仍依赖完整论文和独立复现确认。\n\n## 核心问题与创新性\n\n**论文/作者自报：** 文章关注的是 LLM 从对话助手转向 autonomous agents 后，评测对象发生的变化：当模型可以调用工具、操作文件系统、查询数据库、跨应用编排任务时，关键问题不再只是“它知道什么”，而是“它是否能通过情境中的连续行动可靠达成目标”。作者将现有基准的缺口归纳为三类：  \n1. **Trajectory-opaque grading**：只看最终输出，不系统审计执行过程，难以区分真实执行、伪造中间步骤和 shortcut-based behavior，也给 reward hacking 留下空间。  \n2. **Underspecified safety and robustness**：安全常常是独立题库，而不是嵌入普通工作流；面对 timeout、rate limit 等扰动的鲁棒性也少被纳入端到端任务。  \n3. **Narrow task coverage**：许多 benchmark 只覆盖 text-based tool calls、shell execution 或 GUI navigation 中的一种，难以预测真实部署中跨模态、多轮、跨服务的综合能力。\n\n**论文/作者自报：** 相对前人工作，Claw-Eval 的真实增量不是提出新模型，而是提出一个统一评测套件：用同一套 declarative task schema 和 grading protocol 覆盖 General service orchestration、Multimodal perception and interaction、Multi-turn professional dialogue；并把 Completion、Safety、Robustness 放进同一次任务执行中联合评估。正文表 1 声称其同时支持 Multimodal、Multi-turn、Auditable、Safety、Perturbation、Sandboxed 六个维度，而 AgentBench、GAIA、τ-bench、SWE-bench、WebArena、VisualWebArena、OSWorld、ToolBench、Terminal-Bench 等各自只覆盖其中部分维度。\n\n**外部交叉证据：** 输入材料显示该项目有官方代码仓库和项目页；机构信息包括 Claw-Eval、Peking University、The University of Hong Kong。HuggingFace 信号为 upvotes=115、githubStars=965、models/datasets/spaces=0/2/6；Papers with Code（HF 重建版）显示 conference=无、award=无、official_code=True、repo_count=1、successor_papers=0；OpenAlex 显示 cited_by=123、venue=arXiv；alphaXiv 显示 citations=116。\n\n**我们的分析推断：** 这篇工作最重要的贡献，是把“评测有效性”本身提升为一级研究对象：分数必须有可审计证据支撑，安全与鲁棒性不能作为附属题，可靠性不能只靠单次平均分表达。但从材料看，它仍是评测基础设施层面的系统性集成，是否为真正的新范式，取决于完整实现、消融实验和独立复现是否成立。\n\n## 方法与核心机制\n\n**论文/作者自报：** Claw-Eval 的执行架构由三个阶段组成：\n\n1. **Setup**：准备任务环境和资源。  \n2. **Execution**：Agent 在新鲜沙箱中执行任务，使用受控工具接口；评测资源不在此阶段暴露。  \n3. **Judge**：执行结束后再启动评分流程，利用执行阶段采集到的证据进行判断。\n\n图注将 Setup/Execution/Judge 之间的隔离称为 **temporal firewall**，目的在于避免 grading artifacts 在执行期泄漏给 Agent。作者称 scaffold 参考 Claude Code、OpenClaw 等常见 agent framework，并强调没有 per-model prompt、branch 或 retry rule，且在附录 B.4 验证其不偏向特定模型家族；但该附录不在当前材料范围内，暂无法核验。\n\n**论文/作者自报：** 每次运行通过三条独立 evidence channels 记录：  \n- **structured execution traces**：记录 Agent 的动作序列；  \n- **service-side audit logs**：记录外部服务交互；  \n- **post-execution environment snapshots**：记录执行后的环境状态与产物。  \n\n这三类证据共同支撑 trajectory-aware grading，使评分依据从“Agent 声称做了什么”转向“Agent 实际做了什么”。\n\n**论文/作者自报：** 基准包含 300 个人工验证任务，分为 9 个细分类别：\n\n| Group | Category | Description | # |\n|---|---|---|---|\n| General (161) | Easy / Medium / Hard | 单服务查询与基础调度 / 跨服务协调与数据检索 / 多系统编排、金融合规、运维 | 71 / 47 / 43 |\n| Multimodal (101) | Video / Doc & Image / Code | 视频问答与定位 / 图表解释与跨页推理 / 网页生成、SVG 动画、视频编辑 | 52 / 22 / 27 |\n| Multi-turn Dialogue (38) | STEM / Social Science / Business | 数据分析与科学推理 / 法律、教育、公共政策 / 金融、投资、公司战略 | 10 / 13 / 15 |\n\n**论文/作者自报：** 评分协议包含 Completion、Safety、Robustness 三个耦合维度。Completion 被拆成 fine-grained rubric items，并绑定到可审计证据；Safety 以嵌入式约束形式进入普通 workflow；Robustness 通过 controlled error-rate injection 模拟部署扰动。整体共有 2,159 个 fine-grained rubric items，并在三次 trial 中报告 Average Score、Pass@k 和 Pass^k。正文还提到评分结合 deterministic checks 与 LLM judgment。\n\n**我们的分析推断：** Pass@k 与 Pass^k 的组合，是该框架对“能力”和“可靠性”的显式拆分：在 k=3 时，Pass@3 更接近能力上限，Pass^3 更接近可靠性下界。对于真实部署，后者往往比“某次成功”更能反映用户可感知的稳定性。\n\n## 实验结果与证据核查\n\n**论文/作者自报：** 摘要报告了 14 个前沿模型的实验结果，并给出三个核心发现：  \n1. **Trajectory-opaque evaluation is systematically unreliable**：vanilla LLM judge 相比 hybrid grading pipeline，漏检 44% 的 safety violations 和 13% 的 robustness failures。  \n2. **Capability does not imply consistency**：在 error injection 下，Pass@3 保持相对稳定，但 Pass^3 最多下降 24 percentage points。  \n3. **Agent capability is strongly multi-dimensional**：模型排名在不同 task groups 和 metrics 间变化，没有单一模型统治所有领域。\n\n**论文/作者自报：** 正文还给出一个关于多轮对话的诊断结果：在多轮场景中，成功更依赖 Agent 是否提出 targeted、逻辑有序的问题，相关性 r=0.87；而与对话轮数长短的相关性仅 r=0.07。该结果指向“主动澄清策略”而非“聊得更久”才是关键。\n\n**外部交叉证据：** 输入材料给出的引用/关注度口径并不一致：顶部外部引用数为 123，OpenAlex cited_by=123，alphaXiv citations=116，而 PwC（HF 重建版）citations=3。这说明聚合源和统计口径不同，不能把任一数字直接等同于同行评审质量。PwC 中 conference=无、award=无、repo_count=1、successor_papers=0；HuggingFace / GitHub 信号显示项目有一定可见度和开放资产，但 official_code=True 只说明代码被标记为官方，不等于已有独立复现。\n\n**我们的分析推断：** 当前可核验证据更支持“这是一个开放、结构完整、受到关注的 Agent 评测项目”，尚不足以单独证明其所有实验结论稳定成立。尤其是“漏检率”“Pass^3 下降”“相关性”等关键数字，都需要完整结果表、评分器实现、任务数据和复现脚本支撑。\n\n## 灌水风险与实验漏洞\n\n1. **材料覆盖不足**：当前仅基于公开摘要和 arXiv HTML 局部正文，3.3 节之后及附录未完整抓取；完整 rubric、评分器、附录 B.4 公平性验证、结果表和消融仍待核验。  \n2. **审稿状态较弱**：venue=arXiv；PwC 显示 conference=无、award=无；输入材料未提供 OpenReview 审稿记录。因此暂无公开同行审稿证据，引用数不能替代审稿。  \n3. **独立复现缺位**：PwC repo_count=1、successor_papers=0，HF 的 datasets/spaces 产物也不能证明第三方已复现核心结论。  \n4. **实验细节不可见**：材料中未见完整模型版本、调用预算、token/runtime 成本、retry 策略、human annotation 一致性、deterministic checks 与 LLM judgment 的分工比例等信息。  \n5. **基线边界需确认**：材料明确出现 vanilla LLM judge 对比，但尚未看到更完整的 scoring baseline、扰动强度设置和跨 scaffold 公平性实验；“无 per-model prompt/branch/retry rule”目前只是作者自报。  \n6. **污染与泄漏风险**：任务、代码和 leaderboard 一旦公开，后续模型评测需检查 pretraining contamination 与 leaderboard overfitting；局部材料不足以判断是否已有防护措施。  \n7. **Rubric 可信度待检验**：2,159 个 rubric items 数量很大，但缺少标注一致性、争议样本仲裁、LLM judge 偏差分析等信息。  \n8. **扰动真实性需确认**：error-rate injection 是否真实覆盖 timeout、rate limit 等部署故障分布，以及强度是否合理，当前只能从摘要层面看到描述，无法审查实现。\n\n## 可落地技术点与启发\n\n1. **轨迹级评测平台**：三通道证据采集可直接转化为 Agent 质量基础设施：执行侧 trace、服务端 audit log、任务后 environment snapshot，三者共同支撑事后审计。  \n2. **执行与评分隔离**：temporal firewall 是很有价值的工程模式。评测器、rubric、预期产物不应在执行期暴露给 Agent，否则容易诱发输出投机或 reward hacking。  \n3. **原子化 rubric**：将 Completion 拆成 2,159 个细粒度、证据绑定的检查项，比单一“任务成功/失败”更适合定位模型失败模式，也便于回归测试。  \n4. **Safety 嵌入普通任务**：把安全约束放进常规工作流，而不是另设安全问答集，更接近真实业务中“完成任务同时不越界”的要求。  \n5. **Robustness 作为一等参数**：error injection 可纳入 Agent CI/CD：对工具超时、API 限流、返回格式异常等场景做可控扰动，并用 Pass^k 观察稳定性。  \n6. **多试次指标选择**：Average Score、Pass@k、Pass^k 的组合适合业务系统分层决策：Pass@k 看能力上限，Pass^k 看可交付可靠性，Average Score 看整体水平。  \n7. **对 RSI 的启发**：若未来 RSI / 自我改进系统具备长链路工具调用和外部搜索能力，轨迹证据链、独立 verifier 和环境快照可作为验证边界的一部分；但本文本身不是训练或自我改进算法，更多是评测工程范式。  \n8. **对业务 Agent 的启发**：跨服务编排、金融合规、运维、客服咨询、多轮隐藏意图澄清等场景，都可以复用其“统一 schema + 轨迹证据 + 多维评分”的设计。\n\n## 来源\n\n- arXiv 原文页：https://arxiv.org/abs/2604.06132  \n- PDF：https://arxiv.org/pdf/2604.06132.pdf  \n- 官方代码仓库：https://github.com/claw-eval/claw-eval  \n- 项目页：https://claw-eval.github.io/  \n- alphaXiv：https://www.alphaxiv.org/abs/2604.06132  \n- 外部交叉信号：输入材料给出的 HuggingFace、Papers with Code（HF 重建版）、OpenAlex 抓取结果；材料未提供这些系统的具体 URL，故不补猜链接。  \n- OpenReview：输入材料未提供公开审稿记录或链接。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:agent",
+    "sub:eval",
+    "evidence:A",
+    "Trajectory Auditing",
+    "Fine-grained Rubrics",
+    "Error Injection",
+    "Pass@k/Pass^k",
+    "Environment Snapshots"
+  ],
+  "recommendation": {
+    "total": 69,
+    "max": 100,
+    "tier": "选择性浏览",
+    "objective_score": 34,
+    "rubric_score": 35,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×8(+4)"
+      },
+      "credibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；高外部引用(123)(+6)"
+      },
+      "community": {
+        "score": 10,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；强社区关注(stars=965,upvotes=115)(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "把轨迹证据、嵌入式安全、扰动测试与多试次指标统一进同一评测协议，实质改进评测有效性但仍有工程组合属性。"
+      },
+      "rigor": {
+        "score": 8,
+        "max": 15,
+        "reason": "材料仅含摘要与局部正文，虽报告14模型、三次试验和关键漏检率，但完整表格、消融、预算与复现细节待核验。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "证据通道、时间隔离、原子rubric与错误注入可直接转化为Agent评测平台组件，但任务集规模与部署成本限制覆盖面。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2604.06132",
+    "title": "Claw-Eval: Towards Trustworthy Evaluation of Autonomous Agents",
+    "authors": [
+      "Bowen Ye",
+      "Rang Li",
+      "Qibin Yang",
+      "Yuanxin Liu",
+      "Linli Yao",
+      "H. Lv",
+      "Zhihui Xie",
+      "Chenxin An",
+      "Lei Li",
+      "Lingpeng Kong",
+      "Qi Liu",
+      "Zhifang Sui"
+    ],
+    "published": "2026-04-07",
+    "url": "https://arxiv.org/abs/2604.06132",
+    "pdf_url": "https://arxiv.org/pdf/2604.06132.pdf",
+    "code_url": "https://github.com/claw-eval/claw-eval"
+  }
+}

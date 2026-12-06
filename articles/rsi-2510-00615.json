@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2510-00615",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T14:34:04+08:00",
+  "title": "ACON：把长程 Agent 的上下文压缩做成可优化准则",
+  "summary": "ACON针对长程Agent上下文膨胀，用失败驱动的压缩准则优化历史与观测，并蒸馏小模型降低开销；关键实验仍待全文核验。",
+  "markdown": "# ACON：把长程 Agent 的上下文压缩做成可优化准则\n\n本文仅基于公开摘要/局部页面解读，完整实验待核验。\n\n> ACON 试图解决长程 LLM Agent 中上下文无限膨胀导致的显存成本上升与推理 distraction 问题。材料显示，它的核心做法不是改模型权重，而是用失败驱动的自然语言压缩准则优化 history 与 observation 压缩，再把优化后的 compressor 蒸馏到小模型。\n\n## 核心问题与创新性\n\n「论文/作者自报」长程 Agent 的任务往往需要保留连续的动作、工具输出、环境反馈和状态变化。引言中特别强调，在 email management、workflow automation 等 productivity 场景里，丢失一个 file path、API parameter 或 action-outcome 关系，就可能让整个多步任务失败。随着步数增加，context 同时带来两类瓶颈：一是 Transformer decoding 对输入长度的成本随 token 数增长，KV cache 变成主要内存压力；二是过长上下文会把有效信号稀释在过时或无关细节里，降低决策质量。\n\n现有路线的缺口也被作者分成了几类：dialogue-oriented compression 更关注对话连贯性，不等价于 agent 的 state tracking；document-centric compression 假设单次推理后即可丢弃上下文；heuristic-based agent compression 往往脆弱且领域窄；RL 或参数优化类方法则把 compression 与 agent policy 绑定，需要访问内部权重，难以直接用于 proprietary、API-based LLM。\n\n「论文/作者自报」ACON 的真实增量主要有三点：第一，统一压缩两类动态输入——interaction history 与 latest observation；第二，提出 failure-driven compression guideline optimization，通过对比无压缩成功轨迹与有压缩失败轨迹生成反馈，再用 LLM 迭代改写自然语言压缩指南；第三，将优化后的 compressor 蒸馏到 smaller models，以降低压缩模块本身的开销。这里的“优化”发生在自然语言 guideline 空间，而不是模型参数空间，这是它区别于权重更新类方法的关键。\n\n「我们的分析推断」从创新强度看，ACON 不是凭空发明一个新模型架构，而是把 prompt/guideline optimization、failure analysis、agent memory compression 和 distillation 组合成一个面向长程 Agent 的统一流程。它的新颖性不在单个零件，而在把“压缩什么、何时压缩、如何根据失败修正压缩规则、如何降低 compressor 成本”串成可部署闭环。\n\n## 方法与核心机制\n\n「论文/作者自报」问题被形式化为 POMDP：环境由状态空间、动作空间、观测空间、转移函数和奖励函数组成；Agent 在每一步基于当前 observation `o_t`、交互历史 `h_{t-1}`、固定模型参数 `θ` 和 prompt `P_agent` 生成动作 `a_t`。成本函数 `C(H)` 对所有步骤中的 history 与 observation 编码成本求和，作者认为它通常与每步输入 token 长度成正比。\n\nACON 的压缩机制可以拆成四层：\n\n1. **History compression**：当 history 长度超过阈值 `T_hist` 时，用 compressor `f` 和 guideline `P_hist` 将其压缩为 `h'_t`；未超过阈值则保留原 history。这样做避免每步都调用 compressor。\n\n   可概括为：  \n   `h'_t = f(h_t; φ, P_hist)` if `|h_t| > T_hist`，否则 `h'_t = h_t`。\n\n2. **Observation compression**：当最新 observation 长度超过阈值 `T_obs` 时，使用 `o_t` 与 `h_{t-1}` 共同生成压缩观测 `o'_t`；否则不压缩。正文节选中的形式为：  \n   `o'_t = f(o_t, h_{t-1}; φ, P_obs)` if `|o_t| > T_obs`，否则 `o'_t = o_t`。  \n   这说明 observation 压缩并非孤立摘要，而是参考历史上下文判断哪些信息对当前动作重要。\n\n3. **Compression guideline optimization**：材料中的 Figure 3 caption 明确写到，反馈来自“无压缩成功轨迹”与“有压缩失败轨迹”的对比；收集到的 feedback 再由 LLM 用来 refine compression guidelines。换言之，系统不是人工预设一套固定摘要规则，而是让失败案例暴露缺失状态信息，再反向更新指南。\n\n4. **Compressor distillation**：作者称优化后的 compressor 可蒸馏到 smaller models，以降低调用大 LLM 做压缩的成本。摘要和引言给出的目标是保持 teacher 性能约 95% 以上，同时让小模型承担压缩工作。\n\n「我们的分析推断」这套设计的核心工程价值在于把“agent memory”从简单拼接或截断，变成一个可调试的中间层：guideline 是可读的自然语言，failure trajectory 是可审查的反馈来源，阈值触发则控制了压缩频率和额外开销。但它也把性能高度依赖在 failure feedback 质量、guideline 泛化能力和压缩阈值设置上，这些细节在当前材料中无法完整核验。\n\n## 实验结果与证据核查\n\n「论文/作者自报」摘要和引言给出的量化结论包括：在 AppWorld、OfficeBench 和 Multi-objective QA 上，ACON 将 peak token usage 降低 26–54%，同时相对已有 compression baselines 提升 task success；蒸馏后的 compressor 保持 teacher 约 95% 的性能；在 small LMs 上，通过缓解 long-context distraction，AppWorld、OfficeBench、Multi-objective QA 分别取得 32%、20%、46% 的性能提升。摘要还概括为“up to 46% performance improvement”。正文节选中的 Figure 1 描述提到，在 AppWorld 上比较 average accuracy 与 peak tokens，涉及 `gpt-4.1` 与 `Qwen-14B`；作者称 ACON 在大模型上相对 naive prompting baseline 降低 token 成本并保持 accuracy，在小模型上提升 accuracy。\n\n| 维度 | 论文/作者自报 | 材料边界 |\n|---|---|---|\n| 任务 | AppWorld、OfficeBench、Multi-objective QA，引言称均需 15+ interaction steps | 未见完整任务配置与训练/测试划分 |\n| 效率 | peak token usage 降低 26–54% | 未见总延迟、FLOPs、API 调用成本完整表 |\n| 效果 | 相对 compression baselines 提升 task success；小模型最高 46% | 未见完整基线清单、方差、显著性检验 |\n| 蒸馏 | 保持 teacher 95% 以上性能 | 未见 teacher/student 配置与蒸馏数据细节 |\n\n「外部交叉证据」输入材料显示，arXiv 编号为 2510.00615，原文与 PDF 链接可访问；官方代码仓库列为 `https://github.com/microsoft/acon`。HuggingFace 信号为 upvotes=36、githubStars=134、models/datasets/spaces=0/2/0；Papers with Code（HF 重建版）给出 conference=ICML 2026、award=无、citations=200、official_code=True、repo_count=1、successor_papers=0，并列出机构 KAIST AI、Microsoft、University of Cambridge；OpenAlex 给出 cited_by=226、venue=International Conference on Machine Learning；alphaXiv 给出 citations=216。\n\n「外部交叉证据」venue 信号需要分开看：输入材料和 PwC/OpenAlex 元数据指向 ICML 或 ICML 2026，但 OpenReview 页面标注为 “Submitted to ICLR 2026”，且 ratings 无公开评分。因此，不能把 OpenReview 页面理解为公开同行评审通过证据；同时也不能因为 citation 数较高，就把它等同于独立复现充分验证。\n\n「我们的分析推断」这些外部信号说明论文已有较高可见度和官方代码，但可见度、引用数、代码公开与实验正确性不是一回事。当前材料没有给出多仓库独立实现，PwC 侧的 `repo_count=1` 也只指向一个官方 repo。换言之，ACON 目前更像“有官方实现支撑的高关注研究”，而不是已经被多个独立团队复现的稳定结论。\n\n## 灌水风险与实验漏洞\n\n「我们的分析推断」第一大限制是证据范围：本文只基于公开摘要和局部 HTML 正文，完整实验表、附录、消融、超参数、随机种子、误差条均未核验。尤其 ACON 依赖 `T_hist`、`T_obs`、guideline 迭代轮数、feedback 采样方式，如果这些没有充分说明，复现难度会明显上升。\n\n第二大风险是 baseline 公平性。材料只明确出现 naive prompting baseline 和泛称的 existing compression baselines，未展示完整基线集合。对于长程 Agent compression，只和朴素摘要或截断比，说服力有限；更严格的比较至少应覆盖 retrieval-based memory、structured state summary、KV cache compression、agent-specific compression 以及同样允许额外调用 LLM 的方法。否则，峰值 token 下降可能来自更强的压缩预算，而不是 guideline optimization 本身。\n\n第三，peak token usage 不是总成本的等价物。ACON 需要调用 compressor，并且观察压缩还会把 `h_{t-1}` 作为输入。即便 Agent 主模型的峰值 context 降低，系统总成本还取决于 compressor 调用频率、压缩生成 token、小模型蒸馏训练成本和额外延迟。材料未提供这些成本拆解，因此“26–54% token 降低”应理解为特定口径下的 context peak reduction，而不是端到端资源节省的完整证明。\n\n第四，蒸馏“保持 95%”需要进一步界定。它保留的是哪一类 teacher 的准确率、在哪个 benchmark、哪个压缩层级、以什么指标计算，当前材料未给出。若只在单一环境或单一模型上成立，长期工程价值会比摘要表述窄。\n\n第五，guideline 由失败轨迹驱动，天然存在过拟合风险。若 optimization set 与 evaluation set 环境相近，学到的规则可能记住特定工具输出格式或任务模板；跨应用、跨工具、跨模型迁移效果需要独立 held-out 环境验证。当前材料虽包含三个 benchmark，但不足以判断是否存在跨环境泛化衰减。\n\n最后，公开审稿不足。OpenReview 有页面，但 ratings 无公开评分；PwC/OpenAlex 的会议元数据不能替代 reviewer feedback。因此，严谨说法应是“暂无公开审稿记录或公开评分”，而不是“已获充分同行评审验证”。\n\n## 可落地技术点与启发\n\n「我们的分析推断」ACON 最值得复用的是它的系统分层，而不是某个神秘模型能力。对 Agent harness 而言，可以把 memory management 独立成一层：主 Agent 保持固定 policy prompt 和模型权重，compressor 专门负责 history/observation 摘要，guideline 作为可读配置持续迭代。这种解耦对 API-only LLM 特别友好，因为不需要训练底层 Agent。\n\n对业务系统而言，阈值触发压缩很实用。history 超过 `T_hist` 才压，observation 超过 `T_obs` 才压，可以避免每步都产生额外 LLM 调用。observation 压缩时参考 history，也符合真实工作流：同一个工具输出在不同任务状态下重要性不同，不能只看当前文本长度决定保留什么。\n\n对 RSI 或长周期自动化系统而言，ACON 的启发是把“状态关键字段保留”显式写入压缩指南，例如路径、参数、失败原因、动作后果、未满足条件等。不过材料没有提供 embodied 或机器人实验，因此这部分只能作为 memory/harness 架构参考，不能直接外推为具身控制结论。\n\n开源仓库 `https://github.com/microsoft/acon` 是进一步核验和复用的入口。若要以工程方式采用，建议优先检查：guideline 示例、failure feedback 生成脚本、阈值设置、distillation 数据构造、评测入口和日志格式。材料中没有给出这些细节，因此不应预设其开箱可用程度。\n\n## 来源\n\n- 原文 arXiv：https://arxiv.org/abs/2510.00615\n- PDF：https://arxiv.org/pdf/2510.00615.pdf\n- 官方代码仓库：https://github.com/microsoft/acon\n- OpenReview：https://openreview.net/forum?id=7JbSwX6bNL\n- alphaXiv：https://www.alphaxiv.org/abs/2510.00615\n- HuggingFace：输入材料未提供独立 HF 页面 URL；仅给出 upvotes=36、githubStars=134、models/datasets/spaces=0/2/0，以及关联 repo `https://github.com/microsoft/acon`。\n- Papers with Code（HF 重建版）：输入材料未提供独立页面 URL；给出 conference=ICML 2026、award=无、citations=200、official_code=True、repo_count=1、successor_papers=0。\n- OpenAlex：输入材料未提供页面 URL；给出 cited_by=226、venue=International Conference on Machine Learning。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:agent",
+    "sub:memory",
+    "evidence:A",
+    "venue:ICML 2026",
+    "Context Compression",
+    "Guideline Optimization",
+    "Failure Analysis",
+    "Compressor Distillation",
+    "Token Efficiency"
+  ],
+  "recommendation": {
+    "total": 73,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 37,
+    "rubric_score": 36,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×2(+4)"
+      },
+      "credibility": {
+        "score": 16,
+        "max": 20,
+        "reason": "正式录用:International Conference on Machine Learning(+10)；高外部引用(226)(+6)"
+      },
+      "community": {
+        "score": 9,
+        "max": 10,
+        "reason": "5个独立平台交叉(+4)；社区关注(stars=134,upvotes=36)(+3)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "提出失败驱动的自然语言压缩准则优化，并统一历史/观测压缩与蒸馏部署，增量明确但不是从零建立新理论范式。"
+      },
+      "rigor": {
+        "score": 8,
+        "max": 15,
+        "reason": "材料覆盖多基准与量化收益且代码可见，但当前仅摘要/局部页面，完整表格、消融、方差和算力预算无法核验。"
+      },
+      "practicality": {
+        "score": 13,
+        "max": 15,
+        "reason": "无权重更新的模型无关流程、阈值触发压缩和小模型蒸馏具备清晰Agent与业务系统复用路径。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2510.00615",
+    "title": "ACON: Optimizing Context Compression for Long-horizon LLM Agents",
+    "authors": [
+      "Minki Kang",
+      "Weining Chen",
+      "Han, Dongge",
+      "Huseyin A. Inan",
+      "Lukas Wutschitz",
+      "Yanzhi Chen",
+      "Sim, Robert",
+      "Saravan Rajmohan"
+    ],
+    "published": "2026-09-29",
+    "url": "https://arxiv.org/abs/2510.00615",
+    "pdf_url": "https://arxiv.org/pdf/2510.00615.pdf",
+    "code_url": "https://github.com/microsoft/acon"
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2512-09106",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T14:18:24+08:00",
+  "title": "把解掩码顺序交给 RL：dLLM 采样策略学习",
+  "summary": "论文把 dLLM 的解掩码顺序建模为 MDP，用轻量 transformer policy 与 GRPO 替代手工启发式；材料显示半自回归追平启发式、全扩散超过启发式，但完整实验未核验。",
+  "markdown": "# 把解掩码顺序交给 RL：dLLM 采样策略学习\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。论文/作者自报的核心问题是：diffusion language models（dLLMs）的生成效率不只取决于底层模型，也取决于每步 unmask 哪些 token；作者把 unmasking 建成 MDP，用轻量 transformer policy 与 RL 替代手工采样规则。\n\n## 核心问题与创新性\n\n论文/作者自报：masked diffusion models（MDMs）生成时从全 `[M]` 序列开始，每步由 dLLM 给出所有位置的 token 分布，再由 sampling procedure 选择一部分 still-masked 位置解掩码。随机 unmask 稳定但效率低；Fast-dLLM 等 confidence-based heuristics 通过 token confidence 阈值或 top-K 选择 positions，能提升 sample quality 与 token throughput，但需要手调 threshold、confidence measure 与 block size，并且作者观察到在更大 block size 或 full-diffusion regime 下性能会下降，甚至低于 random unmasking。\n\n论文/作者自报的真实增量不是改造 dLLM 本体，而是把“哪些 token 先解掩码”视为一个序列决策问题：dLLM 作为 environment 保持不变，外部训练一个 standalone policy 来决定 unmasking order。作者将其形式化为 MDP，并用单层 transformer policy 读取 token confidences 输出 unmasking decisions，训练框架基于 GRPO。\n\n我们的分析推断：这属于 decoding policy learning，而非新的 diffusion 理论或新预训练范式。创新性主要在于把 dLLM 推理调度的瓶颈显式策略化，并用轻量、低侵入的 policy 替代 heuristic；若完整实验能证明跨模型、跨 domain transfer 与公平 cost accounting，它的价值会更稳固。\n\n## 方法与核心机制\n\n论文/作者自报的方法可分为四层：\n\n1. **MDM 生成抽象**：给定 prompt `x`，从 `y_T=(M,...,M)` 开始；每一步 dLLM 对每个 masked position `k` 输出 `p_t^k`，sampling strategy 选择 `U_t ⊆ M_t`，把选中位置替换为采样 token，其余位置保持 masked。\n\n2. **启发式基线形式**：\n   - high-confidence unmasking：每步选 confidence 最高的固定 `K` 个 token；\n   - Fast-dLLM confidence thresholding：选 `c_t^k > λ` 的位置，number of unmasked tokens 可变。\n   论文指出这类规则对 `λ`、semi-AR block length `BL` 等配置敏感。\n\n3. **MDP 化**：\n   - state：`(x, y_t)`，即 prompt 与当前 partially masked generation；\n   - action：`u_t ∈ {0,1}^L`，其中 `U_t^π = {k ∈ M_t | u_t^k = 1}`；\n   - transition：标准 dLLM sampling，受 temperature `τ` 控制；\n   - reward：只在全部 token unmasked 的 final step 给出，目标同时鼓励答案 correctness 与更少 sampling steps，即 efficiency。注意：本次材料未展示具体 reward 公式，正文节选明确说将细节放在 Section 3.3。\n\n4. **轻量 policy**：作者不直接使用 hidden states，而是使用每步本来就可得的 confidence vector `c_t`，额外加入 masked indicator `m_t` 与时间 `t`。`f_φ(c_t, m_t, t)` 由 lightweight transformer 实现，输出每个位置的 unmasking logits `b_t ∈ R^L`。摘要明确为 single-layer transformer；训练基于 GRPO，但本次局部节选未展示完整 rollout、reward normalization 或训练超参。\n\n我们的分析推断：该设计的关键工程优势是“只读 dLLM 已有输出”，避免把策略网络塞进 base model，也降低了 policy overhead；代价是策略视野受 confidence 表征限制，可能继承底层 dLLM 的 calibration 偏差。\n\n## 实验结果与证据核查\n\n论文/作者自报的材料中明确出现的任务与设置很有限：Figure 1 使用 `LLaDA-8B-Instruct` 在 `GSM8K` 上比较 semi-AR generation（`BL=32`）与 full-diffusion regime（`BL=L=256`），速度指标为 NFEs，即 sampling steps / network function evaluations。没有出现完整结果表或具体 accuracy/throughput 数值。\n\n论文/作者自报的主要实验结论有三点：learned policies 在 semi-AR block generation 下 match state-of-the-art heuristics；在 full-diffusion setting 下 outperform heuristics；confidence-based heuristics 在 semi-AR 之外可能退化到 random unmasking 以下，且不再从更多 NFEs 中稳定获益。\n\n外部交叉证据：OpenReview 给出 `ICML 2026 Oral`，ratings 为 `['3', '4', '5', '5']`；PwC 重建版记录 conference=`ICML 2026`、official_code=True、repo_count=1、citations=41、successor_papers=0、机构 Apple，award 字段为无；OpenAlex 记录 cited_by=56、venue=`International Conference on Machine Learning`；alphaXiv citations=49；HuggingFace upvotes=13，但 githubStars=0、repo=无，models/datasets/spaces 为 `0/0/0`。引用数在不同来源间不一致，且这些信号只能说明关注度与录用状态，不能替代独立复现。\n\n我们的分析推断：官方代码与 Oral 信号显著提高可信度，但当前公开材料不足以核对“match/outperform”的幅度、统计显著性和 compute parity。\n\n## 灌水风险与实验漏洞\n\n首先，证据边界是最主要风险：材料仅为 arXiv 官方 HTML 正文节选，缺少完整实验表、appendix、reward 公式、训练成本、消融和完整 benchmark 列表。任何具体分数、提升幅度或跨任务结论，都不能从当前材料推出。\n\n其次，OpenReview 只有分数，没有公开审稿意见正文；ratings 中虽有三个高分，也有一个 `3`，因此不能声称“审稿一致认可”，也不能虚构 weaknesses 原文。\n\n第三，作者称 heuristics 需要手调且在 large block size / full-diffusion 下退化，但当前材料没有展示 threshold `λ`、top-K `K`、block size 搜索范围、temperature 与 NFE budget 的公平性细节。我们的分析推断：若 baseline tuning 不充分，“learned policy 超过 heuristic”可能部分来自调参预算差异。\n\n第四，策略只以 confidence 为输入，可能绕过 token embedding 或 hidden-state 中更丰富的结构信息。我们的分析推断：在 domain shift、prompt length shift 或 confidence 失准时，policy 的迁移能力需要额外验证；论文目录提到 transferability，但本次材料没有给出对应结果。\n\n第五，外部复现信号偏弱：PwC 只显示一个 repo，HF 侧无 models/datasets/spaces 且 repo 为无，successor_papers=0。它们不否定论文质量，但说明“独立复现生态”尚不充分。\n\n## 可落地技术点与启发\n\n论文/作者自报最可直接复用的组件是官方代码仓库 `https://github.com/apple/ml-rl-dllm`，以及“冻结 base dLLM，只在输出 confidence 上训练轻量 decoder policy”的架构模式。它适合作为 inference-time controller：不改动模型权重，只学习在什么预算下暴露哪些 token。\n\n我们的分析推断：对 dLLM 工程，最值得借鉴的是把 NFEs 明确写进 reward/objective，而不是只追 accuracy；这对 latency-sensitive generation 很关键。对 RSI / Agent 系统，类似模式可迁移为“学习何时调用 verifier、何时提交部分结果、如何分配工具预算”的控制器，但仍需重新定义 state、action 与 reward，不能直接照搬。\n\n可复用清单包括：confidence vector 作为低成本 state feature、mask indicator 约束 action space、time index 编码预算阶段、GRPO 训练序列决策 policy、用 NFEs 作为 cost proxy。局限是落地依赖 dLLM 生态；若系统不是 masked diffusion 或没有逐步 confidence 输出，这套策略需要重新工程化。\n\n## 来源\n\n- 原文：https://arxiv.org/abs/2512.09106\n- PDF：https://arxiv.org/pdf/2512.09106.pdf\n- 官方代码仓库：https://github.com/apple/ml-rl-dllm\n- OpenReview：https://openreview.net/forum?id=F9NDKf5oPy\n- alphaXiv：https://www.alphaxiv.org/abs/2512.09106\n- HuggingFace / Papers with Code / OpenAlex：使用输入材料给出的交叉验证信号；材料未提供对应可引用 URL，因此不列猜测链接。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:ai",
+    "sub:architecture",
+    "evidence:A",
+    "venue:ICML 2026 Oral",
+    "GRPO",
+    "Masked Diffusion",
+    "Unmasking Policy",
+    "Transformer Policy",
+    "Token Efficiency"
+  ],
+  "recommendation": {
+    "total": 70,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 36,
+    "rubric_score": 34,
+    "breakdown": {
+      "reproducibility": {
+        "score": 8,
+        "max": 20,
+        "reason": "官方开源代码(+8)"
+      },
+      "credibility": {
+        "score": 20,
+        "max": 20,
+        "reason": "顶会精选/奖项:ICML 2026 Oral(+14)；高外部引用(56)(+6)"
+      },
+      "community": {
+        "score": 8,
+        "max": 10,
+        "reason": "5个独立平台交叉(+4)；初期关注(stars=0,upvotes=13)(+2)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "将 dLLM 解掩码顺序形式化为 MDP，并用轻量 transformer policy 与 GRPO 替代启发式，是关键瓶颈上的实质改进，但不是新扩散理论。"
+      },
+      "rigor": {
+        "score": 8,
+        "max": 15,
+        "reason": "有 ICML Oral、代码与 OpenReview 分数等外部信号，但局部材料未给出完整奖励公式、数值表、消融与算力预算，无法核验主实验细节。"
+      },
+      "practicality": {
+        "score": 11,
+        "max": 15,
+        "reason": "冻结 dLLM 并训练轻量解码 policy 的架构模式清晰且官方代码可查，但落地仍依赖 dLLM 生态与额外训练迁移成本。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2512.09106",
+    "title": "Learning Unmasking Policies for Diffusion Language Models",
+    "authors": [
+      "Metod Jazbec",
+      "Theo X. Olausson",
+      "Louis Béthune",
+      "Pierre Ablin",
+      "Michael Kirchhof",
+      "Joao Monteiro",
+      "Victor Guilherme Turrisi da Costa",
+      "Jason Ramapuram",
+      "Marco Cuturi"
+    ],
+    "published": "2026-07-09",
+    "url": "https://arxiv.org/abs/2512.09106",
+    "pdf_url": "https://arxiv.org/pdf/2512.09106.pdf",
+    "code_url": "https://github.com/apple/ml-rl-dllm"
+  }
+}

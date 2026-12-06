@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2508-15260",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T14:12:00+08:00",
+  "title": "DeepConf：用局部置信度裁剪测试时推理",
+  "summary": "面向 self-consistency 的算力浪费与边际收益递减，DeepConf 用局部置信度过滤、加权投票与在线早停提升 reasoning 测试时效率；当前仅局部页面，完整实验待核验。",
+  "markdown": "# DeepConf：用局部置信度裁剪测试时推理\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。论文试图解决 self-consistency / parallel thinking 在 reasoning 任务中“采样越多、收益越递减、token 开销越高”的问题；作者提出用模型内部局部置信度对 reasoning traces 做离线过滤、加权投票与在线早停，关键结论来自作者自报实验，外部证据仍需结合代码与引用信号审慎看待。\n\n## 核心问题与创新性\n\n论文/作者自报：LLM 在推理任务中常通过 self-consistency 采样多条 reasoning paths，再用 majority voting 聚合答案；但生成大量 traces 会带来线性增长的推理开销，并出现饱和甚至退化。正文节举了一个具体例子：在 AIME 2025 上，用 Qwen3-8B 将 pass@1 从 68% 提升到 82%，标准 majority voting 需要每题额外生成 511 条 traces，约 100 million additional tokens。\n\n论文/作者自报：既有工作会用 token-level statistics，例如 entropy、confidence、average trace confidence / self-certainty，估计整条 trace 的质量；但全局平均会掩盖中间推理崩溃，而且必须等完整 trace 生成后才能判断，无法用于 early stopping。\n\n我们的分析推断：DeepConf 的真实增量不是“置信度能预测正确性”这一想法本身，而是把 trace-level 的全局置信度改造成更细粒度的局部失败感知信号，并把它同时接入离线投票聚合与在线生成控制：离线端改变“每条轨迹一票”的 aggregation；在线端用 warmup 阈值决定何时终止低置信轨迹。这比单纯增加采样数或简单过滤更系统，但仍属于 test-time scaling 框架内的实质性工程—算法组合，而非全新推理范式。\n\n## 方法与核心机制\n\n论文/作者自报，DeepConf 使用模型内部 token 分布构造信号：\n\n- **Token Entropy**：  \n  \\(H_i=-\\sum_j P_i(j)\\log P_i(j)\\)。低熵表示分布更集中，高熵表示不确定。\n- **Token Confidence**：  \n  \\(C_i=-\\frac{1}{k}\\sum_{j=1}^{k}\\log P_i(j)\\)，即 top-\\(k\\) token 的负平均 log-probability；高值表示更自信。\n- **Average Trace Confidence**：  \n  \\(C_{avg}=\\frac{1}{N}\\sum_i C_i\\)，作为 baseline 式的全局 trace quality measure。\n\nDeepConf 进一步提出局部指标：\n\n- **Group Confidence**：对滑动窗口 \\(G_i\\) 内的 token confidence 求均值，捕捉一段 reasoning step 的局部稳定性。\n- **Bottom 10% Group Confidence**：取最低 10% group confidence 的均值，专门捕捉“最糟糕的推理片段”；作者称 10% 在不同模型和数据集上有效。\n- **Lowest Group Confidence**：只取最低 group confidence，是 bottom-10% 的极端形式，用于在线早停。\n- **Tail Confidence**：只看最后固定数量 token，例如 2048，因为长链推理末尾常决定最终结论，且长 CoT 后段可能退化。\n\n离线模式（offline thinking）中，论文/作者自报两种操作：\n\n1. **Confidence-Weighted Majority Voting**：  \n   不再用 \\(V(a)=\\sum_t I(answer(t)=a)\\)，而用  \n   \\(V(a)=\\sum_t C_t\\cdot I(answer(t)=a)\\)，让高置信 traces 对答案贡献更大。\n2. **Confidence Filtering**：  \n   只保留 trace confidence 排名前 \\(\\eta\\) 的轨迹，材料给出 \\(\\eta=10\\%\\) 与 \\(\\eta=90\\%\\) 两种选项：前者偏向高精度、后者保留多样性并降低模型偏置风险。\n\n在线模式（online thinking）中，论文/作者自报流程包括：\n\n- **Offline Warmup**：每个新 prompt 先生成 \\(N_{init}\\) 条 traces，例如 16 条，用其置信度分布设定 stopping threshold \\(s=Percentile_{100-\\eta}\\)。DeepConf-low 对应 top 10%，DeepConf-high 对应 top 90%。\n- **Early Stopping**：生成过程中若 lowest group confidence 低于 \\(s\\)，就终止该 trace。\n- **Adaptive Sampling**：用共识比例  \n  \\(\\beta=\\frac{V(\\hat a)}{\\sum_a V(a)}\\)  \n  判断问题是否已收敛；若 \\(\\beta<\\tau\\)，继续生成直到预算 \\(B\\)，否则提前结束。\n\n我们的分析推断：这套设计把“置信度”从解释性指标变成了调度信号：既决定谁有投票权，也决定谁值得继续烧 token。其核心工程价值在于把 quality estimation、budget allocation 和 answer aggregation 串成一条闭环。\n\n## 实验结果与证据核查\n\n论文/作者自报：实验覆盖 AIME 2024/2025、HMMT 2025、BRUMO25、GPQA-Diamond，模型包括 DeepSeek-8B、Qwen3-8B、Qwen3-32B、GPT-OSS-20B、GPT-OSS-120B；每个设置平均 64 repetitions。\n\n论文/作者自报的关键数值包括：\n\n- 在 AIME 2025 上，GPT-OSS-120B 无工具设置中，DeepConf@512 达到 **99.9% accuracy**；对照为 cons@512 的 **97.0%** 与 pass@1 的 **91.8%**。\n- 在线模式相比 standard parallel thinking，生成 token 最多减少 **84.7%**，同时保持或超过准确率。\n- 摘要同样强调 DeepConf@512 在 AIME 2025 上最高 99.9% accuracy、最高减少 84.7% generated tokens。\n\n外部交叉证据：输入材料显示官方代码仓库为 github.com/facebookresearch/deepconf；HuggingFace 信号为 upvotes=90、githubStars=416、models/datasets/spaces=2/0/0；Papers with Code（HF 重建版）标注 conference=ICLR 2026、award=无、citations=194、official_code=True、repo_count=1、successor_papers=0；OpenAlex 标注 cited_by=286、venue=International Conference on Learning Representations；alphaXiv 标注 citations=314。\n\n外部交叉证据也存在口径差异：输入元数据将 venue 标为 International Conference on Learning Representations，PwC/OpenAlex 也指向 ICLR，但 OpenReview 抓取链接显示 venue=NeurIPS 2025 ER Workshop Spotlight 且 ratings=无公开评分；输入元数据发布日期为 2026-04-20，而正文页眉节选显示 arXiv:2508.15260v1、21 Aug 2025。本文不据此推断完整版本历史或正式审稿结论。\n\n我们的分析推断：A 级 evidence 主要来自官方 arXiv/PDF/代码、多源引用与项目页等可追踪信号；但这些是“可核验来源”和“影响力信号”，不等同于独立复现。尤其是 99.9% 与 84.7% 属于作者自报结果，当前材料没有给出完整表格、预算曲线、消融细节或第三方复现报告。\n\n## 灌水风险与实验漏洞\n\n- **完整实验未核验**：当前抓取仅为 arXiv 官方 HTML 正文节选，实验部分在模型设置处中断，无法检查完整表格、统计方差和附录证明。\n- **公开审稿不足**：OpenReview 信号显示 workshop spotlight，但 ratings=无公开评分；暂无公开的正式审稿意见可用来核验 weaknesses。\n- **venue 口径不一致**：ICLR、ICLR 2026 与 NeurIPS 2025 ER Workshop Spotlight 同时出现，需回官方页面确认最终发表/报告状态。\n- **自报强结果需独立复现**：AIME 2025 上 99.9% 接近饱和，且基于 GPT-OSS-120B 无工具设置；材料不足以判断是否依赖特定模型、采样预算或提示配置。\n- **超参数并非真正“零调参”**：摘要称无需额外训练或 hyperparameter tuning，但方法包含 \\(k\\)、group window、tail length、\\(\\eta\\)、\\(N_{init}\\)、\\(\\tau\\)、\\(B\\) 等设置；更准确地说应是无需训练且可能提供默认配置，而非没有任何可调参数。\n- **置信度校准风险**：我们的分析推断，模型内部 confidence 可能偏好“流畅但错误”的轨迹；若模型偏置导致高置信 trace 集中到错误答案，top 10% 过滤反而可能放大系统性错误。材料未提供置信度校准或在非数学任务上的失败案例。\n- **泛化边界**：benchmark 包含数学与 GPQA-Diamond，但节选中没有完整分任务数值；不能据此断言其在开放式生成、工具调用、具身控制或长程 Agent 任务中同样有效。\n\n## 可落地技术点与启发\n\n- 对多候选推理系统，可直接复用“先生成 traces，再按 confidence 加权投票，而非等权投票”的离线聚合模式；官方代码仓库可用于核对实现细节。\n- 对预算敏感的 serving 系统，可复用“warmup 估计阈值 → 在线检测 lowest group confidence → 低质量 trace 早停”的架构，把 token 成本从固定预算变成动态预算。\n- Adaptive Sampling 的 \\(\\beta\\) 共识比例适合作为停止准则：当多数答案权重已高度集中时停止采样，否则继续追加 traces，直到预算上限。\n- 对 Agent / RSI 系统，启发在于不要让所有候选 trajectory 平等进入反思、投票或记忆写入；可记录每一步 token confidence / entropy，把局部低置信片段作为 trace quality telemetry。\n- 但在高可靠业务中，置信度过滤应与外部 verifier、执行器或规则校验组合使用；DeepConf 本身是 model-intrinsic signal，材料没有证明它能替代可验证奖励或工具反馈。\n\n## 来源\n\n- 原文摘要页：https://arxiv.org/abs/2508.15260\n- PDF：https://arxiv.org/pdf/2508.15260.pdf\n- 官方代码仓库：https://github.com/facebookresearch/deepconf\n- 项目页：https://jiaweizzhao.github.io/deepconf/\n- OpenReview：https://openreview.net/forum?id=rO1R1AN9GV\n- alphaXiv：https://www.alphaxiv.org/abs/2508.15260\n- HuggingFace 交叉信号：输入材料未提供独立 HF 页面 URL；仅给出 upvotes=90、githubStars=416、repo=https://github.com/facebookresearch/deepconf、models/datasets/spaces=2/0/0。\n- Papers with Code（HF 重建版）：输入材料未提供可引用 URL；字段为 conference=ICLR 2026、award=无、citations=194、official_code=True、repo_count=1、successor_papers=0。\n- OpenAlex：输入材料未提供可引用 URL；字段为 cited_by=286、venue=International Conference on Learning Representations。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:ai",
+    "sub:reasoning",
+    "evidence:A",
+    "venue:ICLR 2026",
+    "Group Confidence",
+    "Confidence Filtering",
+    "Confidence-Weighted Voting",
+    "Early Stopping",
+    "Adaptive Sampling"
+  ],
+  "recommendation": {
+    "total": 72,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 37,
+    "rubric_score": 35,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×2(+4)"
+      },
+      "credibility": {
+        "score": 16,
+        "max": 20,
+        "reason": "正式录用:International Conference on Learning Representations(+10)；高外部引用(314)(+6)"
+      },
+      "community": {
+        "score": 9,
+        "max": 10,
+        "reason": "5个独立平台交叉(+4)；社区关注(stars=416,upvotes=90)(+3)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "把全局 self-certainty 扩展为局部 group、bottom-10% 与 tail 信号，并统一离线加权投票和在线早停，属于关键瓶颈上的实质改进。"
+      },
+      "rigor": {
+        "score": 8,
+        "max": 15,
+        "reason": "材料显示多模型多基准与64次重复，但仅局部页面、无公开审稿评分和独立复现，完整消融与预算公平性无法核验。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "无需训练且提供官方代码，置信度过滤、早停和自适应采样可嵌入多候选推理服务，但默认参数与跨域稳定性仍待验证。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2508.15260",
+    "title": "Deep Think with Confidence",
+    "authors": [
+      "Yichao Fu",
+      "Xuewei Wang",
+      "Yuandong Tian",
+      "Jiawei Zhao"
+    ],
+    "published": "2026-04-20",
+    "url": "https://arxiv.org/abs/2508.15260",
+    "pdf_url": "https://arxiv.org/pdf/2508.15260.pdf",
+    "code_url": "https://github.com/facebookresearch/deepconf"
+  }
+}
