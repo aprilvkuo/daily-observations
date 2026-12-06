@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2602-08234",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T12:32:15+08:00",
+  "title": "SkillRL：把经验蒸馏成可演化技能库",
+  "summary": "SkillRL 将成功与失败轨迹蒸馏为分层 SkillBank，并通过冷启动 SFT、技能检索与递归共进化提升 LLM Agent；当前仅能核验摘要与局部正文。",
+  "markdown": "# SkillRL：把经验蒸馏成可演化技能库\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。  \n> 论文/作者自报的核心目标是让 LLM Agent 不再孤立执行任务，而是把历史环境中的成功与失败轨迹蒸馏为可复用技能，并在 RL 训练中让技能库与策略共同演化；可核验证据主要来自摘要、方法节选和外部元数据信号。\n\n## 核心问题与创新性\n\n论文/作者自报的起点是：当前 LLM Agent 虽然能在 Web 导航、深度研究等复杂任务中表现突出，但每次执行仍高度“episodic”，很难从过去成功或失败中持续学习。作者认为，已有 memory-based 方法多把原始轨迹直接存入外部数据库，作为未来相似任务的参考；但原始轨迹通常冗长、重复、噪声高，既包含探索、回溯，也包含对最终结果无关的决策，导致模型难以抽取真正可迁移的高层行为模式。\n\n本文提出的 SkillRL 试图把“经验记忆”从 raw trajectory 提升为“技能级抽象”。论文/作者自报的真实增量主要有四点：\n\n1. **经验蒸馏而非轨迹堆叠**：成功轨迹被提炼为可复用策略模式，失败轨迹被合成为 concise failure lessons，而不是简单丢弃或整段保存。\n2. **分层 SkillBank**：技能被分为 general skills 与 task-specific skills，前者提供环境中的通用策略原则，后者承载任务类别特定的启发式。\n3. **自适应技能检索**：推理时总是纳入 general skills，并按语义相似度检索 task-specific skills，以在有限上下文预算内提高决策信息密度。\n4. **递归技能演化**：技能库不是静态知识源，而是在 RL 过程中根据验证失败持续新增或修正，与策略一起 co-evolve。\n\n我们的分析推断：SkillRL 的创新性不在于单独提出“记忆”“技能库”或“GRPO”，而在于把失败经验蒸馏、技能分层、上下文检索、cold-start SFT 和 RL 中的验证失败驱动更新串成一个闭环。这个闭环将传统外部 memory 从“检索历史案例”推进到“管理策略知识”，但它仍依赖 teacher model、检索阈值、技能库维护和 RL 训练稳定性，尚不能仅凭本次材料判断其相对所有 agent-tuning 路线的根本优势。\n\n## 方法与核心机制\n\n论文/作者自报的算法流程可拆成四个阶段。\n\n**第一阶段：Experience-based Skill Distillation。**  \n作者先用 base LLM agent 在目标环境 `ℰ` 中采集轨迹，并保留两类数据：成功轨迹 `𝒯⁺` 和失败轨迹 `𝒯⁻`。对成功轨迹，teacher model `ℳ_T` 提取导致任务完成的 strategic patterns：  \n`s⁺ = ℳ_T(τ⁺, d)`。  \n对失败轨迹，teacher model 不直接保留长轨迹，而是合成失败教训：  \n`s⁻ = ℳ_T(τ⁻, d)`。  \n论文/作者称该分析会识别 failure point、flawed reasoning or action、what should have been done，以及防止类似失败的 general principles。这里的关键思想是：失败经验不应作为噪声上下文塞回模型，而应转化为反事实式的 compact lessons。\n\n**第二阶段：Hierarchical Skill Library 构建。**  \nSkillBank 由 general skills `𝒮_g` 与 task-specific skills `𝒮_k` 组成，整体为 `𝒮_g ∪ ⋃𝒮_k`。每个技能包含三项结构化字段：简洁名称、principle、when_to_apply conditions。推理阶段，general skills 始终加入上下文；task-specific skills 通过任务描述 embedding `e_d` 与技能 embedding `e_s` 的语义相似度筛选：  \n`𝒮_ret = TopK({s ∈ 𝒮_k : sim(e_d, e_s) > δ}, K)`。  \n最终策略条件化为：  \n`a_t ∼ π_θ(a_t | o≤t, d, 𝒮_g, 𝒮_ret)`。  \n论文/作者自报，这种技能蒸馏相较 raw trajectories 实现 10–20× token compression，同时提升而非削弱经验效用。\n\n**第三阶段：Cold-Start Initialization。**  \n论文/作者指出，直接把技能给未适配的模型效果有限，因此先做 cold-start SFT。teacher model 生成 `N` 条 skill-augmented reasoning traces `𝒟_SFT = {(d_i, 𝒮_i, τ_i*)}`，示范如何检索、解释和应用技能；base model 经交叉熵训练得到 `θ_sft`，并作为 RL 起点和 KL regularization 的 reference policy。\n\n**第四阶段：Recursive Skill Evolution。**  \n每个 validation epoch 后，系统监控各任务类别 `C` 的成功率 `Acc(C)`；当 `Acc(C) < δ` 时触发演化。随后按类别分组、按失败严重程度优先、以 round-robin 保持类别熵，采样失败轨迹 `𝒯_val⁻`。teacher model 对照当前 SkillBank 分析未覆盖的失败模式，生成新技能或修正旧技能：  \n`𝒮_new = ℳ_T(𝒯_val⁻, SkillBank)`，  \n并更新 `SkillBank ← SkillBank ∪ 𝒮_new`。\n\n需要注意的是，本次正文节选在 “RL-based Policy Optimization” 处截断，因而无法从材料中核验完整 RL 更新目标、奖励设计细节、训练预算和全部实验设置。\n\n## 实验结果与证据核查\n\n| 陈述类别 | 材料中的真实信号 | 证据边界 |\n|---|---|---|\n| 论文/作者自报 | 在 ALFWorld、WebShop 和 seven search-augmented tasks 上宣称达到 SOTA，outperform strong baselines over 15.3%，并随任务复杂度增加保持 robustness | 摘要层结论；本次材料未给出完整表格、绝对分数、方差、显著性检验或基线清单 |\n| 论文/作者自报 | Figure 1(b) 文字称在 ALFWorld validation set 上，相比 vanilla GRPO 和 memory-augmented RL，收敛更快、成功率更高 | 仅能从节选文字确认图示主张，无法核验曲线数值 |\n| 外部交叉证据 | OpenAlex: cited_by=405, venue=arXiv | 引用信号存在，但 venue 字段与会议标注口径不同 |\n| 外部交叉证据 | Papers with Code（HF 重建版）: conference=NeurIPS 2026, award=无, citations=354, official_code=True, repo_count=1, successor_papers=0 | 指向会议元数据、官方代码和单一仓库；repo_count=1 与 successor_papers=0 不等于独立复现充分 |\n| 外部交叉证据 | HuggingFace: upvotes=72, githubStars=1062, repo=https://github.com/aiming-lab/SkillRL, models/datasets/spaces=6/1/1；alphaXiv: citations=377 | 显示社区关注度与产物数量；引用计数口径与 OpenAlex/PwC 不同 |\n\n我们的分析推断：这些外部信号能说明论文已经获得较高关注，并有官方代码仓库；但“被引用”“有 HF 产物”“official_code=True”都不能替代第三方复现。尤其 OpenAlex 给出 405、alphaXiv 给出 377、PwC 给出 354，说明不同来源的引用统计口径并不一致，解读时不宜把任一数字视为绝对真实引用量。\n\n## 灌水风险与实验漏洞\n\n论文/作者自报的实验结论看起来强，但本次材料不足以完整核验。主要风险如下：\n\n1. **证据范围受限**：当前只有公开摘要和 arXiv HTML 局部正文，完整实验表格、附录、baseline 列表、消融、seed 数、方差和算力预算均未在材料中呈现。因而 refractory “SOTA” 与 “over 15.3%” 只能作为作者声明，不能作为独立结论。\n\n2. **暂无公开审稿记录**：本次输入中暂无 OpenReview 审稿记录或审稿链接。PwC 字段标注 NeurIPS 2026，但 OpenAlex venue 为 arXiv；这说明外部数据库的 venue 口径存在差异，不能把元数据标注直接等同于已核验的公开审稿质量背书。\n\n3. **独立复现证据不足**：外部信号显示 official_code=True、repo_count=1、successor_papers=0。代码开放是有利信号，但单一官方仓库不能证明其他团队成功复现。HF 的 models/datasets/spaces=6/1/1 也只能说明存在相关产物，不能说明实验可复现。\n\n4. **技能库更新可能引入评测污染风险**：我们的分析推断，若 validation failures 被用于生成新技能，随后又在同一验证集上汇报性能，必须清楚说明数据隔离、更新频率和最终评测集边界。本次节选未给出完整协议，无法排除这一风险。\n\n5. **teacher model 依赖与归纳偏差**：方法核心由 teacher model 蒸馏技能、生成 SFT traces、分析失败并演化 SkillBank。若 teacher 归纳错误，技能库可能固化错误启发式；但材料中未见 teacher 模型版本、prompt、成本或人工审计细节。\n\n6. **技能库单调扩张问题**：节选中更新规则是 `SkillBank ← SkillBank ∪ 𝒮_new`，未见 pruning、冲突检测、去重或版本回滚。我们的分析推断，长期运行中可能出现技能冗余、相互矛盾、检索命中性下降等问题。\n\n7. **符号与奖励口径需澄清**：节选中相似度阈值和触发阈值均出现 `δ`；此外，前文把失败轨迹定义为 binary reward `r(τ)=0`，后文又提到按 negative rewards severity 排序。二者如何统一，需要完整正文或代码确认。\n\n## 可落地技术点与启发\n\n我们的分析推断：SkillRL 对 Agent 工程最有价值的部分不是某个分数，而是一套可迁移的记忆治理架构。\n\n- **经验分层**：把日志/轨迹区分为成功示范和失败教训，避免把长轨迹直接塞入上下文。业务 Agent 可将客服工单、运维事故、工具调用失败日志蒸馏成“原则 + 适用条件”的技能条目。\n- **技能 schema**：`name / principle / when_to_apply` 的结构简单、可审计，适合沉淀为版本化知识资产，比自然语言 memory dump 更容易做检索、去重和人工审查。\n- **general + task-specific 双层检索**：通用技能常驻上下文，特定技能按任务语义 TopK 注入，这是一种上下文预算友好的模式，可用于 RSI harness、工具编排 Agent 和企业知识助手。\n- **cold-start SFT 的必要性**：论文/作者强调模型需要学习“如何使用技能”。这提醒工程实践不能只建知识库，还要训练或提示模型遵守技能调用协议。\n- **失败驱动迭代**：在每个周期分析低成功率类别并更新技能，适合构建持续学习闭环；但必须设置独立评测集、技能库版本管理和回滚机制。\n- **RSI 启发**：可把 SkillBank 视为可演化 harness，而非模型参数本身；策略、外部技能库和验证器形成 co-evolution，比单纯增加模型规模更贴近长期自我改进系统。\n- **落地门槛**：该方法依赖 teacher model、embedding 检索、SFT、RL 和验证流程。材料中未披露完整成本，暂不能评估其在中小团队中的性价比。\n\n## 来源\n\n- 原文：https://arxiv.org/abs/2602.08234v2\n- PDF：https://arxiv.org/pdf/2602.08234v2.pdf\n- 官方代码仓库：https://github.com/aiming-lab/SkillRL\n- alphaXiv：https://www.alphaxiv.org/abs/2602.08234\n- 外部交叉证据：本次输入提供 HuggingFace、Papers with Code（HF 重建版）、OpenAlex、alphaXiv 的计数与字段信号；未提供这些来源的独立可引用 URL。\n- OpenReview：本次输入中暂无公开审稿记录或审稿链接。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:agent",
+    "sub:memory",
+    "evidence:A",
+    "Skill Library",
+    "Experience Distillation",
+    "Adaptive Retrieval",
+    "Recursive Evolution",
+    "GRPO"
+  ],
+  "recommendation": {
+    "total": 71,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 38,
+    "rubric_score": 33,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×8(+4)"
+      },
+      "credibility": {
+        "score": 16,
+        "max": 20,
+        "reason": "正式录用:NeurIPS 2026(+10)；高外部引用(405)(+6)"
+      },
+      "community": {
+        "score": 10,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；强社区关注(stars=1062,upvotes=72)(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "把轨迹记忆抽象、失败经验蒸馏、分层技能库与策略共进化组合为明确非平凡框架，但并非新理论范式。"
+      },
+      "rigor": {
+        "score": 7,
+        "max": 15,
+        "reason": "当前材料仅含摘要与局部正文，完整实验表格、基线细节、消融和算力披露无法核验。"
+      },
+      "practicality": {
+        "score": 11,
+        "max": 15,
+        "reason": "技能库模式与失败驱动迭代对 Agent 工程可复用，但依赖 teacher、RL 与检索基础设施且成本未披露。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2602.08234v2",
+    "title": "SkillRL: Evolving Agents via Recursive Skill-Augmented Reinforcement Learning",
+    "authors": [
+      "Peng Xia",
+      "Jianwen Chen",
+      "Hanyang Wang",
+      "Jiaqi Liu",
+      "Kaide Zeng",
+      "Yu Wang",
+      "Siwei Han",
+      "Yiyang Zhou",
+      "Xujiang Zhao",
+      "Haifeng Chen",
+      "Zeyu Zheng",
+      "Cihang Xie"
+    ],
+    "published": "2026-02-09",
+    "url": "https://arxiv.org/abs/2602.08234v2",
+    "pdf_url": "https://arxiv.org/pdf/2602.08234v2.pdf",
+    "code_url": "https://github.com/aiming-lab/SkillRL"
+  }
+}

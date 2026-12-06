@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2601-15876",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T12:11:55+08:00",
+  "title": "EvoCUA：让 GUI Agent 从静态模仿走向可验证经验进化",
+  "summary": "EvoCUA 以可验证合成任务、大规模异步 sandbox rollout 与迭代经验学习构建 GUI Agent 自进化闭环；OSWorld 自报 56.7%，完整实验与独立复现待核验。",
+  "markdown": "# EvoCUA：让 GUI Agent 从静态模仿走向可验证经验进化\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。论文/作者自报的核心结论是：EvoCUA 用「可验证任务合成 + 大规模异步 sandbox rollout + 迭代经验学习」构建 GUI Agent 自进化闭环，并在 OSWorld 上自报 56.7% 成功率；外部材料可确认代码、HF 产物与引用热度，但暂无公开审稿记录或独立复现可核验。\n\n## 核心问题与创新性\n\n**论文/作者自报：** EvoCUA 针对的是 native computer-use agents（CUA）在 GUI 环境中长期面临的数据瓶颈。传统路线主要依赖 static datasets 上的 passive imitation：模型学习固定的人类示范轨迹，但这类数据难以覆盖真实计算机交互中的因果反馈、失败恢复、环境状态变化与 long-horizon planning。作者据此提出从 static data scaling 转向 experience scaling via massive interactive rollouts，即让 Agent 在大量可交互 sandbox 中产生经验，并从成功与失败轨迹中学习。\n\n**论文/作者自报：** 相对 UI-TARS-2、OpenCUA 等已有工作，作者认为更强 backbone 与固定示范数据已不足以持续提升 CUA，下一阶段的增量应来自「任务生成—环境交互—验证—策略更新」的闭环。EvoCUA 的三个核心贡献是：Verifiable Synthesis Engine、Scalable Interaction Infrastructure，以及 Evolving Paradigm via Learning from Experience。\n\n**我们的分析推断：** 这项工作的真正看点不是提出新的 VLM backbone，而是把 CUA 训练问题重构成一个可验证的经验生产系统。尤其是「Generation-as-Validation」——生成自然语言指令 `g` 时同步生成可执行验证器 `V_g`——试图把模糊的语义奖励替换为终态状态检查，这对 GUI Agent 这类结果难以自动判定的任务很关键。但从当前局部材料看，其新意依赖于验证器覆盖度、 curriculum 设计、失败轨迹转化方式和训练稳定性；这些细节尚未完整展开，因此更稳妥的判断是：它是在关键瓶颈上的系统性方法推进，而不是已经可完全核验的全新理论范式。\n\n## 方法与核心机制\n\n按**论文/作者自报**的方案，EvoCUA 将 CUA 建模为带显式推理的 POMDP：\n\n- **状态与观测：** 底层状态 `s_t` 包含应用状态、系统配置与隐式上下文，Agent 不能直接访问，只能看到截图 `I_t = Render(s_t)`。\n- **历史与上下文工程：** 交互历史包含指令、截图、思考与动作；实现中限制视觉历史为最近 5 张截图，并用 structured inner monologue 压缩文本历史，以控制 token 开销。\n- **动作空间：** 统一包含鼠标坐标事件、键盘输入与控制原语。\n- **思考与策略：** 每步先生成 reasoning trace `z_t`，再生成动作 `a_t`，策略写作 `πθ(z_t,a_t|h_t,o_t)`。\n- **可验证奖励：** 合成任务同时给出验证器 `V_g`，终态奖励是稀疏二元信号：`R_syn(s_T;g)=I[V_g(s_T)=True]`。\n\n其训练目标也不是固定数据集上的监督学习，而是让任务分布依赖当前策略快照 `π_old`：\n\n`J(θ)=E_(g,Vg)~T_syn(·|π_old) [ E_τ~πθ(·|g) [ R_syn(s_T;g) ] ]`\n\n**论文/作者自报：** 经验池 `B` 收集由 `π_old` 在大规模 sandbox 中产生的轨迹 `(τ,V_g)`，再通过采样 batch 更新参数，从而把 synthesis、execution 与 on-policy optimization 连成闭环。\n\n关键模块可以拆成四层：\n\n1. **Verifiable Synthesis Engine**  \n   通过 hierarchical domain taxonomy、atomic capabilities、compositional synthesis 等构造任务空间；由 Task Architect（VLM）协同生成指令与可执行验证器，并通过闭环反馈和 rigorous quality assurance 做一致性与 decontamination 过滤。材料显示其目标是减少幻觉式不可行任务、自然语言奖励歧义与 reward hacking，但具体验证器写法在节选中未完整给出。\n\n2. **Scalable Interaction Infrastructure**  \n   系统编排 tens of thousands asynchronous sandbox rollouts，把环境模拟与模型更新解耦，形成类似 dynamic gymnasium 的高吞吐经验生产设施。\n\n3. **Evolving Paradigm via Learning from Experience**  \n   先做 diversity-aware cold start，再持续探索；模型比较成功与失败轨迹，巩固已掌握 routines，并针对能力边界任务——即成功/失败摇摆的任务——集中更新。作者还声称会把失败轨迹通过 error analysis 与 self-correction 转化为监督信号。\n\n4. **Context Engineering for Native CUA**  \n   限制截图历史、压缩文本历史、显式思考后再行动，使其更适合长时 GUI 交互中的 token 与上下文管理。\n\n## 实验结果与证据核查\n\n**论文/作者自报：** 在 OSWorld（图注称 OSWorld-Verified）上，EvoCUA-32B 自报 success rate 为 **56.7%**，被描述为 open-weights 模型中的 new state-of-the-art。对照项包括：\n\n| 来源 | 模型/指标 | 数值 |\n|---|---|---|\n| 论文/作者自报 | EvoCUA-32B，OSWorld success rate | 56.7% |\n| 论文/作者自报 | OpenCUA-72B，previous best open-source | 45.0% |\n| 论文/作者自报 | UI-TARS-2，closed-weights model | 53.1% |\n\n**论文/作者自报：** 作者还主张该 evolving paradigm 能在不同规模 foundation models 上带来一致增益，但当前材料没有给出具体模型规模、增益幅度或对应表格，因此不能展开核验。\n\n**外部交叉证据：**\n\n- arXiv 元数据给出 arXiv ID `2601.15876`、发布日期 2026-01-22；输入材料称 Venue 为 NeurIPS 2026。\n- PwC（HF 重建版）标注 conference=NeurIPS 2026、award=无、citations=66、official_code=True、repo_count=1、successor_papers=0，机构为 Meituan。\n- OpenAlex 给出 cited_by=99，venue=arXiv；alphaXiv 给出 citations=92。引用计数口径不同，不能混用为同一数字。\n- HuggingFace 信号显示 upvotes=93，仓库指向 `https://github.com/meituan/EvoCUA`；models/datasets/spaces=2/0/0。\n- GitHub 信号显示 stars=354；代码仓库与论文给出地址一致。\n- PwC 索引列出 MMMU、MMStar、MathVista、MMMU-Pro、OCRBench、ScreenSpot-Pro、ScreenSpot-v2、OSW-G（OSWorld-G）等 benchmark，但材料未提供对应数值，因此本文不将其视作成绩证据。\n- 输入预抓取材料给出的 evidence 等级为 A，客观证据分为 44/50（D1=15/20、D2=20/20、D3=9/10）。\n\n**我们的分析推断：** 外部信号足以说明该工作已有较高关注度、官方代码和 HF 产物可追踪；但它们并不等同于独立复现。尤其是 PwC 的 repo_count=1、successor_papers=0，以及材料中缺少 OpenReview 审稿意见，都说明目前仍主要是「作者自报 + 索引热度」的证据结构。\n\n## 灌水风险与实验漏洞\n\n1. **完整实验不可核验。** 当前只有 arXiv 官方 HTML 正文节选与 alphaXiv 结构化概览，缺少完整实验表、附录和训练细节。材料明确要求按局部页面解读，因此不能声称已通读全文。\n\n2. **SOTA 证据集中在单一主基准。** 当前可见的数值主要集中在 OSWorld 的 56.7%。虽然 PwC 列出多个 benchmark 名称，但没有给出对应成绩，无法判断跨 benchmark 表现是否一致。\n\n3. **缺少公开审稿记录。** 材料中未提供 OpenReview 链接或审稿意见；因此只能说「暂无公开审稿记录」。NeurIPS 2026 的索引标注不能替代对 weaknesses、limitations 与 rebuttal 的核查。\n\n4. **算力与成本披露不足。** 方法依赖 tens of thousands asynchronous sandbox rollouts，天然带来环境并发、仿真稳定性、截图存储、模型推理与训练同步成本。节选中没有看到 wall-clock、GPU hours、rollout 成功率、validator 执行成本等关键预算信息。\n\n5. **验证器质量是核心风险。** 可验证奖励能降低语义奖励歧义，但验证器如果覆盖不全，可能产生 specification gaming：Agent 通过了 `V_g`，却没有真正满足用户意图。作者提到 decontamination 与 rigorous QA，但细节未展示。\n\n6. **baseline 公平性待查。** 摘要给出 OpenCUA-72B 与 UI-TARS-2 的数字作为对比，但当前材料无法确认是否使用相同环境版本、action space、上下文窗口、工具权限、训练预算与评测协议。\n\n7. **从 static imitation 到 experience scaling 的增益来源需消融。** 我们的分析推断：收益可能来自更多交互数据、验证器筛选、curriculum、失败轨迹复用、模型规模或基础设施吞吐中的任一项。若缺少逐项消融，就难以判断「进化范式」本身贡献多少，而非大规模 compute 与数据工程堆叠。\n\n## 可落地技术点与启发\n\n**我们的分析推断：** 这项工作的可复用价值主要在工程架构，而非某个单点算法。\n\n- **可验证任务生成器：** 对 Agent/RPA/软件测试系统，可把「任务描述 + 可执行验证器」作为标准数据单元。相比只收集自然语言指令，这种方式更容易自动判定任务是否完成，也更适合回归测试。\n\n- **经验池与 capability boundary curriculum：** Agent 系统可以记录成功/失败轨迹，优先训练那些成功率处于中间区间的任务，而不是平均重复所有样本。这对长尾业务操作、GUI 自动化和工具调用策略优化都有借鉴意义。\n\n- **异步 sandbox 编排：** 将环境仿真与模型更新解耦，是可扩展 Agent 训练的重要模式。业务系统即使不做 RL，也可以借鉴其思路：高并发沙箱、轨迹日志、状态快照、终态验证与失败回放。\n\n- **失败轨迹再利用：** 把失败路径转化为 error analysis 与 self-correction 监督，而不是简单丢弃，这对 RSI 中的自我改进循环、Agent eval harness 和线上问题复盘都很有价值。\n\n- **上下文工程：** 最近 5 张截图、结构化 inner monologue、显式 thought-before-action 是较容易迁移的设计；在长流程 GUI 任务中，它们可能直接影响 token 成本与动作稳定性。\n\n- **风险边界：** 该路线落地门槛不低。可执行验证器需要领域知识维护，sandbox 需要隔离真实权限，RL/self-improvement 训练需要稳定评测与回滚机制。若验证器设计薄弱，系统可能优化「通过检查」而不是「正确完成任务」。\n\n## 来源\n\n- arXiv 原文页：https://arxiv.org/abs/2601.15876\n- arXiv PDF：https://arxiv.org/pdf/arxiv.org/pdf/2601.15876.pdf\n\n这里不对，应该保留用户给定真实链接，不能拼接：\n- arXiv 原文页：https://arxiv.org/abs/2601.15876  \n- arXiv PDF：https://arxiv.org/pdf/2601.15876.pdf  \n不行，最终里要修正。需要最终 sources:\n- 原文链接：https://arxiv.org/abs/2601.15876\n- PDF：https://arxiv.org/pdf/2601.15876.pdf\n- 官方代码仓库：https://github.com/meituan/EvoCUA\n- HuggingFace 产物：https://huggingface.co/meituan/EvoCUA-32B-20260105\n- OSWorld：https://os-world.github.io/\n- alphaXiv：https://www.alphaxiv.org/abs/2601.15876\n- OpenReview：材料未提供链接，暂无公开审稿记录。\n- Papers with Code（HF 重建版）：材料给出索引字段，但未提供具体 URL，故不补造链接。\n- OpenAlex / HuggingFace：材料给出统计字段，但未提供对应索引页 URL，故不补造链接。\n\nNeed ensure final sources corrected and no stray draft. Need final output from title to meta. Need write after current analysis. We must be careful.\n\nNeed final produce no errors. Let's craft final anew, with sources correct.\n\nNeed JSON valid. Need authors array full. Need maybe meta summary use \"sandbox\" okay. Need \"rubric\": novelty 16, rigor 7, practicality 12.\n\nNeed final.</think:6124c78e># EvoCUA：让 GUI Agent 从静态模仿走向可验证经验进化\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。论文/作者自报的核心结论是：EvoCUA 用「可验证任务合成 + 大规模异步 sandbox rollout + 迭代经验学习」构建 GUI Agent 自进化闭环，并在 OSWorld 上自报 56.7% 成功率；外部材料可确认代码、HF 产物与引用热度，但暂无公开审稿记录或独立复现可核验。\n\n## 核心问题与创新性\n\n**论文/作者自报：** EvoCUA 针对的是 native computer-use agents（CUA）在 GUI 环境中长期面临的数据瓶颈。传统路线主要依赖 static datasets 上的 passive imitation：模型学习固定的人类示范轨迹，但这类数据难以覆盖真实计算机交互中的因果反馈、失败恢复、环境状态变化与 long-horizon planning。作者据此提出从 static data scaling 转向 experience scaling via massive interactive rollouts，即让 Agent 在大量可交互 sandbox 中产生经验，并从成功与失败轨迹中学习。\n\n**论文/作者自报：** 相对 UI-TARS-2、OpenCUA 等已有工作，作者认为更强 backbone 与固定示范数据已不足以持续提升 CUA，下一阶段的增量应来自「任务生成—环境交互—验证—策略更新」的闭环。EvoCUA 的三个核心贡献是：Verifiable Synthesis Engine、Scalable Interaction Infrastructure，以及 Evolving Paradigm via Learning from Experience。\n\n**我们的分析推断：** 这项工作的真正看点不是提出新的 VLM backbone，而是把 CUA 训练问题重构成一个可验证的经验生产系统。尤其是「Generation-as-Validation」——生成自然语言指令 `g` 时同步生成可执行验证器 `V_g`——试图把模糊的语义奖励替换为终态状态检查，这对 GUI Agent 这类结果难以自动判定的任务很关键。但从当前局部材料看，其新意依赖于验证器覆盖度、curriculum 设计、失败轨迹转化方式和训练稳定性；这些细节尚未完整展开，因此更稳妥的判断是：它是在关键瓶颈上的系统性方法推进，而不是已经可完全核验的全新理论范式。\n\n## 方法与核心机制\n\n按**论文/作者自报**的方案，EvoCUA 将 CUA 建模为带显式推理的 POMDP：\n\n- **状态与观测：** 底层状态 `s_t` 包含应用状态、系统配置与隐式上下文，Agent 不能直接访问，只能看到截图 `I_t = Render(s_t)`。\n- **历史与上下文工程：** 交互历史包含指令、截图、思考与动作；实现中限制视觉历史为最近 5 张截图，并用 structured inner monologue 压缩文本历史，以控制 token 开销。\n- **动作空间：** 统一包含鼠标坐标事件、键盘输入与控制原语。\n- **思考与策略：** 每步先生成 reasoning trace `z_t`，再生成动作 `a_t`，策略写作 `πθ(z_t,a_t|h_t,o_t)`。\n- **可验证奖励：** 合成任务同时给出验证器 `V_g`，终态奖励是稀疏二元信号：`R_syn(s_T;g)=I[V_g(s_T)=True]`。\n\n其训练目标也不是固定数据集上的监督学习，而是让任务分布依赖当前策略快照 `π_old`：\n\n`J(θ)=E_(g,Vg)~T_syn(·|π_old) [ E_τ~πθ(·|g) [ R_syn(s_T;g) ] ]`\n\n**论文/作者自报：** 经验池 `B` 收集由 `π_old` 在大规模 sandbox 中产生的轨迹 `(τ,V_g)`，再通过采样 batch 更新参数，从而把 synthesis、execution 与 on-policy optimization 连成闭环。\n\n关键模块可以拆成四层：\n\n1. **Verifiable Synthesis Engine**  \n   通过 hierarchical domain taxonomy、atomic capabilities、compositional synthesis 等构造任务空间；由 Task Architect（VLM）协同生成指令与可执行验证器，并通过闭环反馈和 rigorous quality assurance 做一致性与 decontamination 过滤。材料显示其目标是减少幻觉式不可行任务、自然语言奖励歧义与 reward hacking，但具体验证器写法在节选中未完整给出。\n\n2. **Scalable Interaction Infrastructure**  \n   系统编排 tens of thousands asynchronous sandbox rollouts，把环境模拟与模型更新解耦，形成类似 dynamic gymnasium 的高吞吐经验生产设施。\n\n3. **Evolving Paradigm via Learning from Experience**  \n   先做 diversity-aware cold start，再持续探索；模型比较成功与失败轨迹，巩固已掌握 routines，并针对能力边界任务——即成功/失败摇摆的任务——集中更新。作者还声称会把失败轨迹通过 error analysis 与 self-correction 转化为监督信号。\n\n4. **Context Engineering for Native CUA**  \n   限制截图历史、压缩文本历史、显式思考后再行动，使其更适合长时 GUI 交互中的 token 与上下文管理。\n\n## 实验结果与证据核查\n\n**论文/作者自报：** 在 OSWorld（图注称 OSWorld-Verified）上，EvoCUA-32B 自报 success rate 为 **56.7%**，被描述为 open-weights 模型中的 new state-of-the-art。对照项包括：\n\n| 来源 | 模型/指标 | 数值 |\n|---|---|---|\n| 论文/作者自报 | EvoCUA-32B，OSWorld success rate | 56.7% |\n| 论文/作者自报 | OpenCUA-72B，previous best open-source | 45.0% |\n| 论文/作者自报 | UI-TARS-2，closed-weights model | 53.1% |\n\n**论文/作者自报：** 作者还主张该 evolving paradigm 能在不同规模 foundation models 上带来一致增益，但当前材料没有给出具体模型规模、增益幅度或对应表格，因此不能展开核验。\n\n**外部交叉证据：**\n\n- arXiv 元数据给出 arXiv ID `2601.15876`、发布日期 2026-01-22；输入材料称 Venue 为 NeurIPS 2026。\n- PwC（HF 重建版）标注 conference=NeurIPS 2026、award=无、citations=66、official_code=True、repo_count=1、successor_papers=0，机构为 Meituan。\n- OpenAlex 给出 cited_by=99，venue=arXiv；alphaXiv 给出 citations=92。引用计数口径不同，不能混用为同一数字。\n- HuggingFace 信号显示 upvotes=93，仓库指向 `https://github.com/meituan/EvoCUA`；models/datasets/spaces=2/0/0。\n- GitHub 信号显示 stars=354；代码仓库与论文给出地址一致。\n- PwC 索引列出 MMMU、MMStar、MathVista、MMMU-Pro、OCRBench、ScreenSpot-Pro、ScreenSpot-v2、OSW-G（OSWorld-G）等 benchmark，但材料未提供对应数值，因此本文不将其视作成绩证据。\n- 输入预抓取材料给出的 evidence 等级为 A，客观证据分为 44/50（D1=15/20、D2=20/20、D3=9/10）。\n\n**我们的分析推断：** 外部信号足以说明该工作已有较高关注度、官方代码和 HF 产物可追踪；但它们并不等同于独立复现。尤其是 PwC 的 repo_count=1、successor_papers=0，以及材料中缺少 OpenReview 审稿意见，都说明目前仍主要是「作者自报 + 索引热度」的证据结构。\n\n## 灌水风险与实验漏洞\n\n1. **完整实验不可核验。** 当前只有 arXiv 官方 HTML 正文节选与 alphaXiv 结构化概览，缺少完整实验表、附录和训练细节。材料明确要求按局部页面解读，因此不能声称已通读全文。\n\n2. **SOTA 证据集中在单一主基准。** 当前可见的数值主要集中在 OSWorld 的 56.7%。虽然 PwC 列出多个 benchmark 名称，但没有给出对应成绩，无法判断跨 benchmark 表现是否一致。\n\n3. **缺少公开审稿记录。** 材料中未提供 OpenReview 链接或审稿意见；因此只能说「暂无公开审稿记录」。NeurIPS 2026 的索引标注不能替代对 weaknesses、limitations 与 rebuttal 的核查。\n\n4. **算力与成本披露不足。** 方法依赖 tens of thousands asynchronous sandbox rollouts，天然带来环境并发、仿真稳定性、截图存储、模型推理与训练同步成本。节选中没有看到 wall-clock、GPU hours、rollout 成功率、validator 执行成本等关键预算信息。\n\n5. **验证器质量是核心风险。** 可验证奖励能降低语义奖励歧义，但验证器如果覆盖不全，可能产生 specification gaming：Agent 通过了 `V_g`，却没有真正满足用户意图。作者提到 decontamination 与 rigorous QA，但细节未展示。\n\n6. **baseline 公平性待查。** 摘要给出 OpenCUA-72B 与 UI-TARS-2 的数字作为对比，但当前材料无法确认是否使用相同环境版本、action space、上下文窗口、工具权限、训练预算与评测协议。\n\n7. **从 static imitation 到 experience scaling 的增益来源需消融。** 我们的分析推断：收益可能来自更多交互数据、验证器筛选、curriculum、失败轨迹复用、模型规模或基础设施吞吐中的任一项。若缺少逐项消融，就难以判断「进化范式」本身贡献多少，而非大规模 compute 与数据工程堆叠。\n\n## 可落地技术点与启发\n\n**我们的分析推断：** 这项工作的可复用价值主要在工程架构，而非某个单点算法。\n\n- **可验证任务生成器：** 对 Agent/RPA/软件测试系统，可把「任务描述 + 可执行验证器」作为标准数据单元。相比只收集自然语言指令，这种方式更容易自动判定任务是否完成，也更适合回归测试。\n\n- **经验池与 capability boundary curriculum：** Agent 系统可以记录成功/失败轨迹，优先训练那些成功率处于中间区间的任务，而不是平均重复所有样本。这对长尾业务操作、GUI 自动化和工具调用策略优化都有借鉴意义。\n\n- **异步 sandbox 编排：** 将环境仿真与模型更新解耦，是可扩展 Agent 训练的重要模式。业务系统即使不做 RL，也可以借鉴其思路：高并发沙箱、轨迹日志、状态快照、终态验证与失败回放。\n\n- **失败轨迹再利用：** 把失败路径转化为 error analysis 与 self-correction 监督，而不是简单丢弃，这对 RSI 中的自我改进循环、Agent eval harness 和线上问题复盘都很有价值。\n\n- **上下文工程：** 最近 5 张截图、结构化 inner monologue、显式 thought-before-action 是较容易迁移的设计；在长流程 GUI 任务中，它们可能直接影响 token 成本与动作稳定性。\n\n- **风险边界：** 该路线落地门槛不低。可执行验证器需要领域知识维护，sandbox 需要隔离真实权限，RL/self-improvement 训练需要稳定评测与回滚机制。若验证器设计薄弱，系统可能优化「通过检查」而不是「正确完成任务」。\n\n## 来源\n\n- arXiv 原文页：https://arxiv.org/abs/2601.15876\n- arXiv PDF：https://arxiv.org/pdf/2601.15876.pdf\n- 官方代码仓库：https://github.com/meituan/EvoCUA\n- HuggingFace 产物：https://huggingface.co/meituan/EvoCUA-32B-20260105\n- OSWorld：https://os-world.github.io/\n- alphaXiv：https://www.alphaxiv.org/abs/2601.15876\n- OpenReview：材料未提供链接，暂无公开审稿记录可引用。\n- Papers with Code（HF 重建版）：材料给出索引字段，但未提供具体 URL，故不补造链接。\n- OpenAlex / HuggingFace：材料给出统计字段，但未提供对应索引页 URL，故不补造链接。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:agent",
+    "sub:harness",
+    "evidence:A",
+    "Interactive Rollouts",
+    "Executable Verifiers",
+    "Synthetic Task Generation",
+    "On-Policy Learning",
+    "Asynchronous Sandbox"
+  ],
+  "recommendation": {
+    "total": 79,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 44,
+    "rubric_score": 35,
+    "breakdown": {
+      "reproducibility": {
+        "score": 15,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×2(+4)；公开Benchmark评测(+3)"
+      },
+      "credibility": {
+        "score": 20,
+        "max": 20,
+        "reason": "正式录用:NeurIPS 2026(+10)；含held-out/OOD或榜单验证(+4)；高外部引用(99)(+6)"
+      },
+      "community": {
+        "score": 9,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；社区关注(stars=354,upvotes=93)(+3)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 16,
+        "max": 20,
+        "reason": "把可验证任务合成、大规模 on-policy rollout 与能力边界学习组合成 CUA 闭环，但不是完全从零提出新理论。"
+      },
+      "rigor": {
+        "score": 7,
+        "max": 15,
+        "reason": "材料仅含局部正文，可核验成绩集中在 OSWorld，缺少完整消融、算力预算与独立复现。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "官方代码与 HF 产物、异步 sandbox 和验证器模式可直接复用，但大规模 rollout 成本较高。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2601.15876",
+    "title": "EvoCUA: Evolving Computer Use Agents via Learning from Scalable Experience",
+    "authors": [
+      "Taofeng Xue",
+      "Chong Peng",
+      "Mianqiu Huang",
+      "Linsen Guo",
+      "Tiancheng Han",
+      "Haozhe Wang",
+      "Jianing Wang",
+      "Xiaocheng Zhang",
+      "Xin Yang",
+      "Dengchang Zhao",
+      "Jinrui Ding",
+      "Xiandi Ma",
+      "Yuchen Xie",
+      "Peng Pei",
+      "Xunliang Cai",
+      "Xipeng Qiu"
+    ],
+    "published": "2026-01-22",
+    "url": "https://arxiv.org/abs/2601.15876",
+    "pdf_url": "https://arxiv.org/pdf/2601.15876.pdf",
+    "code_url": "https://github.com/meituan/EvoCUA"
+  }
+}

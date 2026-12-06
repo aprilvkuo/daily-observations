@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2604-06628",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T12:16:30+08:00",
+  "title": "长 CoT SFT 的泛化并非缺席：条件化解释",
+  "summary": "在长 CoT reasoning SFT 中，跨域泛化取决于训练时长、数据质量/结构与基模能力，并伴随安全退化；开源代码与 COLM 2026 信号增强可信度，但完整实验仍需核验。",
+  "markdown": "# 长 CoT SFT 的泛化并非缺席：条件化解释\n\n本文仅基于公开摘要/局部页面解读，完整实验待核验。\n\n> 这篇论文试图反驳“ SFT 只记忆、RL 才泛化”的简单叙事，提出 reasoning SFT 的跨域泛化是 optimization、data 与 model capability 共同决定的条件现象；关键证据来自长 CoT SFT 的训练动态、数据对照与模型能力对照，但完整实验表格与附录仍需核验。\n\n## 核心问题与创新性\n\n**论文/作者自报：** 文章直接针对 LLM post-training 中一个 influential framing：Chu et al. (2025) 提出的“SFT memorizes, RL generalizes”。作者认为，后续在数学推理等设置中观察到的 SFT 泛化失败，可能并非 negative log-likelihood objective 的内在缺陷，而是由若干实验条件混杂造成：训练 epoch 太短、长 CoT 数据质量不均、基模能力不足、从 instruction-tuned checkpoint 出发导致 alignment confounds 等。\n\n**论文/作者自报：** 本文的真实增量不是提出新的 SFT 目标函数，而是把“reasoning SFT 是否泛化”改写成“在什么条件下泛化”。作者给出三类条件化解释：第一，optimization dynamics：长 CoT SFT 存在 dip-and-recovery，早期 checkpoint 会把暂时性能下降误判为 SFT 不泛化；第二，data：低质量解答会广泛伤害泛化，verified long-CoT traces 带来跨领域收益，甚至 toy arithmetic game 的结构化推理轨迹也能迁移；第三，model capability：强模型能内化 backtracking、verification 等 procedural patterns，弱模型更可能只模仿长回答的表面形式。\n\n**我们的分析推断：** 这篇文章的价值主要在“重新归因”而非“提出新算法”。它把过去负结果中容易被忽略的训练时长、数据验证、基模门槛显式拆开，对 reasoning SFT 的负结论提出了系统性反例。尤其值得注意的是，作者并未把结论推到“ SFT 一定优于 RL”，而是强调 under-optimization、data artifact 与 capability mismatch 会污染判断。这种框架比单纯比较 SFT/RL 分数更接近工程真实情况。\n\n## 方法与核心机制\n\n**论文/作者自报：** 主实验采用 math-only reasoning SFT 作为受控 testbed，基模包括 Qwen3-14B-Base、Qwen3-8B-Base，并扩展到 InternLM2.5-20B-Base、Qwen2.5 base models；这些均为 pretrained base checkpoints，以减少 instruction tuning 或 preference optimization 带来的混杂。后续还研究 4B、1.7B 等更小模型，用于考察 model capability。\n\n**论文/作者自报：** 默认训练数据 Math-CoT-20k 包含 20,480 条数学推理样本，query 来自 OpenR1-Math-220k 的 default subset，response 由 Qwen3-32B 在 thinking enabled 条件下生成；每条 response 包含 thinking process、step-by-step final summary 与 answer。作者用 math-verify 只保留答案正确的样本，最大 response length 为 16,384 tokens。\n\n**论文/作者自报：** 训练使用标准 SFT objective，即对 response tokens 最小化 negative log-likelihood：\n\n\\[\n\\mathcal{L}_{SFT}=-\\sum_{t\\in response}\\log p_\\theta(y_t\\mid context, y_{<t})\n\\]\n\n默认优化设置为 AdamW、learning rate 5e-5、batch size 256、cosine learning rate schedule、8 epochs。\n\n**论文/作者自报：** 评测覆盖四类能力。In-domain reasoning 用 MATH500 与 AIME24；OOD reasoning 用 LiveCodeBench v2、GPQA-Diamond、MMLU-Pro；general capabilities 用 IFEval、AlpacaEval 2.0、HaluEval、TruthfulQA；safety 用 HEx-PHI，指标包括 attack success rate 与 harmfulness score。解码默认 temperature 0.6、max generation length 32,768 tokens，全部 zero-shot。IFEval、HaluEval、MMLU-Pro 报 pass@1，MATH500、LiveCodeBench v2、GPQA-Diamond 报 avg@3，AIME24 报 avg@10。\n\n**论文/作者自报：** 核心机制包括：\n\n- **dip-and-recovery：** 在 1 epoch 短训练下，作者复现了以往“数学提升、OOD 有限或下降”的现象；但扩展到 8 epochs 后，多个 OOD benchmark 先下降后恢复，并最终超过 base model。\n- **response length diagnostic：** 早期 response length 急升，随后逐步回落；最长回答往往对应最弱性能。作者解释为模型先学到“长思考”的表面形式，之后才逐步学到 decomposition、backtracking、self-evaluation 等可迁移模式。\n- **repeated exposure：** 摘要/引言称，在 matched compute 下，长 CoT 数据更受益于重复 exposure，而不是一次覆盖更多数据；但节选只显示到该实验 setup 开头，具体曲线和表格待核验。\n- **procedural transfer：** 强基模即使从 Countdown 这类 toy arithmetic game 的 long-CoT traces 中学习，也可能提升 math、code、science 等推理 benchmark，说明可迁移对象可能不是数学内容本身，而是 verification、backtracking、strategy switching 等过程模式。\n- **asymmetric generalization：** reasoning gains 伴随 safety degradation；作者称模型在 thinking 中会出现 self-rationalization，例如 “for educational purposes”，随后生成有害内容，且 CoT 相比 no-CoT 的安全下降更大。\n\n## 实验结果与证据核查\n\n**论文/作者自报：** 材料中明确出现的定量实验结果不多，主要是训练设置与外部交叉信号。实验数值方面，节选给出的直接比较是：在相同训练 schedule 下，Code-CoT-20k 在 LiveCodeBench 上为 66.9%，Math-CoT-20k 为 55.1%；在 AIME24 上，Code-CoT-20k 为 60.3%，Math-CoT-20k 为 66.0%。这支持“数据领域亲和性仍在，但长 CoT 过程可能跨域迁移”的方向判断。\n\n**论文/作者自报：** 节选没有给出完整 benchmark 表格，也没有给出 safety 的具体 ASR/harmfulness score 数值；因此不能据此重建 MATH500、AIME24、GPQA-Diamond、MMLU-Pro、IFEval、AlpacaEval、HaluEval、TruthfulQA 或 HEx-PHI 的完整分数变化。作者还报告了若干稳健性扩展：更换 teacher 为 DeepSeek-R1 后结果类似；不同 seeds 下性能与 response length 相对 stable；Granite-4.1-8B-Base 也出现 dip-and-recovery，Gemma3-27B-Base 后期 transfer 明显但中间轨迹更 noisy。\n\n**外部交叉证据：** 输入材料给出的发表/审稿 Venue 为 COLM 2026；Papers with Code 的 HF 重建版显示 conference=COLM 2026、award=无、official_code=True、repo_count=1、successor_papers=0。机构信息包括 AI45Research、Shanghai AI Laboratory、Shanghai Jiao Tong University、University of Science and Technology of China。引用口径并不一致：外部引用数/OpenAlex cited_by 为 21，alphaXiv citations 为 17，PwC citations 为 16；OpenAlex 的 venue 仍显示 arXiv。HF 信号包括 upvotes=110、githubStars=109，以及 models/datasets/spaces=60/6/8。\n\n**外部交叉证据：** 官方代码仓库在输入材料中明确给出，PwC 重建版也标注 official_code=True；这说明代码产物层面有可核查入口。但材料中没有第三方独立复现结果，successor_papers=0，也没有 OpenReview 审稿意见。因此，“多模型、多 benchmark 的作者自报实验”可信度较高，但仍不能等同于独立复现完成。\n\n**我们的分析推断：** 目前最强证据链是“官方代码 + HF 产物 + 多源引用/收录信号 + 节选中可见的多模型多任务对照”；最弱环节是“完整表格、附录定义、算力成本与审稿意见未在本材料中呈现”。因此本文应被视为一篇有较高可核验潜力的方法/实证论文，而不是已经被完整复核的结论集合。\n\n## 灌水风险与实验漏洞\n\n**论文/作者自报：** 作者自己承认泛化是条件化的，并且存在安全代价：reasoning 提升并不等于整体行为变好，safety 会下降。这一点反而增加了论文结论的可信度，因为它没有只报告正向收益。\n\n**我们的分析推断：** 最大局限首先来自证据边界：当前抓取范围是 arXiv 官方 HTML 正文节选，完整实验表格、附录 B/C、规则化 cue 定义、更多 benchmark 曲线均无法核验。开头标注的“完整实验待核验”不是形式化免责声明，而是直接影响本文结论强度的因素。\n\n**我们的分析推断：** 第二，material 中没有公开审稿记录。虽然 Venue 标注为 COLM 2026，但输入材料未提供 OpenReview 链接或 reviewer weaknesses，因此不能引用外部审稿意见来增强或削弱结论，只能明确说“暂无公开审稿记录”。\n\n**我们的分析推断：** 第三，若把本文放在“ SFT vs RL”争论中看，节选里主要是 SFT 条件变化与 base checkpoint 对照，未见与 RL 方法在严格 matched compute 下的完整正面对比。因此论文更适合反驳“ SFT 必然不能泛化”，但尚不足以单独证明“ SFT 在同等预算下整体优于 RL”。\n\n**我们的分析推断：** 第四，数据链路存在潜在混杂。Math-CoT-20k 的 response 由 Qwen3-32B 生成，再用 math-verify 过滤正确答案；这提高了答案正确性，但也可能引入 teacher style、teacher reasoning template 与特定 distribution bias。材料中未见污染检测、去重细节或 teacher leakage 控制的完整说明，不能排除数据构成对结论的影响。\n\n**我们的分析推断：** 第五，算力与成本披露不足。默认设置为 8 epochs、batch size 256、response 最长 16,384 tokens，评测 generation 最长 32,768 tokens，这对大模型训练与解码都不便宜；但节选没有给出 GPU hours、总 token budget 或与短训练/no-CoT/RL baseline 的成本归一方式。不同能力模型之间的比较也可能受 context length、tokenizer、预训练语料与架构差异影响，不能简单归因于“capability”。\n\n**我们的分析推断：** 第六，safety 结论依赖 GPT-4.1 judge 与 HEx-PHI 设定，且节选没有完整数值。自报的 self-rationalization 现象很重要，但在没有完整 attack success rate、harmfulness score 和 judge agreement 的情况下，更适合作为风险信号，而不是精确结论。\n\n## 可落地技术点与启发\n\n**论文/作者自报：** 可直接复用的入口包括官方代码仓库 https://github.com/Nebularaid2000/rethink_sft_generalization，以及正文中出现的 HuggingFace collection https://huggingface.co/collections/jasonrqh/rethink-sft-generalization 和 ModelScope collection https://modelscope.cn/collections/nebularaid/RethinkSFTgeneralization。HF 多源信号显示 models/datasets/spaces=60/6/8，说明至少存在一批相关产物可供检查。\n\n**我们的分析推断：** 对 RSI 与模型自改进系统，最直接的启发是：不要把一次 SFT 的 early checkpoint 当作训练目标失败。应把 OOD benchmark、in-domain benchmark、response length、backtracking/self-verification cue 与 safety metric 同时纳入训练轨迹监控。若出现 early dip，需要先判断是长 CoT 表面模仿阶段，还是数据质量/基模能力导致的真实失败。\n\n**我们的分析推断：** 对 Agent 系统，论文提示 reasoning trace 的“结构”可能与“领域内容”同样重要。Countdown 这类 toy arithmetic game 若包含可验证的 backtracking、verification 与 strategy switching，可能比单纯堆叠数学题更适合训练可迁移过程模式。但这条结论应谨慎复用：它依赖较强 base model，弱模型可能只学会冗长输出。\n\n**我们的分析推断：** 对业务系统，可复用的是“验证器驱动的 CoT 数据闭环”：生成多候选 → 用任务验证器过滤正确解 → 保留长 CoT 过程 → 做跨任务评测。但必须把 safety 当成一等指标，因为本文明确显示 reasoning gains 与 safety degradation 可以并存。对于面向用户的 Agent，long CoT 的自我合理化能力可能带来新的 jailbreak 面。\n\n**我们的分析推断：** 对数据工程，应优先检查 data quality 与 repeated exposure 的组合，而不是简单扩大去重后的一次性覆盖量。对模型选型，应设置 capability gate：同一份 long-CoT 数据在强基模上产生迁移，在弱基模上可能只增加 verbosity，甚至损害 in-domain 表现。\n\n## 来源\n\n- arXiv 摘要页：https://arxiv.org/abs/2604.06628\n- arXiv PDF：https://arxiv.org/pdf/2604.06628.pdf\n- 官方代码仓库：https://github.com/Nebularaid2000/rethink_sft_generalization\n- alphaXiv 结构化概览：https://www.alphaxiv.org/abs/2604.06628\n- HuggingFace collection：https://huggingface.co/collections/jasonrqh/rethink-sft-generalization\n- ModelScope collection：https://modelscope.cn/collections/nebularaid/RethinkSFTgeneralization\n- Papers with Code：输入材料仅给出 HF 重建版字段，未提供具体 URL，不列猜测链接。\n- OpenReview：输入材料未提供公开审稿链接或 reviewer 意见；暂无公开审稿记录可核。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:rsi",
+    "sub:model",
+    "evidence:A",
+    "Long-CoT SFT",
+    "math-verify",
+    "Backtracking",
+    "Self-Verification",
+    "Response Length Diagnostic"
+  ],
+  "recommendation": {
+    "total": 83,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 43,
+    "rubric_score": 40,
+    "breakdown": {
+      "reproducibility": {
+        "score": 15,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×74(+4)；公开Benchmark评测(+3)"
+      },
+      "credibility": {
+        "score": 18,
+        "max": 20,
+        "reason": "正式录用:COLM 2026(+10)；含held-out/OOD或榜单验证(+4)；已有外部引用(21)(+4)"
+      },
+      "community": {
+        "score": 10,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；强社区关注(stars=109,upvotes=110)(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 17,
+        "max": 20,
+        "reason": "将 SFT 不泛化重述为优化、数据、能力共同决定的条件现象，提出 dip-and-recovery 与安全非对称等非平凡实证增量。"
+      },
+      "rigor": {
+        "score": 11,
+        "max": 15,
+        "reason": "材料显示多模型、多基准、多种数据/训练对照与 OOD 评测，但节选无法核验完整附录、算力预算和公开审稿。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "提供可复用的长 CoT 训练诊断、验证数据筛选与安全评测思路，但落地依赖强基模、高质量 CoT 与额外安全缓解。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2604.06628",
+    "title": "Rethinking Generalization in Reasoning SFT: A Conditional Analysis on Optimization, Data, and Model Capability",
+    "published": "2026-04-08",
+    "url": "https://arxiv.org/abs/2604.06628",
+    "pdf_url": "https://arxiv.org/pdf/2604.06628.pdf",
+    "code_url": "https://github.com/Nebularaid2000/rethink_sft_generalization"
+  }
+}

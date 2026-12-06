@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2607-21461",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T13:04:06+08:00",
+  "title": "AREX：用约束验证驱动递归自我改进",
+  "summary": "AREX 将 deep research 拆为内循环检索与外循环约束审计，并用自主上下文更新维持改进状态；材料缺完整实验数值与独立复现。",
+  "markdown": "# AREX：用约束验证驱动递归自我改进\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。AREX 试图把 deep research 从“拉长单条搜索轨迹”改为“研究—约束审计—定向再研究”的递归状态改进；论文/作者自报在多类 deep-search / tool-use benchmarks 上优于同级基线，但给定材料没有具体分数、完整基线与消融，外部信号不足以替代独立复现。\n\n## 核心问题与创新性\n\n论文/作者自报：deep research 的难点不只是“找不到资料”，而是一个有效答案必须同时满足多个彼此耦合的约束。论文将其概括为 **discovery–verification asymmetry**：一次性发现满足全部约束的答案成本高、搜索空间大且信息稀疏；但给定一个候选答案后，把验证拆成 constraint-wise checks 往往更容易。现有很多系统主要通过增加推理时间、工具交互或上下文长度来扩展单条搜索轨迹，但作者指出这并不能保证系统性进展：早期错误可能持续存在，已穷尽的方向可能被反复访问，部分有效的候选也可能被过早接受。\n\n论文/作者自报：AREX 的真实增量在于把 verification 从“轨迹结束后的排序器/过滤器”提升为“研究轮次之间的控制信号”。系统先形成一个 provisional answer，再由 outer self-improvement loop 按约束审计答案，识别未被支持或证据薄弱的 claims，并将其转化为下一轮更聚焦的研究 objective。若当前轨迹噪声过大或不可恢复，则回到原问题重启；若证据充分，则终止。\n\n论文/作者自报：另一个关键设计是 autonomous context updating。长轨迹会累积已验证证据、失败查询、推测性假设、重复观察和过时计划；AREX 让模型自主调用 `update_context`，把交互历史压缩成 compact improvement state，保留 verified evidence、来源标识、约束满足状态、未解信息缺口和被拒候选，而不是依赖外部模型做泛化摘要。\n\n我们的分析推断：从节选看，这里的 RSI 主要是指推理时“研究状态与答案”的递归改进，而不是明确的在线权重更新；模型权重训练发生在 agentic mid-training 与 long-horizon RL 阶段。相对于已有的 verifier、context compression、agent loop，AREX 的新意是把三者组织成一个闭环控制架构。但节选没有逐项展开相关工作差异，因此不能据此断言所有组件均为首次提出。\n\n## 方法与核心机制\n\n论文/作者自报：AREX 采用 bi-level recursive self-improvement 框架，包括 inner research loop 与 outer self-improvement loop。给定输入问题 `x`，系统先得到初始研究目标 `q^(1)`，随后进入内循环。\n\n1. **Inner research loop**：在第 `k` 轮、第 `t` 步，轨迹写作 `h_t^(k) = [(m_i^(k), a_i^(k), o_i^(k))]`，其中 `m` 是中间分析，`a` 是研究动作，`o` 是工具返回的观察。研究策略 `πθ(x, q^(k), h̄_t^(k))` 生成下一步分析与动作，外部工具环境 `T` 返回观察，再追加到轨迹中。工具包括 search 与 browser interfaces。面对来源冲突时，模型被训练为寻找更强权威性、更直接 provenance 或更高 temporal relevance 的证据。\n\n2. **Autonomous context updating**：当轨迹过长或研究计划发生变化时，模型调用 `update_context`，由 `z_t^(k) = fθ(h_t^(k))` 生成刷新状态。该状态保留 verified findings、source identifiers、current candidates、unresolved constraints、validity concerns、rejected candidates 与 next-step plan；冗余观察、被替代结论和过时计划被移除。若最近一次更新发生在 `τ`，有效上下文变为 `z_τ^(k)` 加上 `τ` 之后的新交互，而不是完整原始轨迹。\n\n3. **Structured answer externalization**：内循环结束时，模型调用结构化 `finish` 接口，输出 provisional answer、supporting evidence 与 answer-level confidence score。这个结构化输出是外循环审计的输入，而不是简单自然语言收尾。\n\n4. **Outer self-improvement loop**：外循环根据 confidence score 和 trajectory assessment 决策。若超过预设阈值，接受答案；否则判断轨迹是否可恢复。可恢复时，保留有用发现并生成 targeted objective `q^(k)` 进入下一轮；不可恢复时，从原问题重启。论文称约束级 belief estimates 同时 govern continuation 与 termination。\n\n5. **训练设置**：论文/作者自报使用 verified synthetic tasks 与 high-quality trajectories，经过 supervised capability acquisition、agentic mid-training 和 long-horizon RL。为缓解长轨迹中的 sparse credit assignment，作者强调提高关键步骤的训练暴露，包括 decisive evidence 获取、矛盾化解和错误研究方向修复。模型变体包括 dense 4B 的 AREX-Turbo，以及 122B 总参数、10B 激活参数的 MoE 版 AREX-Base；backbone 分别为 Qwen3.5-4B 与 Qwen3.5-122B-A10B。\n\n## 实验结果与证据核查\n\n| 类别 | 材料中的真实信息 | 证据边界 |\n|---|---|---|\n| 作者自报任务 | BrowseComp、WideSearch、DeepSearchQA、Humanity’s Last Exam (with Tools)、GAIA、xbench-DeepSearch-2510 | 仅给出任务清单，未提供具体指标数值或完整表格 |\n| 作者自报结论 | “substantially outperforms comparable-scale baselines”，并“remains competitive with models using substantially more activated parameters” | 未列出具体 baseline 名称、分数、方差、成功率或成本对比 |\n| 模型规模 | AREX-Turbo 为 dense 4B；AREX-Base 为 122B-A10B MoE | 两个变体的公平预算、工具调用次数、token 成本未出现在材料中 |\n\n外部交叉证据：HuggingFace 信号显示 upvotes=92、githubStars=33，models/datasets/spaces=4/0/0；官方代码仓库为 `https://github.com/VectorSpaceLab/arex-model`。Papers with Code HF 重建版显示 official_code=True、repo_count=1、citations=9、successor_papers=0，conference=无、award=无，机构列为 Beijing Academy of Artificial Intelligence。OpenAlex 显示 cited_by=14、venue=arXiv；alphaXiv 显示 citations=12。\n\n外部交叉证据：这些信号说明项目已有一定关注度和引用流通，且官方代码仓库、项目页与 HF 模型集合存在。但 material 中没有独立复现实验、第三方 benchmark leaderboard 结果或公开审稿意见。PwC 的 official_code=True 只能说明收录了官方代码，不能等同于可复现结论成立。\n\n## 灌水风险与实验漏洞\n\n我们的分析推断：首要问题是证据不完整。当前抓取范围仅为 arXiv 官方 HTML 正文节选，没有完整实验表、附录、消融和训练细节。因此所有“优于同级 baseline”“与更大规模激活参数模型竞争”的表述，只能归为论文/作者自报，不能按已核验结论处理。\n\n我们的分析推断：baseline 与预算公平性无法判断。材料只出现 “comparable-scale baselines” 这类泛称，没有说明对比系统的工具权限、搜索次数、最大步数、上下文窗口、推理成本和温度设置。deep research 系统对工具预算极其敏感，若这些条件不披露，性能差异可能来自搜索预算而非架构本身。\n\n我们的分析推断：核心机制缺少隔离消融。论文声称 RSI、constraint-wise audit、autonomous context updating 和 critical-interval exposure 都是关键贡献，但节选没有给出去掉外循环、去掉 `update_context`、随机压缩上下文、取消关键步骤加权的对照。没有这些消融，很难判断增益来自递归验证架构，还是来自更强训练数据、更多工具调用或更长推理链路。\n\n我们的分析推断：long-horizon RL 中的关键步骤暴露有潜在副作用。若训练时过度强化“ decisive evidence acquired / contradiction resolved / wrong direction repaired ”这类高价值步骤，可能引入结果泄漏式偏置，使模型学会识别训练轨迹形态，而非获得稳健研究能力。材料中没有说明关键步骤如何标注、是否由外部 verifier 给出、是否会造成标签泄漏。\n\n我们的分析推断：`update_context` 是双刃剑。它能降低长上下文噪声，但压缩过程若丢失 negative evidence、source provenance 或 rejected candidates 的原因，后续递归轮次可能重新访问已否定方向，甚至把未充分支持的 claims 当成已验证事实。材料没有展示 context-update 错误率或长轨迹稳定性分析。\n\n我们的分析推断：数据污染风险不能排除。benchmark 如 BrowseComp、GAIA、HLE 与 web search 工具天然接近，合成任务与高质量轨迹若未做严格 decontamination，可能造成知识或路径泄漏。节选未给出去重、污染检测或时间切片策略。\n\n外部交叉证据：暂无公开审稿记录；输入材料中 Venue 为 arXiv，PwC 显示 conference=无、award=无。引用数、upvotes 与 GitHub stars 是传播信号，不是同行评审通过或实验复现成功的证据。\n\n## 可落地技术点与启发\n\n我们的分析推断：最直接可复用的不是某个权重，而是 agent harness 的状态机设计。把 deep research 拆成“内循环执行检索”“外循环审计答案”“接受/定向修正/重启”三类转移，比单纯堆长轨迹更适合业务知识查询、合规尽调、科研辅助和复杂技术支持。\n\n我们的分析推断：constraint ledger 是值得引入的工程组件。系统可显式维护：已验证约束、证据来源、未解约束、冲突证据、候选状态、被拒原因和下一步计划。这个 improvement state 可以对应论文中的 compact improvement state，用于跨轮次恢复研究上下文，减少重复搜索。\n\n我们的分析推断：structured `finish` 接口也有实用价值。让模型在结束前输出答案、证据和 confidence，而不是只给最终文本，便于下游 verifier、规则引擎或人工抽检进行约束级审计。对于高可靠业务系统，这种结构化外部化比“让模型自己觉得已完成”更可观测。\n\n我们的分析推断：训练侧的启发是把 credit assignment 从只看最终奖励，转向关注关键研究事件：找到决定性证据、解决证据冲突、修复错误方向。不过材料未说明数据集、评测脚本或关键步骤标注工具是否开源，因此当前更适合作为训练设计参考，而不是可直接复用的数据流水线。\n\n我们的分析推断：落地边界也很明确。AREX 依赖长时工具交互、可靠搜索环境、置信度校准和自主上下文管理；若业务场景约束少、来源固定、答案可模板化，引入双层 RSI 可能得不偿失。材料虽然给出官方代码仓库和 HF 模型集合，但没有展示可运行细节、数据发布范围或成本报表，工程团队应先在小规模 constraint-heavy 任务上做受控复现。\n\n## 来源\n\n- 原文：https://arxiv.org/abs/2607.21461\n- PDF：https://arxiv.org/pdf/2607.21461.pdf\n- 官方代码仓库：https://github.com/VectorSpaceLab/arex-model\n- 项目页：https://vectorspacelab.github.io/arex-model/\n- App：https://arex-research.com\n- HuggingFace 模型集合（原文脚注给出）：https://huggingface.co/collections/BAAI/arex\n- alphaXiv 结构化概览：https://www.alphaxiv.org/abs/2607.21461\n- PwC / OpenAlex / OpenReview：本轮输入提供了 PwC 重建版与 OpenAlex 引用信号，但未提供可引用的 PwC 或 OpenAlex URL；OpenReview 暂无公开审稿记录与链接。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:rsi",
+    "sub:harness",
+    "evidence:A",
+    "Constraint-wise Verification",
+    "Autonomous Context Update",
+    "Agentic Mid-Training",
+    "Long-horizon RL",
+    "Critical-interval Exposure"
+  ],
+  "recommendation": {
+    "total": 68,
+    "max": 100,
+    "tier": "选择性浏览",
+    "objective_score": 34,
+    "rubric_score": 34,
+    "breakdown": {
+      "reproducibility": {
+        "score": 15,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×4(+4)；公开Benchmark评测(+3)"
+      },
+      "credibility": {
+        "score": 10,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；已有外部引用(14)(+4)"
+      },
+      "community": {
+        "score": 9,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；社区关注(stars=33,upvotes=92)(+3)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 16,
+        "max": 20,
+        "reason": "把验证从事后筛选改为轮次间控制状态，并加入自主上下文更新与关键步骤训练，但仍是已有 agent/verifier 组件的非平凡组合。"
+      },
+      "rigor": {
+        "score": 7,
+        "max": 15,
+        "reason": "材料仅给局部正文和任务清单，缺少具体分数、基线名称、消融与预算披露，因此只能给中等偏低。"
+      },
+      "practicality": {
+        "score": 11,
+        "max": 15,
+        "reason": "双层循环、改进状态和结构化 finish 可直接迁移到 agent harness，但数据和评测复现细节不足。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2607.21461",
+    "title": "AREX: Towards a Recursively Self-Improving Agent for Deep Research",
+    "published": "2026-07-23",
+    "url": "https://arxiv.org/abs/2607.21461",
+    "pdf_url": "https://arxiv.org/pdf/2607.21461.pdf",
+    "code_url": "https://github.com/VectorSpaceLab/arex-model"
+  }
+}

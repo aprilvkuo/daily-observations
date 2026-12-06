@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2602-09856",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T12:26:56+08:00",
+  "title": "Code2World：用可渲染代码重塑 GUI 世界模型",
+  "summary": "Code2World 将 GUI 世界模型建模为可渲染 HTML 生成，并用 AndroidCode、视觉反馈修订与 Render-Aware RL 支撑；主结果有作者自报与开源信号，但完整实验和独立复现待核验。",
+  "markdown": "# Code2World：用可渲染代码重塑 GUI 世界模型\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验；以下将作者自报、外部交叉证据与分析推断分开表述。Code2World 试图把 GUI 的动作后果预测从文本或像素转成“生成 HTML 再渲染”的第三路线，核心证据是作者自报的 next UI prediction 与 AndroidWorld +9.5%，但这些结果仍需完整表格和独立复现支撑。\n\n## 核心问题与创新性\n\n**论文/作者自报：** autonomous GUI agents 的核心短板之一是缺少 human-like foresight：人类在执行点击、输入、确认等操作前，会在脑中模拟界面下一步变化；多数 GUI agent 则是在真实环境里直接试错。对于确认支付、删除数据等高风险动作，试错成本可能不可逆。现有 GUI world model 大致分为两类：text-based 方法用自然语言、DOM 更新或文本草图描述状态转移，语义清晰但缺少视觉信息；pixel-based 方法用 diffusion 直接合成未来截图，视觉反馈直观，但 GUI 的离散状态转移、精确文本与结构控制在连续像素空间中较难保证。\n\n**论文/作者自报：** Code2World 的增量是把 GUI simulation 定义为 renderable code generation：给定当前截图 \\(I_t\\)、动作 \\(a_t\\) 与任务目标 \\(\\mathcal{G}\\)，模型先预测下一步界面的 HTML 代码 \\(\\hat{C}_{t+1}\\)，再由确定性渲染器 \\(\\mathcal{R}\\) 得到预测截图 \\(\\hat{I}_{t+1}\\)。作者认为，GUI 原生由代码构建，HTML 这类 symbolic code 天然更适合保持结构可控性，同时可通过渲染获得高视觉保真。\n\n**我们的分析推断：** 这篇工作的真正创新点不只是“用 HTML 画图”，而是把 world model 的输出空间从自由像素或抽象文本，约束成一个可渲染、可检查、可程序化编辑的中间状态。对 GUI Agent 来说，这比纯文本更接近执行环境，也比纯像素更容易审计“按钮是否出现、文本是否改变、状态是否一致”。不过，这一范式依赖一个前提：截图到 HTML 的反演足够准确；若代码重建本身失真，后续渲染奖励也只能在错误表征上优化。\n\n## 方法与核心机制\n\n**论文/作者自报：** Code2World 将任务形式化为 Next UI Prediction：\n\n\\[\n\\hat{C}_{t+1}=\\mathcal{M}_{\\theta}(I_t,a_t,\\mathcal{G}),\\qquad\n\\hat{I}_{t+1}=\\mathcal{R}(\\hat{C}_{t+1})\n\\]\n\n其中 \\(\\mathcal{M}_{\\theta}\\) 是多模态生成器，输出结构化 HTML；\\(\\mathcal{R}\\) 是浏览器渲染引擎，把代码转换为视觉状态。\n\n关键流程包括：\n\n1. **AndroidCode 数据合成**  \n   作者从 AndroidControl 的截图与动作轨迹出发，使用 GPT-5 将 GUI 截图翻译为 HTML，构造超过 80K 的 screen-action pairs。为降低外部资源幻觉，方法要求固定 root container 尺寸，以对齐原截图坐标系；不可靠图片 URL 被替换为描述性占位符，如 `[IMG: Red Shoe]`；图标则渲染为 inline SVG，使生成代码尽量 self-contained、dependency-free。\n\n2. **Visual-feedback revision**  \n   初始 HTML 会被重新渲染，并用 SigLIP 与真实截图计算视觉对齐分数。材料显示阈值为 SigLIP score > 0.9；低于阈值的样本会被回送到 GPT-5，连同真实截图、当前渲染图和原代码一起进行修订。其目标是让数据集中的代码更贴近真实视觉状态。\n\n3. **两阶段训练**  \n   第一阶段是 SFT cold start：以 Qwen3-VL-8B-Instruct 为 backbone，在目标 HTML token 上做负对数似然训练，让模型学会 HTML 语法和布局格式。作者明确指出，这一阶段把代码视为文本，模型仍“看不见”最终渲染结果。  \n   第二阶段是 Render-Aware Reinforcement Learning：采样生成 HTML \\(y\\)，渲染得到 \\(\\hat{I}_{t+1}\\)，再以渲染结果作为奖励信号。材料显示使用 GRPO，并设计 visual semantic reward \\(R_{sem}\\) 与 action consistency reward \\(R_{act}\\) 两类奖励。\n\n4. **评测与使用方式**  \n   论文/作者自报其建立了 VLM-as-a-Judge 评测协议，用于衡量 functional logic 与 visual quality；同时把 Code2World 作为 plug-and-play simulator 接入下游 GUI agents。\n\n**边界说明：** 当前材料在 \\(R_{sem}\\) 细节处截断，无法核验奖励函数完整定义、权重、方差、训练步数、judge prompt 或人工一致性检查，因此不能把方法细节补写为已证实结论。\n\n## 实验结果与证据核查\n\n| 来源类型 | 材料中的事实 | 可支持的结论 | 证据边界 |\n|---|---|---|---|\n| 论文/作者自报 | Code2World-8B 取得 top-performing next UI prediction，material 表述为“rivaling GPT-5 and Gemini-3-Pro-Image” | 作者声称模型在下一步 UI 预测上接近强闭源/多模态基线 | 未提供完整主表、指标定义、方差或显著性 |\n| 论文/作者自报 | 在 AndroidWorld navigation 上，Code2World 作为 plug-and-play simulator 将 Gemini-2.5-Flash 提升 +9.5% | 作者声称世界模型能转化为下游导航收益 | 未给出绝对成功率、任务子集、失败案例与统计稳定性 |\n| 论文/作者自报 | AndroidCode 超过 80K high-quality screen-action pairs；修订阈值 SigLIP score > 0.9 | 数据规模与视觉对齐机制是方法核心 | 无法核验样本多样性、重复率、动作覆盖与人工质量审计 |\n| 外部交叉证据 | PwC：conference=NeurIPS 2026，award=无，citations=26，official_code=True，repo_count=1，successor_papers=0；OpenAlex cited_by=37，venue=arXiv；alphaXiv citations=36 | 有一定索引、引用和官方代码信号 | 引用口径不一致，且引用数不等于独立复现或正确性证明 |\n| 外部交叉证据 | HuggingFace upvotes=175，githubStars=317，models/datasets/spaces=1/0/1 | 存在社区关注与模型/space 产物 | HF datasets=0；热度不能替代实验严谨性 |\n| 外部交叉证据 | 材料标注 Venue 为 NeurIPS 2026，PwC 也显示 NeurIPS 2026；OpenAlex venue=arXiv，原文节选关键词又出现 ICML | 顶会信号存在但元数据不完全一致 | 无 OpenReview 审稿记录可用，本文不把会议字段等同于已核验审稿结论 |\n\n**我们的分析推断：** 外部信号总体上支持“这是一个有代码、有项目页、有一定社区关注度的真实工作”，但尚不支持“结论已被独立验证”。特别是 `repo_count=1` 与 `official_code=True` 只能说明官方仓库被索引，不能说明存在第三方复现；`successor_papers=0` 也提示目前缺少后续工作承接。\n\n## 灌水风险与实验漏洞\n\n**我们的分析推断：** 主要风险不在于问题不重要，而在于证据链尚未完整展开。\n\n- **完整实验不可核验。** 当前只有 arXiv 官方 HTML 正文节选，主实验表、消融、可视化案例、失败分析、judge 一致性、误差条和显著性检验均未出现在材料中。与此同时，作者使用了 “Extensive experiments” 与 “top-performing” 这类强表述，读者无法只凭节选完全核验。\n- **自称 SOTA 但缺少独立复现。** GPT-5 与 Gemini-3-Pro-Image 是强基线；若确实能 rivaling，意义不小。但外部交叉证据只显示一个官方代码仓库，没有独立实现或第三方 leaderboard 结果。\n- **数据合成可能引入偏差。** AndroidCode 由 GPT-5 从截图反演 HTML，再用 SigLIP 做视觉对齐修订。视觉相似度高不等于功能状态一致：一个按钮的位置、颜色、文字看似正确，但其背后的禁用状态、选中状态、可点击语义或动态属性仍可能错误。\n- **VLM-as-a-Judge 有主观性。** 用 VLM 评判 functional logic 与 visual quality 是常见做法，但需要与人工标注对齐，并报告 judge 偏好、prompt 敏感性和一致性。材料中未给出这些细节。\n- **泛化范围不清。** 外部材料只明确出现 AndroidWorld benchmark。未见跨 App、跨设备分辨率、Web GUI、多语言界面、长程任务或真实线上环境的完整 OOD 结果。\n- **成本披露缺失。** 数据合成使用 GPT-5，训练又涉及 VLM/渲染奖励；API 成本、渲染吞吐、RL 采样预算和推理延迟都没有在材料中披露，影响工程可复现性判断。\n- **元数据需要二次核验。** Venue 字段在材料内部并不完全一致：输入标注 NeurIPS 2026，PwC 也是 NeurIPS 2026，但 OpenAlex 记录 venue=arXiv，原文节选关键词出现 ICML。材料中也没有 OpenReview 审稿意见，因此本文只能说“暂无公开审稿记录可引用”。\n\n## 可落地技术点与启发\n\n**可复用架构模式：** 最值得借鉴的是 code-as-world-state。对于 GUI Agent，可以把“下一步界面”预测为结构化代码，再渲染成可观察状态，而不是只输出自然语言计划或模糊像素图。这样天然便于做 diff、规则检查、单元测试和风险门禁。\n\n**可复用训练思路：** SFT cold start + outcome RL 的两阶段结构比较工程化：先让模型稳定输出合法 HTML，再用渲染结果作为外部反馈优化视觉语义和动作一致性。GRPO 与渲染奖励的组合，对“输出可执行中间表示、再由环境打分”的任务有迁移价值。\n\n**可复用数据管线：** AndroidCode 的三个设计细节可以直接借鉴：固定画布尺寸以对齐坐标系；用语义占位符和 inline SVG 减少外部依赖；用视觉相似度触发选择性修订。对于企业内部 GUI 自动化测试，可以把这套流程替换为自有 App 截图和真实 DOM/视图层级，降低纯 GPT 反演带来的误差。\n\n**对 Agent / RSI / 业务系统的启发：** 在高风险操作前加入“预测—渲染—比较—拦截”层，例如支付确认、批量删除、权限变更等场景，先让模拟器预测界面变化，再由 verifier 判断是否符合预期。对 RSI 类工作流，也可把工具调用结果表示为可执行代码或可渲染状态，从而让 agent 在执行前进行更低成本的 dry-run。\n\n**边界与门槛：** 该路线依赖高质量 HTML 重建、稳定渲染器和界面元素语义完整可见。真实移动系统中，网络状态、后台任务、权限弹窗、动画时序等未必能从单张截图推断；这些问题若不解决，代码化世界模型可能“看起来很准”，却在动作一致性上失效。对具身场景只能类比其“结构化中间状态 + 外部模拟器奖励”思想，不能直接把 GUI 结论外推到物理世界。\n\n## 来源\n\n- arXiv 摘要页：https://arxiv.org/abs/2602.09856\n- arXiv PDF：https://arxiv.org/pdf/2602.09856.pdf\n- 官方代码仓库：https://github.com/AMAP-ML/Code2World\n- 项目页：https://amap-ml.github.io/Code2World/\n- alphaXiv：https://www.alphaxiv.org/abs/2602.09856\n- HuggingFace / Papers with Code / OpenAlex 交叉信号：来自用户提供的 0-Token 预抓取材料；材料未提供可引用页面 URL，故本文不补猜链接。\n- OpenReview：材料未提供公开审稿链接，暂无公开审稿记录可引用。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:agent",
+    "sub:harness",
+    "evidence:A",
+    "Renderable Code Generation",
+    "Visual-Feedback Revision",
+    "Render-Aware RL",
+    "GRPO",
+    "AndroidCode"
+  ],
+  "recommendation": {
+    "total": 76,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 39,
+    "rubric_score": 37,
+    "breakdown": {
+      "reproducibility": {
+        "score": 15,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×2(+4)；公开Benchmark评测(+3)"
+      },
+      "credibility": {
+        "score": 14,
+        "max": 20,
+        "reason": "正式录用:NeurIPS 2026(+10)；已有外部引用(37)(+4)"
+      },
+      "community": {
+        "score": 10,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；强社区关注(stars=317,upvotes=175)(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 17,
+        "max": 20,
+        "reason": "将 GUI 世界模型输出空间改为可渲染代码，并提出视觉反馈数据合成与渲染奖励训练，范式增量清晰。"
+      },
+      "rigor": {
+        "score": 8,
+        "max": 15,
+        "reason": "有强基线、下游数值和开源信号，但当前仅为摘要与局部正文，缺完整实验表、消融、成本披露与独立复现。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "提供可复用的 code-as-simulator、渲染奖励和视觉反馈数据管线，但落地依赖高质量 HTML 重建与渲染一致性。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2602.09856",
+    "title": "Code2World: A GUI World Model via Renderable Code Generation",
+    "authors": [
+      "Yuhao Zheng",
+      "Lian Zhong",
+      "Yi Wang",
+      "Rui Dai",
+      "Kaikui Liu",
+      "Xiangxiang Chu",
+      "Linyuan Lü",
+      "Philip Torr",
+      "Kevin Qinghong Lin"
+    ],
+    "published": "2026-02-10",
+    "url": "https://arxiv.org/abs/2602.09856",
+    "pdf_url": "https://arxiv.org/pdf/2602.09856.pdf",
+    "code_url": "https://github.com/AMAP-ML/Code2World"
+  }
+}

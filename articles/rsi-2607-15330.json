@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2607-15330",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T12:47:57+08:00",
+  "title": "Xiaomi-Robotics-1：10万小时真实轨迹扩展VLA",
+  "summary": "基于10万小时UMI真实轨迹与自动状态转移标注，Xiaomi-Robotics-1用VLM+DiT的MoT架构训练VLA，并在多基准自报SOTA；当前仅局部材料可核验。",
+  "markdown": "# Xiaomi-Robotics-1：10万小时真实轨迹扩展VLA\n\n本文仅基于公开摘要/局部页面解读，完整实验待核验。\n\n> Xiaomi-Robotics-1 试图用超大规模真实世界轨迹、自动语言标注和 VLM+DiT 混合架构，解决机器人 VLA 的数据瓶颈与泛化问题；现有材料支持其“大规模扩展有效”和多项自报 SOTA，但完整实验、独立复现与数值一致性仍需进一步核验。\n\n## 核心问题与创新性\n\n**论文/作者自报：**机器人 VLA 的核心短板不是模型结构本身，而是缺少像互联网文本、图像那样可规模化获取的训练语料。传统 real-robot teleoperation 采集慢、成本高、受硬件绑定，且数据和任务分布容易重复，难以支撑跨环境、跨任务的通用机器人策略。Xiaomi-Robotics-1 的应对方案是把“规模化数据采集”和“规模化语义标注”同时推进：使用 UMI handheld grippers 与 egocentric cameras 收集超过 100,000 小时真实世界 manipulation trajectories，再用自动标注管线把轨迹片段标注为 scene state transitions 的自然语言描述。\n\n**论文/作者自报：**该方法采用两阶段训练。Pre-training 阶段用超过 100k hours 的 UMI 轨迹学习通用的 action generation；Post-training 阶段再用约 10k hours 的 cross-embodiment data，把模型从 UMI gripper 动作对齐到 robot embodiments，同时把预训练中的 descriptive state-transition prompts 对齐到人类自然使用的 imperative task instructions。\n\n**我们的分析推断：**真正有辨识度的增量不在单一模块，而在系统配方：第一，将 UMI 这种可扩展采集方式与 VLM 自动生成状态转移语言结合，缓解机器人数据“有动作、缺语言”的问题；第二，把“从当前场景状态到目标状态”的描述作为预训练条件，再通过后训练转成命令跟随；第三，用 MoT 架构把 VLM 的语义理解与 DiT 的连续动作生成耦合，并以 scaling behavior 为主线组织实验。它也明显延续了 LLM/VLM scaling 的路线，因此在概念上并非全新范式，但在具身 VLA 工程化上属于实质性的大规模推进。\n\n## 方法与核心机制\n\n**论文/作者自报：**模型是 end-to-end VLA，输入当前 observation \\(o_t\\) 与 language instruction \\(l\\)，输出 action chunk \\(a_{t:t+H}\\)。整体使用 Mixture-of-Transformers（MoT）：预训练 VLM 采用 Qwen3-VL，负责编码视觉观察与语言指令；DiT 层数与 VLM 对齐，但 hidden size 更小，以提升推理速度。\n\n关键机制可拆为四类：\n\n1. **Flow Matching 动作生成**  \n   DiT 在 robot proprioceptive state \\(s_t\\) 和 VLM 产生的 observation/language KV cache 条件下生成 action chunk。训练目标为 flow matching loss：\n   \\[\n   L_{Flow}=||v_\\theta(o_t,l,s_t,\\tilde a_{t:t+H}^{\\tau},\\tau)-u(\\tilde a_{t:t+H}^{\\tau},a_{t:t+H},\\tau)||_2^2\n   \\]\n   其中 noisy action 为 \\(\\tilde a^{\\tau}=\\tau a+(1-\\tau)\\epsilon\\)，\\(\\epsilon\\sim\\mathcal N(0,I)\\)。采样时间步使用 Beta 分布：\\(u\\sim Beta(1.5,1)\\)，\\(\\tau=(1-u)*0.999\\)，强调更嘈杂的时间步。推理时从随机噪声开始，用 5-step Euler integration，步长 \\(\\Delta\\tau=0.2\\)。\n\n2. **Choice Policies 辅助监督**  \n   为加速收敛，VLM 侧也加入动作生成监督。模型把 robot state 编成 token，并追加 action/score query tokens，让 VLM 直接预测 \\(K\\) 个候选 action chunks 及对应分数；训练采用 winner-takes-all，只对与真值 L1 距离最小的候选回归动作，同时让 score 预测对应候选的 L1 距离。作者称这能引导 VLM 表征更支持动作生成。\n\n3. **避免 DiT 走捷径的注意力隔离**  \n   **论文/作者自报：**作者发现如果让 DiT attend 到 VLM 中 action-related tokens，性能会下降，推测原因是 DiT 直接复制 VLM 生成的动作，而没有真正 grounding 到视觉和文本上下文。因此 DiT 只 attend 到语言指令和视觉观察相关表示，排除 action-related tokens 的 KV cache。\n\n4. **自动标注、联合目标与模型规模**  \n   Pre-training 数据用固定长度切分轨迹，并调用 Qwen3.5-27B 为每段中的 gripper 与物体 state transitions 生成 caption。生产-消费式管线将切片与 caption 请求解耦，作者称约两周完成 100k hours 标注。训练目标为：\n   \\[\n   L=L_{Flow}+L_{Regression}+\\lambda L_{NTP},\\quad \\lambda=0.1\n   \\]\n   vision-language data 与 UMI trajectories 采样比例为 1:9；为摊销昂贵 VLM 前向，每个样本采样 4 个 flow timesteps 并打包进一次 DiT pass。模型规模包含 2B、5B、10B 三个变体，总参数分别自报为 2.6B、5.1B、10.5B。\n\n## 实验结果与证据核查\n\n**论文/作者自报：**在 Pre-training 中，作者称随着数据规模和模型规模增加，validation action error 持续下降，且这种 scaling behavior 能转移到 post-training：更强的预训练模型在 unseen environments 的 real-robot out-of-the-box evaluation 中表现更好。但当前节选没有给出完整曲线、具体误差值、评测次数、置信区间或环境/任务清单。\n\n**论文/作者自报：**在复杂 dexterous tasks 的少样本微调中，Xiaomi-Robotics-1 在四类挑战任务上平均成功率 75%，条件是每任务平均少于 10 hours 数据；对照 π0.5 为 40%。这一结果很有吸引力，但节选未披露任务名称、硬件本体、失败模式、试验次数和数据质量细节。\n\n**论文/作者自报：**在仿真基准上，作者声称在 RoboCasa、RoboCasa365、VLABench、RoboDojo 四个 benchmark 上取得 state-of-the-art。其中 RoboDojo average score 为 20.07，高于此前 SOTA 的 13.07；RoboCasa365 超过此前最好的 46.6%。需要注意的是，摘要节选写 57.4%，引言节选写 57.6%，材料内部存在数值不一致，不能在仅局部页面中判定哪一个为最终值。RoboCasa 与 VLABench 的具体分数未在节选中出现。\n\n**论文/作者自报：**项目还展示了一个超过 10 分钟的 room-level long-horizon mobile manipulation 任务——suitcase packing。当前材料只说明有视频，没有给出成功率、试验次数或独立性评估，因此更适合视为能力展示而非严格实验结论。\n\n**外部交叉证据：**输入材料显示 OpenAlex cited_by=101，venue=arXiv；Papers with Code（HF 重建版）citations=90，conference=无，award=无，official_code=True，repo_count=1，successor_papers=0；alphaXiv citations=76。引用数在不同来源中存在 101/90/76 的差异，说明来源统计口径不同，不能简单视为同一口径下的共识。\n\n**外部交叉证据：**HuggingFace 信号为 upvotes=69、githubStars=773、models/datasets/spaces=10/0/0；官方代码仓库为给定 GitHub 链接。摘要中写 “Code and model checkpoints will be released”，外部信号显示已有官方代码仓库和 HF 侧模型产物迹象，但输入材料没有提供 HF 页面 URL，也未说明这些产物是否与论文最终版本、各 scaling 变体完全对应。\n\n## 灌水风险与实验漏洞\n\n第一，**暂无公开审稿记录**。材料显示 Venue 为 arXiv，PwC 标注 conference=无、award=无，OpenAlex venue 也是 arXiv；因此目前不能把结果视为经过顶会同行评审的结论。\n\n第二，**SOTA 主要为作者自报，独立复现证据弱**。PwC 的 repo_count=1 且 official_code=True，更像官方发布信号，不等于独立实现；successor_papers=0 也没有显示后续复现生态。输入材料没有提供第三方实验复现、benchmark leaderboard 截图或独立机构验证。\n\n第三，**局部材料无法核验完整实验严谨度**。Scaling 主张需要看数据点数量、模型规模点、validation 指标定义、训练 token/FLOPs 预算、基线是否同算力、是否 multiple seeds 等；当前节选只给出“持续改进”的叙述，没有足够细节支撑强结论。\n\n第四，**RoboCasa365 数值不一致**。摘要为 57.4%，引言为 57.6%，都称超过 46.6%。这类差异可能来自版本更新或笔误，但在最终 PDF 或项目页确认前，应视为证据边界问题。\n\n第五，**数据泄漏与基准污染风险无法排除**。预训练数据来自 open-world UMI 轨迹，后训练还包含 open-source robot datasets；节选没有说明 RoboCasa、RoboCasa365、VLABench、RoboDojo 的任务、场景或物体是否与训练数据有重叠。若 benchmark 任务出现在训练语料中，仿真 SOTA 的解释力会显著下降。这里是基于材料缺失的风险判断，并非已证实的问题。\n\n第六，**自动标注质量存在潜在瓶颈**。固定长度片段可能切断真实任务边界，VLM caption 可能引入语言噪声、状态描述不准或过度泛化。后训练虽然试图从 state-transition prompts 对齐到 imperative instructions，但当前材料没有展示标注错误率、人工抽检或语言条件消融。\n\n第七，**长时程任务更像演示**。超过 10 分钟的 suitcase packing 是吸引人的能力边界展示，但没有统计成功率、失败案例、干预次数与环境变化范围，不能替代系统性 long-horizon evaluation。\n\n## 可落地技术点与启发\n\n**可直接借鉴的工程思路：**\n\n- **UMI + 自动语言标注的数据飞轮**：如果业务系统能稳定采集人类操作轨迹，可用 VLM 对片段生成 state-transition 描述，再把“动作轨迹—状态变化语言”作为训练对，而不必完全依赖人工任务命名。\n- **两阶段语义到命令对齐**：先用描述性状态变化做大规模预训练，再用小规模人类指令数据做后训练，这对机器人、GUI agent、工业流程 agent 都有借鉴意义：先学“世界如何变化”，再学“用户希望我做什么”。\n- **VLM KV cache 条件化 DiT**：把语义编码与连续动作解码解耦，能减少把 VLM 直接离散化动作 token 的精度损失；DiT 使用更小 hidden size 也是实用推理权衡。\n- **辅助 action token 与注意力隔离**：Choice Policies 加速收敛、同时避免 DiT 复制 VLM 动作捷径，是值得迁移到 continuous control / diffusion policy 系统的细节。\n- **producer-consumer 标注管线**：把视频切片与 caption 请求解耦、保持大量 in-flight 请求，是大规模多模态数据处理的通用工程模式。\n- **co-training 保留 VLM 能力**：用 \\(L_{NTP}\\) 与 action losses 联合训练，并按 1:9 采样 vision-language 数据与轨迹数据，体现“动作专门化但不遗忘语义”的路线。\n\n**对 RSI / Agent / 业务系统的启发：**这类工作的长期价值在于把“数据规模—模型规模—策略性能”的关系从语言和视觉迁移到具身控制。对 RSI 而言，重点是建立可复用轨迹数据管线、自动标注和跨本体评测；对 Agent 系统而言，state-transition language 可作为 action grounding 的中间层；对业务流程自动化而言，可先记录人类操作轨迹与界面状态变化，再训练从状态描述到操作 chunk 的策略。不过，本文路线依赖超大规模真实采集与训练算力，普通团队更现实的复用单位是数据管线、架构接口和评测设计，而不是直接复制 100k hours 规模。\n\n## 来源\n\n- 原文页面：https://arxiv.org/abs/2607.15330\n- PDF：https://arxiv.org/pdf/2607.15330.pdf\n- 官方代码仓库：https://github.com/XiaomiRobotics/Xiaomi-Robotics-1\n- 项目页：https://robotics.xiaomi.com/xiaomi-robotics-1.html\n- alphaXiv 结构化概览：https://www.alphaxiv.org/abs/2607.15330\n- 外部交叉信号：HuggingFace、Papers with Code（HF 重建版）、OpenAlex、alphaXiv 的题面给定 0-Token 实抓数值；输入材料未提供对应页面 URL，因此不列猜测链接。输入材料亦未提供 OpenReview 审稿页面。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:embodied",
+    "sub:vla",
+    "evidence:A",
+    "VLA",
+    "Mixture-of-Transformers",
+    "Flow Matching",
+    "Action Chunk",
+    "Auto-labeling"
+  ],
+  "recommendation": {
+    "total": 71,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 36,
+    "rubric_score": 35,
+    "breakdown": {
+      "reproducibility": {
+        "score": 15,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×10(+4)；公开Benchmark评测(+3)"
+      },
+      "credibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；高外部引用(101)(+6)"
+      },
+      "community": {
+        "score": 9,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；社区关注(stars=773,upvotes=69)(+3)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "将100k小时UMI轨迹、自动状态转移标注与VLM-DiT MoT训练组成可扩展VLA配方，但核心组件多为既有模块组合。"
+      },
+      "rigor": {
+        "score": 8,
+        "max": 15,
+        "reason": "多基准和跨本体实验覆盖面广，但当前仅局部材料可核验，缺完整消融、算力预算与独立复现且RoboCasa365数值不一致。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "数据标注、两阶段对齐和连续动作生成架构可借鉴到具身与Agent系统，但复现门槛主要在超大规模数据和算力。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2607.15330",
+    "title": "Xiaomi-Robotics-1: Scaling Vision-Language-Action Models with over 100K Hours of Real-World Trajectories",
+    "published": "2026-07-16",
+    "url": "https://arxiv.org/abs/2607.15330",
+    "pdf_url": "https://arxiv.org/pdf/2607.15330.pdf",
+    "code_url": "https://github.com/XiaomiRobotics/Xiaomi-Robotics-1"
+  }
+}

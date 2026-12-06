@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2603-03756",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T12:44:51+08:00",
+  "title": "MOOSE-Star：把科学发现训练从组合爆炸中解套",
+  "summary": "论文提出将科学假设生成拆解为动机规划、灵感检索与假设组合的可训练框架，并用层次搜索降低检索复杂度；完整实验数值仍需核验。",
+  "markdown": "# MOOSE-Star：把科学发现训练从组合爆炸中解套\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。文章试图解决 LLM 直接训练科学假设生成能力时的组合复杂度瓶颈；核心主张是把端到端的 \\(P(h|b)\\) 训练拆成可训练的检索与组合子任务，但关键实验数值与消融仍需回到全文核验。以下严格区分「论文/作者自报」「外部交叉证据」与「我们的分析推断」。\n\n## 核心问题与创新性\n\n【论文/作者自报】MOOSE-Star 关注的是 scientific discovery 中最上游、也最难训练的一步：给定研究背景 \\(b\\)，直接生成假设 \\(h\\)，即建模 \\(P(h|b)\\)。作者指出，现有 LLM for discovery 工作多集中在 inference methodology 或 feedback-driven training：例如用 open-access reviews 训练 critique model、用观测数据拟合度作为 reward、用 rubric-based LLM feedback 生成评价信号，或让模型检索高层辅助 guidance。这些方法的共同点是学习“如何根据反馈改假设”，而不是直接学习“如何从研究背景生成高质量假设”。\n\n【论文/作者自报】论文的关键理论判断是：直接训练 \\(P(h|b)\\) 之所以困难，是因为一个假设通常可视为背景 \\(b\\) 与若干 latent inspirations \\(i_1,\\dots,i_k\\) 的组合，即 \\(h=f(b,i_1,\\dots,i_k)\\)。若灵感来自规模 \\(N\\) 的全局知识库，模型端到端训练时必须隐式搜索 \\(\\mathcal{I}^k\\)，复杂度达到 \\(O(N^k)\\)。材料中给出的例子是 \\(N\\approx10^7\\)、\\(k=3\\)，组合空间约 \\(10^{21}\\)。作者将其称为 complexity barrier。\n\n【论文/作者自报】相对前序工作，真实增量在于把 MOOSE-Chem 中用于 inference 的概率分解理论“operationalize”为 training recipe：将整体目标拆成 Inspiration Retrieval 与 Hypothesis Composition 两个顺序子任务，使复杂度从 \\(O(N^k)\\) 降为 \\(k\\times[O(N)+O(1)]\\)。随后再用 Hierarchical Search 试图把检索从线性 \\(O(N)\\) 降至最好情况下的 \\(O(\\log N)\\)，用 Motivation Planning 剪枝语义子空间，用 Bounded Composition 增强模型对不精确检索的鲁棒性。\n\n【我们的分析推断】这不是单纯提示词技巧，也不是只靠堆算力的工程包装；它把“科学发现为何难以训练”形式化为检索—组合问题，并给出训练与推理双侧的改写方案。不过，其理论叙事明显建立在既有 decomposition theory 之上，创新强度取决于全文是否充分证明这些分解在实践中确实突破了复杂度墙，而不只是提供一个看似优雅的复杂度账本。\n\n## 方法与核心机制\n\n【论文/作者自报】MOOSE-Star 的数学起点是：\n\n\\[\nh=f(b,i_1,\\ldots,i_k)\n\\]\n\n其中 \\(h\\) 是最终假设，\\(b\\) 是研究背景，\\(i_j\\) 是从全局知识库 \\(\\mathcal{I}\\) 中检索出的灵感。论文进一步近似分解：\n\n\\[\nP(h|b)\\approx\\prod_{j=1}^{k}\nP(i_j|b,h_{j-1},\\mathcal{I})\n\\cdot\nP(h_j|b,h_{j-1},i_j)\n\\]\n\n其中第一项是 Inspiration Retrieval，第二项是 Hypothesis Composition，\\(h_0=b\\)，\\(h_k=h\\)。这个分解把“从巨大组合空间中一次性猜出假设”改写为“逐步找灵感、逐步组合假设”。\n\n【论文/作者自报】训练侧包含三个关键设计：\n\n1. **Decomposed Sequential Training**：每一步分别训练检索正确 inspiration 和基于 inspiration 生成中间假设，将组合乘积变为线性序列。\n2. **Motivation Planning**：在背景 \\(b\\) 上显式加入 Motivation 变量，作为 hierarchical search 的动态 generative root，用于剪掉无关语义分支，缩小搜索空间 \\(N_m<N\\)。\n3. **Bounded Composition**：不假设检索总能命中完全正确的 \\(i^*\\)，而是在其周围设置 semantic tolerance radius，用带噪 inspiration 训练组合模块，提高对检索误差的鲁棒性。\n\n【论文/作者自报】推理侧依赖 Hierarchical Search：作者将全局文献组织成 semantic search tree，用自顶向下导航替代全库线性扫描。材料中的表述是“best case”下从 \\(O(N)\\) 降到 \\(O(\\log N)\\)，这是一个重要限定，并非无条件复杂度保证。\n\n【论文/作者自报】为支撑训练，作者发布 TOMATO-Star：从 NCBI 收集的 108,717 篇 open-access papers，覆盖 biology、chemistry、medicine、medical imaging、psychology 和 cognitive science，时间范围为 2020 年 1 月至 2025 年 10 月。数据流水线先用 MinerU 将 PDF 转为 Markdown，再用 DeepSeek-R1 与 R1-distilled-Qwen-32b 分解为 \\((b,h,\\mathbf{i})\\)。 inspirations 来自源论文 citations，并通过 Semantic Scholar 补充标题和摘要。假设被表示为 Delta Hypotheses，每个 inspiration 对应一个 \\(\\Delta h_j\\)，且分为 Motivation、Mechanism、Methodology 三层。\n\n【论文/作者自报】质量控制包含四项自动检查：Information Necessity、Information Sufficiency、Information Disjointness、Non-Redundancy。时间切分为 2020 年 1 月至 2025 年 9 月训练，2025 年 10 月测试，作者称该月足够晚于所用 R1-Distilled-Qwen 模型的 knowledge cutoff，以降低 contamination risk。\n\n【我们的分析推断】这套设计对 RSI/Agent 最有价值的地方，不是某个单一模型，而是把“研究背景—灵感来源—中间假设—最终假设”变成可监督、可审计的链条。它让训练信号不再只有最终答案，而是能追踪每一步假设变化来自哪篇文献、哪个 inspiration、哪种 motivation。\n\n## 实验结果与证据核查\n\n【论文/作者自报】摘要中给出的核心实验结论是：MOOSE-Star 随 training data 与 inference budget 持续 scale，而 direct brute-force sampling 在需要多个 inspirations 的假设上会碰到 “complexity wall”。作者还声称其 inference 方案相较 brute-force sampling 有更好的 test-time scaling。\n\n【论文/作者自报】材料中出现的数据规模是 108,717 篇 decomposed papers，构造成本约 38,400 GPU hours。复杂度数字包括 \\(O(N^k)\\)、\\(k\\times N\\)、\\(O(N)\\)、\\(O(log N)\\)、\\(N\\approx10^7\\)、\\(k=3\\)、约 \\(10^{21}\\)。\n\n【关键证据边界】当前材料没有给出具体 benchmark 名称、任务列表、指标表、主基线数值、消融结果或统计置信区间。因此，不能据此复述“超过某模型多少分”“在某基准 SOTA”等结论；更不能把摘要中的 scaling 叙述当作完整实验结果。\n\n【外部交叉证据】材料标注发表/审稿 Venue 为 ICML 2026；OpenAlex 记录 cited_by=7，venue 为 International Conference on Machine Learning。Papers with Code 的 HF 重建版显示 conference=ICML 2026、award=无、citations=4、official_code=True、repo_count=1、successor_papers=0，机构为 MiroMind AI。alphaXiv 页面给出 citations=4。HuggingFace 信号为 upvotes=90、githubStars=97、models/datasets/spaces=3/2/0。外部引用数在材料中为 7。预抓取脚本给出的客观证据分为 37/50，其中 D1=12/20、D2=16/20、D3=9/10。\n\n【我们的分析推断】外部信号说明这篇文章已有代码、模型/数据产物和一定社区关注度，也获得了 ICML 2026 相关 venue 信号；但这些不是独立复现，也不能替代完整实验表。尤其是 citations 在不同来源中为 4 与 7，说明索引口径存在差异，解读时不宜把引用数当作质量定论。\n\n## 灌水风险与实验漏洞\n\n【证据边界】暂无公开审稿记录。材料没有提供 OpenReview 页面，也没有给出 reviewer weaknesses，因此不能声称其已通过公开审稿意见的检验。\n\n【我们的分析推断】最大风险是“复杂度叙事强、实证细节不足”。从当前节选看，论文把 \\(O(N^k)\\) 到 \\(O(\\log N)\\) 的下降讲得很清楚，但 \\(O(\\log N)\\) 明确依赖 best case：需要 semantic tree 结构合理、Motivation Planning 真能剪枝、检索命中足够相关。若这些条件不成立，实际成本可能更接近启发式搜索，而非理论上的对数级保证。\n\n【我们的分析推断】数据构造也存在需要核验的潜在泄漏风险。inspirations 直接来自源论文 citations，而 background、hypothesis 和 inspirations 又由同一批论文分解得到；虽然作者设置了 Information Disjointness 与四项自动质量检查，但这些检查本身也依赖模型判断。若 background 中残留 hypothesis 线索，或 citation-derived inspiration 与 target hypothesis 高度重叠，训练可能变成“从泄漏线索复原答案”。\n\n【我们的分析推断】时间切分只留 2025 年 10 月作为 held-out test set，范围较窄。作者称该月晚于所用模型 knowledge cutoff，有助于降低污染，但材料没有展示 contamination audit 的细节，也没有跨年份、跨领域、跨知识库版本泛化结果。对于一篇强调 scalable discovery 的论文，这类 OOD 证据非常关键。\n\n【我们的分析推断】算力与预算公平性也需核验。TOMATO-Star 构造消耗约 38,400 A800 GPU hours，说明数据成本很高；如果 brute-force sampling 或 feedback-driven baselines 未获得匹配的训练/推理预算，比较可能偏向 MOOSE-Star。当前材料没有足够信息判断 baseline 强度与预算对齐程度。\n\n【我们的分析推断】开源是加分项，但 official_code=True、HF 产物和 repo stars 只能说明可获取性，不等于独立复现。论文主张的 test-time scaling 与 complexity wall，需要外部团队在不同模型底座、不同检索库规模、不同领域任务上复现，才能从作者自报结果变成稳健结论。\n\n## 可落地技术点与启发\n\n【我们的分析推断】最直接可复用的工程模式是“Motivation Planning → Inspiration Retrieval → Hypothesis Composition”三段式。对 RSI 和 research Agent 来说，这比让 LLM 一次性输出研究假设更可控：系统可以先明确为什么探索某方向，再从文献或知识库中找可迁移 inspiration，最后把 inspiration 显式写入假设生成过程。\n\n【我们的分析推断】Delta Hypothesis 也是值得借鉴的数据表示。把每个假设拆成 Motivation、Mechanism、Methodology，并让每个 \\(\\Delta h_j\\) 与一个 inspiration 对应，可以显著增强审计能力：模型不仅能给出答案，还能说明“这个改动为什么来、从哪来、怎样实现”。这适合构建带引用链条的研究助手、专利构思系统或实验设计 Agent。\n\n【我们的分析推断】Bounded Composition 对真实检索系统尤其重要。实际业务系统很难保证 RAG 每次命中最优文档，因此训练模型在“近似正确 inspiration”下仍能稳定组合，比只监督完美检索结果更贴近生产环境。这一思路可用于企业知识库问答、方案生成、代码修复建议和自动实验规划。\n\n【论文/作者自报】可直接查看的资源包括官方代码仓库、TOMATO-Star 相关 HF collection，以及论文提供的训练与推理 codebase。材料显示官方代码仓库为 https://github.com/ZonglinY/MOOSE-Star，HF collection 为 https://huggingface.co/collections/ZonglinY/MOOSE-Star。\n\n【我们的分析推断】但需要强调：当前材料没有证明 MOOSE-Star 已经闭环完成“提出假设—执行实验—根据结果更新理论”的完整 RSI 流程。它更像为 hypothesis generation 提供更可训练的检索—组合前端；若用于自动化科学发现系统，仍需外接 experiment harness、verifier、执行环境与失败反馈回路。现阶段最适合复用的是架构模式、数据结构与评测设计思路，而不是把它视为现成的全自动科研系统。\n\n## 来源\n\n- arXiv 原文页面：https://arxiv.org/abs/2603.03756\n- arXiv PDF：https://arxiv.org/pdf/2603.03756.pdf\n- 官方代码仓库：https://github.com/ZonglinY/MOOSE-Star\n- alphaXiv 结构化概览：https://www.alphaxiv.org/abs/2603.03756\n- HuggingFace collection（正文节选给出）：https://huggingface.co/collections/ZonglinY/MOOSE-Star\n- 外部索引信号：Papers with Code（HF 重建版）与 OpenAlex；材料未提供可直接列出的 PwC/OpenAlex URL。\n- OpenReview：材料未提供公开审稿链接，暂无公开审稿记录。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:rsi",
+    "sub:harness",
+    "evidence:A",
+    "Decomposed Sequential Training",
+    "Hierarchical Search",
+    "Motivation Planning",
+    "Bounded Composition",
+    "Test-time Scaling"
+  ],
+  "recommendation": {
+    "total": 71,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 37,
+    "rubric_score": 34,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×5(+4)"
+      },
+      "credibility": {
+        "score": 16,
+        "max": 20,
+        "reason": "正式录用:ICML 2026(+10)；含held-out/OOD或榜单验证(+4)；早期引用(7)(+2)"
+      },
+      "community": {
+        "score": 9,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；社区关注(stars=97,upvotes=90)(+3)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 16,
+        "max": 20,
+        "reason": "将既有分解理论从推理配方推进到训练配方，并加入层次搜索、动机规划与噪声容忍组合，属于关键瓶颈上的非平凡改进。"
+      },
+      "rigor": {
+        "score": 6,
+        "max": 15,
+        "reason": "材料仅覆盖局部正文且缺少具体指标表、基线名称与消融数值，无法核验缩放优势和复杂度收益。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "代码、数据集与HF产物提供复用入口，结构化Delta Hypothesis和检索—组合解耦对RSI/Agent有明确启发。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2603.03756",
+    "title": "MOOSE-Star: Unlocking Tractable Training for Scientific Discovery by Breaking the Complexity Barrier",
+    "authors": [
+      "Zonglin Yang",
+      "Lidong Bing"
+    ],
+    "published": "2026-03-04",
+    "url": "https://arxiv.org/abs/2603.03756",
+    "pdf_url": "https://arxiv.org/pdf/2603.03756.pdf",
+    "code_url": "https://github.com/ZonglinY/MOOSE-Star"
+  }
+}

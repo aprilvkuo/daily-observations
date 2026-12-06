@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2608-26105",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T12:24:55+08:00",
+  "title": "VBVR-Pro：让原生视觉推理可训练可验证",
+  "summary": "VBVR-Pro 用 300 个程序化任务、任务级可验证奖励和受控模态比较，构建可训练可评估的原生视觉推理闭环；当前证据主要来自 arXiv 预印本与局部页面。",
+  "markdown": "# VBVR-Pro：让原生视觉推理可训练可验证\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。VBVR-Pro 试图把“用图像/视频本身作为推理状态”的研究，从零散演示推进为可生成、可评分、可用于 RL 的闭环基础设施；作者声称其在跨基准迁移、奖励可靠性和模态机制上均获得支持，但完整实验细节仍待原文与独立复现核验。\n\n## 核心问题与创新性\n\n**论文/作者自报：** 论文的核心判断是，机器推理长期以 language 为主要 substrate，但许多物理世界任务并不天然语言化：空间变换、时间连续性、object persistence、动态交互等能力，很难仅靠把视觉输入翻译成文字再推理来充分表达。所谓 native visual reasoning，是让模型在解题过程中生成、更新、优化 visual states——例如 images、videos、interleaved text-and-image states——使视觉状态成为推理过程本身的一等公民，而不只是输入或最终渲染结果。\n\n论文指出该方向当前有三个基础设施缺口：第一，已有 benchmark 多为评测集，训练数据不足；大规模合成数据又常偏符号化，迁移性存疑。第二，常见 VLM-as-a-judge 范式适合开放式输出，却容易在精确计数、细粒度空间关系、时间一致性和规则满足上出错。第三，image generation、video generation、interleaved generation 很少在统一任务分布与统一评分协议下被公平比较。\n\n**外部交叉证据：** alphaXiv 结构化概览摘录称，VBVR-Pro 由 300 个 procedural task generators 构成，其中一半来自早期 VBVR 任务修订，一半为新设计任务；这与论文摘要中的“300 procedurally generated tasks”相互印证。\n\n**我们的分析推断：** 这项工作真正的增量不只是“更多视觉推理数据”，而是把三个通常分离的研究环节——任务生成、验证奖励、跨模态机制实验——压缩进一个 closed-loop testbed。它不是单一模型刷榜，而是面向 RSI 式迭代的“环境+奖励+评测+训练接口”组合；创新性主要在系统闭环和验证机制，而非提出一个全新的推理理论。\n\n## 方法与核心机制\n\n**论文/作者自报：** VBVR-Pro 的方法可拆为四层。\n\n1. **Procedural Task Generation。** 每个任务是一个带随机参数的 generator。输入材料提到的随机化参数包括 object count、colors、layout、grid size、scene configuration 等。系统同时生成任务实例、程序化解法和验证所需 metadata。任务覆盖五类 faculty：Perception、Spatiality、Transformation、Abstraction、Knowledge。\n\n2. **Aligned Modalities。** 同一底层任务会生成多种对齐模态，包括 videos、keyframe images、interleaved textual annotations，使 image、video、interleaved 生成器能在同一任务分布下比较，而不是各自在不同 benchmark 上借题发挥。\n\n3. **Verifiable Reward Scorers。** 针对每个任务，系统使用 deterministic、task-specific rules 进行验证，并采用 structured semantic extraction 与 task-grounded verification。论文声称这些 scorer 与 human judgments 达到细粒度对齐，并可作为大规模 multi-task reinforcement learning 的 reward signal。\n\n4. **Controlled Modality Study。** 论文使用 30 多个 image、video、interleaved generators，在相同任务和 scorer 下比较 scale、output format、modality configuration。其诊断包括 nearest-neighbor analyses、same-prompt visual counterfactuals、middle-state intervention、语言推理降级测试等。\n\n**我们的分析推断：** 这套设计的关键不是“生成视频”本身，而是将 visual state 设计成可干预、可评分、可作为 RL reward 的内部状态。对研究系统而言，scorer 与 generator 的耦合程度决定了闭环是否真实：如果 verifier 只检查最终答案，模型可能学会投机；如果 verifier 能检查中间visual states，闭环才更接近“视觉推理训练环境”。\n\n## 实验结果与证据核查\n\n**论文/作者自报：** 摘要和正文节选中出现的主要结果如下：\n\n- 任务规模：VBVR-Pro 包含 300 个 procedurally generated tasks。表 1 给出 VBVR-Pro 的规模为 #Images=3,471,558、#Videos=1,300,500、SFT=1,250,000、RL=50,000、Test=500，并标注支持 Image、Interleaved、Video 三种 modality，Eval 为 Verifiable。\n- 外部迁移：作者声称在七个 held-out visual reasoning benchmarks 上取得一致增益，包括 RISE-Video、V-ReasonBench、RULER-Bench、MME-CoF-Pro、VideoThinkBench、BabyVision、IntelligentVBench，且“often more than 20 percentage points”。\n- 防拟合诊断：作者称 nearest-neighbor analyses 显示 held-out cases 不能由训练样本近邻解释；same-prompt visual counterfactuals 显示模型能响应 fixed instruction 下的 visual state 变化；multi-path exploration 被作为学习可复用视觉操作的证据。\n- Judge 研究：论文系统分析 GPT-5.5、Qwen-3.7-plus、Gemini-3.1-Pro 等 MLLMs as judges，归纳出 numerical imprecision、neglect of fine-grained evidence、misunderstanding of task rules 等失败模式。作者称其 verifiable scorers 在 instance-level arena-style human study 中优于 VLM-based judges。\n- 模态机制：作者称 video generation 在 persistent spatiotemporal state tracking 任务上最强；interleaved generation 是 compute-efficient alternative；image-only generation 较难表达 procedural 或 temporal reasoning。移除或破坏 intermediate visual states 会可预测地降低或重定向最终答案。\n\n**外部交叉证据：** 输入材料给出的多源信号包括：HuggingFace upvotes=72、githubStars=40、models/datasets/spaces=18/4/1；PwC 重建版显示 official_code=True、citations=13、repo_count=2、successor_papers=0；OpenAlex 显示 cited_by=13、venue=arXiv；alphaXiv 显示 citations=11。项目页为 https://video-reason.com/ ，官方代码仓库为 https://github.com/Video-Reason/VBVR-Pro 。\n\n**证据边界：** 当前材料没有提供逐 benchmark 的完整数值表、显著性检验、训练成本、模型规模配置或详细消融数字。因此，上述性能结论应归入“作者自报”，不能当作独立复现结果。外部引用和 HF 热度说明已有一定关注度，但不等于结论已被验证。\n\n## 灌水风险与实验漏洞\n\n**暂无公开审稿记录。** 输入材料显示发表/审稿 Venue 为 arXiv，PwC 也给出 conference=无、award=无；OpenReview 审稿意见并未出现在材料中。\n\n第一，当前解读只基于公开摘要、alphaXiv 概览摘录和 arXiv HTML 正文节选，未通读完整论文与附录。对于“often more than 20 percentage points”“strong agreement with human judgments”“stronger post-RL performance”等关键表述，缺少可逐项核验的数值和统计口径。\n\n第二，benchmark 迁移的说服力取决于held-out 设置是否严格。作者虽声称做了 nearest-neighbor 和 counterfactual 诊断，但材料中未给出距离度量、最近邻分布、人工检查规模与失败案例。程序化生成任务天然存在模板空间，若任务族之间共享过强的视觉规则或指令结构，外部 benchmark 增益可能部分来自 pattern reuse，而非通用视觉推理。\n\n第三，VLM-as-a-judge 比较存在版本与提示敏感性。材料列出 GPT-5.5、Qwen-3.7-plus、Gemini-3.1-Pro，但没有说明 judge prompting、访问时间、温度设置、重试策略和评分聚合方式。若这些条件未充分控制，“VLM judge 不可靠”的结论可能只证明某些 judge 配置不适用，而非整个范式不可行。\n\n第四，verifiable scorer 本身也可能被优化利用。task-specific rules 若覆盖不到所有视觉细节，RL 模型可能学习 scorer shortcut。instance-level human study 是必要补强，但材料中缺少 annotator 数量、一致性指标和分歧解决机制。\n\n第五，跨 generator 比较的公平性尚不能确认。30 多个 image、video、interleaved generators 是否匹配参数量、训练 token/vision compute、采样预算和推理成本，是判断“video 最强、interleaved 更高效”能否成立的关键；当前材料未披露这些信息。\n\n第六，外部引用数 13、successor_papers=0、repo_count=2，并不足以支持独立复现生态已经形成。repo_count=2 只能说明 PwC 侧索引到多个仓库，不能自动等同于两份独立实现。\n\n## 可落地技术点与启发\n\n**论文/作者自报层面：** 可直接复用的资产包括：官方代码仓库、数据、models、scorers；五类视觉能力任务分类；程序化生成对齐多模态样本的流程；面向任务的 verifiable reward scorers；image/video/interleaved 统一比较协议。\n\n**我们的分析推断：** 对 RSI 系统而言，VBVR-Pro 最值得借鉴的是“环境—验证器—奖励—策略”的共同设计：任务 generator 不只是产出题目，还要产出可执行验证逻辑；reward 不依赖泛化 judge，而尽量落到确定性规则；训练过程中保留可被干预的中间状态，方便诊断模型到底使用了哪些视觉轨迹。\n\n对 Agent 系统而言，interleaved generation 的结果提示：复杂视觉任务不应只保留 textual chain of thought，也应允许 agent 把中间图像、局部裁剪、标注图、状态图作为 externalized memory。比如导航、图表推理、界面操作或多步视觉问答中，中间 visual state 可以承担“视觉草稿纸”的角色。\n\n对业务系统而言，可直接迁移的不是完整训练栈，而是评测范式：凡是结果涉及精确计数、位置关系、规则满足或时间一致性，应优先构造 task-grounded verifier，而不是笼统让 VLM judge 打分。若缺少确定性 verifier，再使用 VLM judge，并保留能显示失败模式的实例级人工审计。\n\n对 embodied 与 world-model 方向，video generation 在 persistent spatiotemporal state tracking 上的优势具有直观启发：涉及物体恒存、轨迹延续和动态交互的任务，单帧 image-only 表达可能不足。但材料并未证明从合成视觉任务到真实具身控制的 sim-to-real 迁移，因此这里只能作为架构参考，而非已验证工程结论。\n\n## 来源\n\n- 原文摘要页：https://arxiv.org/abs/2608.26105v2\n- PDF：https://arxiv.org/pdf/2608.26105v2.pdf\n- 官方代码仓库：https://github.com/Video-Reason/VBVR-Pro\n- 项目页：https://video-reason.com/\n- alphaXiv 结构化概览：https://www.alphaxiv.org/abs/2608.26105\n- HuggingFace：输入材料仅给出 upvotes=72、githubStars=40、models/datasets/spaces=18/4/1，未提供 HF 页面 URL。\n- Papers with Code（HF 重建版）：输入材料仅给出 conference=无、award=无、citations=13、official_code=True、repo_count=2、successor_papers=0，未提供页面 URL。\n- OpenAlex：输入材料仅给出 cited_by=13、venue=arXiv，未提供页面 URL。\n- OpenReview：材料未给出公开审稿记录或链接。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:rsi",
+    "sub:harness",
+    "evidence:A",
+    "Procedural Task Generation",
+    "Verifiable Rewards",
+    "Task-Grounded Verification",
+    "Interleaved Generation",
+    "Reinforcement Learning"
+  ],
+  "recommendation": {
+    "total": 78,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 40,
+    "rubric_score": 38,
+    "breakdown": {
+      "reproducibility": {
+        "score": 17,
+        "max": 20,
+        "reason": "官方开源代码(+8)；多仓库/社区实现×2(+5)；HF模型/数据集产物×23(+4)"
+      },
+      "credibility": {
+        "score": 14,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；含held-out/OOD或榜单验证(+4)；已有外部引用(13)(+4)"
+      },
+      "community": {
+        "score": 9,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；社区关注(stars=40,upvotes=72)(+3)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 16,
+        "max": 20,
+        "reason": "将程序化任务空间、可验证奖励与受控模态比较整合成闭环 testbed，属关键瓶颈上的实质性系统增量，但并非已被证明打破既有理论的新范式。"
+      },
+      "rigor": {
+        "score": 9,
+        "max": 15,
+        "reason": "材料显示多基准迁移、人评奖励研究、消融与诊断，但仅局部页面可核验且无公开审稿、独立复现与完整算力披露。"
+      },
+      "practicality": {
+        "score": 13,
+        "max": 15,
+        "reason": "数据、代码、scorer 与评测范式可直接用于 RSI/Agent 的视觉状态推理训练，生成模型算力和模拟到真实迁移仍是门槛。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2608.26105v2",
+    "title": "VBVR-Pro: A Scalable and Verifiable Suite for Native Visual Reasoning",
+    "authors": [
+      "Junxiang Xu",
+      "Ruisi Wang",
+      "Fanyi Pu",
+      "Maijunxian Wang",
+      "Ran Ji",
+      "Tongxi Zhou",
+      "Chenyang Gu",
+      "Jing Zuo",
+      "Hongcan Xiao",
+      "Yimeng Geng",
+      "Wanqi Yin",
+      "Wei Chen"
+    ],
+    "published": "2026-08-26",
+    "url": "https://arxiv.org/abs/2608.26105v2",
+    "pdf_url": "https://arxiv.org/pdf/2608.26105v2.pdf",
+    "code_url": "https://github.com/Video-Reason/VBVR-Pro"
+  }
+}

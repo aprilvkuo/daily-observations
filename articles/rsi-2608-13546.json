@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2608-13546",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T12:53:16+08:00",
+  "title": "Evoke：外部状态与长时监督驱动开放式世界模型",
+  "summary": "Evoke 将持久几何状态外置为相机索引状态库，并用长时 teacher 监督蒸馏三步学生，以有界成本支持长时交互生成。",
+  "markdown": "# Evoke：外部状态与长时监督驱动开放式世界模型\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验；以下将论文/作者自报、外部交叉证据与我们的分析推断分开。Evoke 试图解决交互式世界模型在持久记忆、即时响应和长时一致性之间的冲突，核心主张是把持久几何状态移出 denoiser，并把长时监督能力先做进 teacher，再蒸馏到 three-step student。\n\n## 核心问题与创新性\n\n论文/作者将问题表述为三组相互拉扯的需求：交互式世界模型既要记住已观察场景，又要对用户相机控制与文本指令及时响应，还要在分钟到小时级生成中不漂移。已有做法常把历史帧或 KV cache 放进 denoiser，代价随会话长度增长；窗口化、cache eviction 或 retrieval 虽能控成本，却会丢信息或仍受 denoiser 上下文预算限制。另一方面，低延迟生成通常依赖 few-step distillation，而学生能力被 teacher 的监督范围与条件控制方式限制。\n\n论文/作者自报的增量有两层：其一，用 external, camera-indexed world state bank 保存场景几何，当前视角只检索相关几何状态并渲染为 pixel-space conditioning，使 denoiser 的上下文长度和 positional range 不随会话时长增长；其二，不把 teacher 仅当加速器目标，而是显式设计 teacher 的 supervision horizon 与 conditioning schedule，通过 chunk-wise sparse attention、selected distant frames、linear-attention global state 和 per-chunk text condition，提供长时且可动态改提示的监督。\n\n我们的分析推断：Evoke 的关键不是提出全新的单点算子，而是把 geometry-based conditioning、sparse/linear attention、distribution matching、self-forcing 与 few-step distillation 组织成一套系统范式：持久状态不由生成模型背负，低延迟学生不由短视 teacher 决定。这个重构比单纯扩大上下文或堆算力更接近交互式世界模型的工程瓶颈。\n\n## 方法与核心机制\n\n论文/作者描述的推理过程是一个 bounded recurrent process：\n\n- 每一步生成一个约 1.5 秒的 video chunk，条件包括用户给出的 camera trajectory、可随 chunk 改变的文本条件、有限 local history，以及从 world state bank 按当前相机姿态检索并渲染的几何状态。\n- 世界状态以显式几何形式外置，支持 read、write、eviction；当前实现保留有限时间窗口的几何，因此是“有界成本召回”，不是对所有历史地点的无限记忆。\n- 每个 chunk 复用相同 local positional layout，持久状态通过 camera pose 而不是时间位置访问，避免会话变长后超出训练时的 positional range。\n- teacher 使用 chunk-wise sparse attention：Each chunk 访问 bounded local context、少量 distant frames 和 linear-attention global state，使 attention 增长从 quadratic 降到 linear。\n- teacher 还为每个 chunk 分配独立 text condition，让同一条 rollout 内能出现指令变化和事件控制。\n- 训练侧使用 30 秒 full-window distribution-matching objective，并在 self-forced rollouts 下把长时监督与动态条件能力转移给 three-step、CFG-free student。\n\n论文/作者区分了两类失败：degradation drift 如曝光、饱和度、纹理退化，短窗口内可察觉；content drift 如场景身份、物体外观、空间布局缓慢变化，每个局部窗口都看似合理，只有比较远距离时刻才暴露。Evoke 认为延长 supervision horizon 是暴露 content drift 的必要条件，per-chunk conditioning 则负责 mid-session responsiveness。论文中的 evocation 示例声称，在同一输入图像、相机轨迹和 three-step CFG-free student 下，只在 chunk 2 引入、chunk 4 移除不同文本事件，可让 fireball、hot-air balloon、fireworks 出现和消失，同时保持 castle、jungle、dragon 等锚定结构一致。\n\n## 实验结果与证据核查\n\n论文/作者自报的结果包括：作为 three-step world model，Evoke 在 WBench 上达到 state-of-the-art，并在 VBench-Long 与 VBench-2.0 上保持有竞争力的 visual quality；在单张 H200、384 × 640 分辨率、启用 world state bank 时，每个 1.5 秒 chunk 生成耗时 2.11 秒；Figure 1 展示 7 条连续相机控制下、three-step、无 CFG 的 two-hour rollouts。节选还提到 Sec. 4.2 会报告 long-session evaluation，以及 supervision horizon 与 conditioning granularity 的 ablations，但本次材料未给出对应表格和完整数值。\n\n外部交叉证据显示：Papers with Code（HF 重建版）标注 benchmark 为 WBench（Navigation Split）、official_code=True、repo_count=1、citations=25、successor_papers=0，且 conference=无、award=无；OpenAlex 记录 cited_by=35、venue=arXiv；alphaXiv 记录 citations=24；HuggingFace 信号为 upvotes=66、githubStars=1031、models/datasets/spaces=2/0/2。项目页与官方代码仓库均由材料给出。\n\n我们的分析推断：这些外部信号能说明项目可见度、代码存在性和早期传播，但不能替代独立复现或同行评审。按 1.5/2.11 折算，单卡生成吞吐约为 0.71 倍实时；如果产品要求严格实时交互，还需要材料未提供的缓冲、并行或流式机制。两小时 rollouts 是有价值的能力展示，但抽样帧展示不等于连续指标评估。\n\n## 灌水风险与实验漏洞\n\n以下主要为我们基于材料边界的分析推断：\n\n- 暂无公开审稿记录：材料中 venue 为 arXiv，PwC 显示 conference=无、award=无，也未提供 OpenReview 链接或审稿意见，因此不能把 SOTA 视为经过同行评审确认。\n- 数据不完整：本次抓取仅为 arXiv 官方 HTML 正文节选，缺少 WBench/VBench-Long/VBench-2.0 的具体分数、baseline 列表、评测协议、消融表与算力预算，无法审计“state-of-the-art”和“competitive”的强弱。\n- 长时评估风险：two-hour rollouts 更像演示证据；若没有连续一致性、重访一致性、漂移速率、失效恢复等指标，难以排除挑选片段的可能。\n- “Endless World”的边界：world state bank 当前保留有限几何时间窗，eviction 后旧地点未必能长期精确恢复。因此 endless 更准确地说是“有界成本持续生成”，不是“永久无损记忆”。\n- 几何误差累积：把生成观测提升为场景几何再渲染回当前视角，依赖深度或几何估计质量；错误几何可能随 write 操作进入状态库。材料未给出系统级误差分析。\n- 硬件与成本：2.11 秒/chunk 的数字来自 H200，属于高端卡；材料未说明训练成本、推理成本随状态库规模的变化，也未说明多卡或消费级硬件表现。\n- 独立复现不足：PwC 记录 successor_papers=0，外部引用和 star 数不等同于复现成功。\n\n## 可落地技术点与启发\n\n论文/作者提供的可复用资产包括官方代码仓库、项目页、alphaXiv 页面和 HuggingFace 侧的模型/space 信号。我们的分析认为，最有长期价值的不是某个 benchmark 分数，而是以下架构模式：\n\n- 对 RSI：把长期环境状态从模型上下文转移到可审计、可 eviction 的外部 state bank，适合构建长周期模拟器和可变世界状态。\n- 对 Agent：camera-indexed memory 提示了一种“按任务视角检索状态”的记忆范式，替代把所有历史塞进上下文。\n- 对 embodied world-model：view-aligned geometry rendering 可作为导航、重访、指令注入等工作流的条件接口。\n- 对训练流程：先设计具备长时一致性和动态条件能力的 teacher，再蒸馏到 low-step student，避免学生继承短视监督。\n- 对评测设计：区分 degradation drift 与 content drift，分别设计短窗口统计指标和远距离身份/布局一致性指标，比单一视觉质量分更贴近真实长时交互。\n\n落地门槛也明显：需要几何估计、状态库读写策略、eviction 规则、渲染管线和长时评测体系；若任务要求物理正确性、精确对象身份或严格实时控制，仍需要额外验证。\n\n## 来源\n\n- arXiv 原文页面：https://arxiv.org/abs/2608.13546\n- arXiv PDF：https://arxiv.org/pdf/2608.13546.pdf\n- 官方代码仓库：https://github.com/SII-YuanyangYin/Evoke\n- 项目页：https://evoke-world.github.io/Evoke/\n- alphaXiv：https://www.alphaxiv.org/abs/2608.13546\n- HuggingFace 结构化信号：upvotes=66、githubStars=1031、models/datasets/spaces=2/0/2；材料未提供具体 HF 页面 URL。\n- Papers with Code（HF 重建版）结构化信号：conference=无、award=无、citations=25、official_code=True、repo_count=1、successor_papers=0、benchmark=WBench（Navigation Split）；材料未提供具体 PwC 页面 URL。\n- OpenAlex 结构化信号：cited_by=35、venue=arXiv；材料未提供具体 OpenAlex 页面 URL。\n- OpenReview：材料未提供链接，且未见公开审稿记录。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:embodied",
+    "sub:world-model",
+    "evidence:A",
+    "Camera-Indexed State Bank",
+    "Sparse Attention",
+    "Linear Attention",
+    "Distribution Matching",
+    "Self-Forcing"
+  ],
+  "recommendation": {
+    "total": 70,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 35,
+    "rubric_score": 35,
+    "breakdown": {
+      "reproducibility": {
+        "score": 15,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×4(+4)；公开Benchmark评测(+3)"
+      },
+      "credibility": {
+        "score": 10,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；已有外部引用(35)(+4)"
+      },
+      "community": {
+        "score": 10,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；强社区关注(stars=1031,upvotes=66)(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 16,
+        "max": 20,
+        "reason": "把外部相机索引几何记忆、长时 teacher 设计与 three-step CFG-free 蒸馏组合成有界循环生成范式，但组件多有前序工作。"
+      },
+      "rigor": {
+        "score": 7,
+        "max": 15,
+        "reason": "材料只含局部正文，虽提到 WBench/VBench、消融和两小时 rollout，但缺详细数值、基线、预算且无独立复现或公开审稿。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "代码与项目页公开，状态库和提示调度模式可用于 Agent/具身长时模拟，但需解决几何误差、评测和工程集成成本。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2608.13546",
+    "title": "Alaya-EVOKE: From Linear-Scaling Supervision to Endless World",
+    "authors": [
+      "Yuanyang Yin",
+      "Gongxuan Wang",
+      "Yifan Zhan",
+      "Chuanhao Li",
+      "Kaipeng Zhang",
+      "Feng Zhao"
+    ],
+    "published": "2026-08-13",
+    "url": "https://arxiv.org/abs/2608.13546",
+    "pdf_url": "https://arxiv.org/pdf/2608.13546.pdf",
+    "code_url": "https://github.com/SII-YuanyangYin/Evoke"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2601-05593",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T12:37:28+08:00",
+  "title": "PaCoRe：用并行协同把测试时算力扩到百万token",
+  "summary": "PaCoRe用多轮并行探索、结论压缩与消息传递，在固定上下文下扩展到百万级测试时算力；作者报告8B模型HMMT 2025达94.5%，但预算与独立复现仍是关键边界。",
+  "markdown": "# PaCoRe：用并行协同把测试时算力扩到百万token\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。PaCoRe 试图在固定 context window 下把 TTC 从单条长链推理转向多轮并行协同；作者自报 8B 模型在 HMMT 2025 达到 94.5%，但这一结论依赖近两百万 token 的有效算力预算，且仍待独立复现与完整实验核验。\n\n## 核心问题与创新性\n\n**论文/作者自报：** 当前 LLM 的长程推理受制于固定 context window。传统 Chain-of-Thought 把每个中间状态都塞进同一条不断增长的序列，导致“推理量”与“上下文容量”被强绑定：窗口满了，推理就必须停止。PaCoRe 的核心主张是把 TTC 的主要驱动力从 sequential depth 转向 coordinated breadth——每一轮并行生成大量 reasoning trajectories，再把这些轨迹压缩成 context-bounded messages，传给下一轮继续探索和综合，最终在固定窗口内累积百万级、甚至近两百万 token 的 effective TTC。\n\n**论文/作者自报：** 文章把现有并行推理的弱点称为 Reasoning Solipsism：模型即使收到多条分支的结论，仍可能忽略这些信息、从零开始独立求解，尤其在 code generation、theorem proving 等解结构复杂任务上，简单 majority voting 不足以完成真正的 synthesis。PaCoRe 因此用 outcome-based reinforcement learning 训练模型的 Reasoning Synthesis：审视分支、调和冲突证据，并生成优于任一单轨迹的统一答案。\n\n**我们的分析推断：** 真正的增量不在“并行采样”或“结果聚合”任一单点，而在三件事被闭成一个系统：并行探索提供宽度，消息压缩绕开上下文上限，RL 训练把模型从“看见别人答案”推向“主动综合别人答案”。不过，这些组件本身并非全新；PaCoRe 的新颖性更接近关键瓶颈上的机制化组合与训练目标设计，而不是全新的推理理论。\n\n## 方法与核心机制\n\n**论文/作者自报：PaCoRe 推理流程**可拆为多轮 coordinated reasoning。给定问题 \\(x\\)，第 \\(r\\) 轮继承上一轮的 compact messages \\(M_{r-1}\\)，生成一组并行轨迹：\n\n\\[\n\\omega_r^{(i)} \\sim \\pi_r(\\cdot \\mid P(x, M_{r-1}))\n\\]\n\n其中 \\(P\\) 负责把问题和消息序列化成模型输入。作者实现中，所有轮次复用同一组模型权重。\n\n每一轮包含两个关键阶段：\n\n1. **Synthesis and Parallel Exploration**  \n   模型基于 \\((x, M_{r-1})\\) 并行生成 \\(K_r\\) 条 trajectories。每条 trajectory 包含完整 chain-of-thought 或 reasoning content，以及最终 conclusion。并行生成是 effective TTC 的主要来源。\n\n2. **Message Compaction**  \n   作者用压缩函数 \\(M_r = \\mathcal{C}(\\Omega_r)\\) 处理本轮全部轨迹。实现上是 trajectory-wise extraction：解析每条 \\(\\omega_r^{(i)}\\)，只保留 final conclusion segment 形成 \\(m_r^{(i)}\\)，丢弃中间推理步骤。这样下一轮输入长度约为：\n\n\\[\n|x| + \\sum_i |m_r^{(i)}|\n\\]\n\n   而累计有效计算量为：\n\n\\[\n\\sum_r \\sum_i |\\omega_r^{(i)}|\n\\]\n\n   二者被刻意解耦。\n\n3. **迭代与终止**  \n   前文协调轮数记为 \\(\\hat{R}=R-1\\)，最终轮采用 \\(K_R=1\\) 的退化设置，输出最终 compact message \\(y=m_R^{(1)}\\) 作为答案。\n\n**论文/作者自报：训练流程**把单轮 synthesis 过程实例化为 episodic RL environment。策略模型接收 \\((x,M)\\)，生成 trajectory \\(\\omega\\)，根据抽取出的最终消息正确性获得稀疏 terminal reward \\(R(\\omega)\\in[0,1]\\)。为避免模型靠 majority voting 或随机选择取巧，作者会丢弃 message set 平均准确率超过阈值的训练实例；材料显示训练数据来自 competition-level mathematics 和 coding tasks，并从内部 reasoning-oriented post-trained Qwen3-8B-Base（记为 RLVR-8B）初始化。训练细节包括：24 条消息缓存池、采样 \\(|M|\\sim U(16,24)\\)、strict on-policy PPO、GAE \\(\\lambda=1,\\gamma=1\\)、batch size 16 instances（每实例 64 responses）、最大序列长度 131,072、temperature/top-p 均为 1.0。原文节选在 Stage 1 阈值处方被截断，因此后续训练阶段细节无法核验。\n\n## 实验结果与证据核查\n\n**论文/作者自报：** 主表覆盖 AIME 2025、HMMT 2025、IMO 2025、Apex AnswerBench、LiveCodeBench Challenge、HLE text、HLE Multi。括号列为每问题 TTC，单位是 thousand tokens。Low / Medium / High 配置分别为 \\(\\vec{K}=[4]\\)、\\([16]\\)、\\([32,4]\\)。\n\n| 设置 | HMMT 2025 | LiveCodeBench Challenge | TTC 与备注 |\n|---|---:|---:|---|\n| GPT-5 | 93.2% | 83.5% | HMMT 16k；LiveCodeBench 13k |\n| RLVR-8B | 75.4% | 70.6% | HMMT 48k；LiveCodeBench 34k |\n| PaCoRe-8B medium | 92.9% | 76.7% | HMMT 869k；LiveCodeBench 659k |\n| PaCoRe-8B high | 94.5% | 78.2% | HMMT 1796k；LiveCodeBench 1391k，\\(\\vec{K}=[32,4]\\) |\n\n**论文/作者自报：** 在 AIME 2025 上，PaCoRe-8B high 为 93.7%（1873k），高于 GPT-5 的 93.5%（13k）；IMO 2025 上 PaCoRe-8B high 为 78.4%（2258k）。但在 HLE text 上，PaCoRe-8B high 为 16.0%（1451k），低于 GPT-5 的 26.0%（14k）和 Kimi-K2-Thinking 的 23.9%（29k）；HLE Multi 上 PaCoRe-8B high 为 48.0%（95.3k），仍低于 GPT-5 的 71.1%（5.0k）。因此，“全面超越前沿模型”并不成立；更准确的说法是：在部分竞赛数学任务上，以极高 TTC 达到或超过部分前沿模型。\n\n**论文/作者自报：消融与训练动态。** 图注显示，parallel scaling 比 sequential scaling 更有效；移除 message passing 后，性能随测试时计算增加而下降并受 context length 限制，而标准 PaCoRe 能稳定扩展。图 5 的图注还称，RL 训练提升了 cross-checking 语言特征频率，并使 Emergent Correctness Rate 上升：在输入 messages 全部错误时，模型仍能生成正确答案的概率提高，作者据此论证其超出 majority voting 的 synthesis 能力。\n\n**外部交叉证据：** 输入材料显示 PwC（HF 重建版）记录 conference=ACL 2026、award=无、citations=20、official_code=True、repo_count=1、successor_papers=0，机构为 StepFun，benchmark 字段为 MultiChallenge；OpenAlex 记录 cited_by=19，venue 为 ACL Meeting proceedings；alphaXiv 记录 citations=8；HuggingFace 信号为 upvotes=90、models/datasets/spaces=16/1/114，GitHub stars=341。材料顶部的外部引用数为 20，但不同来源给出 20 / 19 / 8，说明统计口径并不一致。\n\n**我们的分析推断：** 这些外部信号支持“论文已公开、有代码和模型/数据产物、已获 ACL 2026 venue 记录、已有一定关注度”，但不能替代独立复现。尤其是 citations、upvotes、stars 与 benchmark 数值不是同一类证据，不能混同为方法有效性证明。\n\n## 灌水风险与实验漏洞\n\n**我们的分析推断：**\n\n- **算力预算严重不对等。** PaCoRe-8B high 在 HMMT 2025 用 1796k TTC 对比 GPT-5 的 16k，在 LiveCodeBench 用 1391k 对比 GPT-5 的 13k。它证明的是“ enormous TTC 可以被转化为竞赛数学收益”，而不是“以更低成本优于 GPT-5”。若业务关心 latency、API 费用、吞吐或能耗，当前材料不足以支撑性价比结论。\n\n- **标题式结论需要收窄。** 摘要强调数学上超过 GPT-5，但表格显示 LiveCodeBench、HLE text、HLE Multi 仍明显落后 GPT-5；Apex AnswerBench 虽有提升，绝对值仍很低。跨领域“strong improvements”更多是相对 RLVR-8B 和自身 scaling curve，而非对所有前沿模型全面占优。\n\n- **材料内部有小的数值不一致。** 摘要写 GPT-5 HMMT 2025 为 93.2%，引言写 93.3%，表格为 93.2%。这不影响主结论方向，但完整核验应回到 PDF 和附录确认。\n\n- **暂无公开审稿记录。** 外部证据显示 ACL 2026 venue，但输入材料没有 OpenReview 审稿意见；因此无法核查 reviewer 对数据污染、实验公平性、统计显著性或写作边界的质疑。\n\n- **数据污染与时间切分未核验。** 训练使用 competition-level mathematics 和 coding tasks，而评测包含 HMMT 2025、AIME 2025、LiveCodeBench 等时间敏感基准；局部材料未给出完整 contamination check。这里不是说存在泄漏，而是说风险尚未被当前材料排除。\n\n- **Message Compaction 可能牺牲过程信息。** 作者只保留 final conclusion segment。这对短答案数学题有效，但对需要过程证明、可验证中间状态、调试轨迹复用或长程序合成的任务，丢弃 reasoning trace 可能限制泛化。\n\n- **复现门槛高。** 方法依赖大规模并行解码、RL 训练、缓存消息池和结构化抽取；局部材料未见 wall-clock、硬件配置、调度策略和成本分解。开源资源降低了复现门槛，但不等于轻量可用。\n\n## 可落地技术点与启发\n\n**我们的分析推断：**\n\n1. **Agent harness 可直接借鉴“并行探索—压缩消息—下一轮协调”架构。** 多 sub-agent 或多次采样不再只是投票，而是把结论、证据、反例和冲突点压缩成结构化 messages，交给 coordinator 继续推理。这比让所有分支完整拼接进 context 更适合长任务。\n\n2. **训练侧的关键启发是“构造 naive aggregation 失败的数据”。** PaCoRe 主动筛掉 message set 平均准确率过高的样本，迫使策略学习从弱消息、冲突消息甚至错误信息中恢复正解。这一思路可用于 RSI 或 Agent 的 critique/repair 训练。\n\n3. **评测协议值得复用。** 至少应同时报告：parallel scaling vs sequential scaling、with/without message passing、不同 \\(K\\) 配置下的 TTC、以及“输入消息全错但输出正确”的 emergent correctness。这比只报一个 pass@1 更能解释系统是否真的在协调。\n\n4. **工程上应加入动态预算控制。** PaCoRe 的 high 设置成本极高，实际业务更可能采用 gating：简单问题走单轨迹，困难问题才扩大 \\(K\\) 或增加 rounds；同时对 messages 做去重、置信度标注和冲突聚类，减少无效并行。\n\n5. **开源资源有直接复用价值。** 论文作者声称开放 model checkpoints、training data 和 full inference pipeline，材料中也给出官方 GitHub、HF 模型与 HF 训练数据链接。真实落地前仍应核验许可证、数据构成、推理脚本依赖和评测复现步骤。\n\n## 来源\n\n- arXiv 原文页：https://arxiv.org/abs/2601.05593\n- arXiv PDF：https://arxiv.org/pdf/2601.05593.pdf\n- 官方代码仓库：https://github.com/stepfun-ai/PaCoRe\n- alphaXiv 条目：https://www.alphaxiv.org/abs/2601.05593\n- HuggingFace 训练数据：https://huggingface.co/stepfun-ai/PaCoRe-Train-8k\n- HuggingFace 模型：https://huggingface.co/stepfun-ai/PaCoRe-8B\n- 外部交叉信号：输入材料中的 HuggingFace、Papers with Code（HF 重建版）、OpenAlex、alphaXiv 抓取结果；输入材料未提供 OpenReview 或 Papers with Code 可引用 URL，本文不补猜链接。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:ai",
+    "sub:reasoning",
+    "evidence:A",
+    "Parallel Exploration",
+    "Message Passing",
+    "Message Compaction",
+    "Outcome-based RL",
+    "Synthesis Training"
+  ],
+  "recommendation": {
+    "total": 76,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 38,
+    "rubric_score": 38,
+    "breakdown": {
+      "reproducibility": {
+        "score": 15,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×131(+4)；公开Benchmark评测(+3)"
+      },
+      "credibility": {
+        "score": 14,
+        "max": 20,
+        "reason": "正式录用:ACL 2026(+10)；已有外部引用(20)(+4)"
+      },
+      "community": {
+        "score": 9,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；社区关注(stars=341,upvotes=90)(+3)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 16,
+        "max": 20,
+        "reason": "提出固定上下文下多轮并行探索、消息压缩与RL诱导synthesis的闭环机制，虽组件有来源但瓶颈处理有实质增量。"
+      },
+      "rigor": {
+        "score": 10,
+        "max": 15,
+        "reason": "多基准、消融与TTC披露较完整，但仅局部材料、预算不对等且缺独立复现和公开审稿记录。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "开源模型、数据与推理pipeline可复用，适合Agent并行协调，但训练和推理成本门槛高。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2601.05593v1",
+    "title": "PaCoRe: Learning to Scale Test-Time Compute with Parallel Coordinated Reasoning",
+    "authors": [
+      "Jingcheng Hu",
+      "Yinmin Zhang",
+      "Shijie Shang",
+      "Xiaobo Yang",
+      "Yue Peng",
+      "Zhewei Huang",
+      "Hebin Zhou",
+      "Xin Wu",
+      "Jie Cheng",
+      "Fanqi Wan",
+      "Xiangwen Kong",
+      "Chengyuan Yao",
+      "Kaiwen Yan",
+      "Ailin Huang",
+      "Hongyu Zhou",
+      "Qi Han",
+      "Zheng Ge",
+      "Daxin Jiang",
+      "Xiangyu Zhang",
+      "Heung-Yeung Shum"
+    ],
+    "published": "2026-01-09",
+    "url": "https://arxiv.org/abs/2601.05593",
+    "pdf_url": "https://arxiv.org/pdf/2601.05593.pdf",
+    "code_url": "https://github.com/stepfun-ai/PaCoRe"
+  }
+}

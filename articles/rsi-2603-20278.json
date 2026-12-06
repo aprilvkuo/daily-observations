@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2603-20278",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T12:22:31+08:00",
+  "title": "OpenResearcher：长程研究轨迹合成的离线全开放管线",
+  "summary": "解读 OpenResearcher 的离线语料、search/open/find 浏览器原语与长程轨迹合成管线，并核查其开源、引用和实验证据边界。",
+  "markdown": "# OpenResearcher：长程研究轨迹合成的离线全开放管线\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。OpenResearcher 试图把 deep research agent 的训练数据生产从昂贵、不可复现的 live web API 中解耦出来；其最关键自报结果是：离线合成 97K+ 长程轨迹后，30B-A3B 学生在 BrowseComp-Plus 上达到 54.8%，较 base model +34.0 点，但完整实验与公开审稿仍需进一步核验。\n\n## 核心问题与创新性\n\n【论文/作者自报】deep research agent 不只是做一次检索问答，而是要在长程交互中反复 reformulate query、打开文档、定位证据、比较来源，并判断何时停止搜索。材料指出，传统 multi-hop QA 通常需要 2–5 轮检索，而真实 deep research 的轨迹可能包含数十次工具调用，甚至有 100+ tool calls 的长尾样本。\n\n【论文/作者自报】现有路线的主要缺口有三点：第一，Search-R1 等工作生成的交互轮数较短，难以覆盖长程研究；第二，WebExplorer、MiroThinker 等更长的轨迹依赖 Google Search 等 live web API，失败路径也要付费，且搜索环境随时间变化；第三，live web 缺少稳定的 gold-document 标注，难以分析“相关内容是否被检索到、是否被打开、是否真正进入最终答案”。\n\n【我们的分析推断】OpenResearcher 的真实增量不是新模型架构，而是把“数据来源、搜索环境、浏览器动作、教师轨迹生成、学生 SFT、可控分析”打包成一条可复现的数据生产管线。它的核心判断是：deep research 能力的瓶颈不只是 backbone 容量，而是高质量、长程、可审计的 trajectory supervision 很难规模化获得。这个判断并不全新，但作者给出的系统化方案比较完整。\n\n## 方法与核心机制\n\n【论文/作者自报】整体管线由三阶段组成：\n\n1. **问题收集**：从 MiroVerse-v0.1 随机采样 10% 的 QA pairs，约 6K 条，并将答案规范化为简洁、可验证形式。作者认为该数据集中的原始 partial trajectories 不适合直接监督，因为 retrieved evidence 可能不支撑答案、搜索轨迹短或退化、工具使用模式不一致，因此选择从 QA 对重新生成轨迹。\n\n2. **离线语料与搜索引擎构建**：先用一次性 online bootstrapping 收集 gold documents。具体做法是把 question 与 reference answer 拼接成 query，通过 Serper API 检索网页内容，清洗去重后得到约 10K gold documents，用于覆盖 6K QA 的答题证据。随后把 15M 篇 FineWeb 文档，约 10B tokens，与 gold documents 合并；每篇文档用 Qwen3-Embedding-8B 编码，并用 FAISS 建立索引，在本地模拟 web search API。\n\n3. **显式浏览器原语与轨迹合成**：教师模型 GPT-OSS-120B 在离线环境中只使用三个工具：\n   - `search`：返回 top-K 结果的 title、URL、snippet，用于发现候选来源；\n   - `open`：打开 URL 获取全文，模拟点击进入网页；\n   - `find`：在当前打开文档中做精确字符串匹配，用于命名实体、日期、事实短语的定位。\n\n【论文/作者自报】作者把 deep research 形式化为 ReAct-style 轨迹：\n\n`H_T = {(q, s0, Tmeta), (r1, a1, o1), ..., (rT, aT)}`\n\n其中 `r_t` 是推理，`a_t` 是工具调用，`o_t = E(a_t)` 是环境返回的观察。策略满足 `r_t, a_t ~ π(· | H_{t-1})`，直到模型停止调用工具并输出 final answer。\n\n【我们的分析推断】这个形式化本身不是理论创新，但它把研究过程变成可记录、可过滤、可统计的数据对象。真正有价值的是 `search -> open -> find` 的多尺度收缩：先从 15M 文档中找候选，再进入单篇文档，最后定位具体证据。相比“只给 search snippet 让模型直接推理”，这个设计更接近人类 brows ing 行为，也更适合做 failure analysis。\n\n【论文/作者自报】材料节选末尾提示，教师模型在轨迹生成时不直接使用参考答案，但原文在此处被截断，具体防泄漏机制仍需全文核验。作者还声称离线、fully instrumented environment 支持 RQ1–RQ5 分析：trajectory filtering、offline corpus construction、turn budget、tool space design，以及 retrieval success 与 final answer accuracy 的关系。\n\n## 实验结果与证据核查\n\n【论文/作者自报】在 15M 文档离线语料上，OpenResearcher 使用 GPT-OSS-120B 合成超过 97K 条 trajectories，其中包含相当规模的 100+ tool calls 长尾样本。学生模型为 30B-A3B backbone，经 SFT 后在 BrowseComp-Plus 上报告 54.8% accuracy，比 base model 提升 34.0 percentage points。材料还称模型在 BrowseComp、GAIA、xbench-DeepSearch 上保持 competitive，但没有给出这些基准的具体分数。\n\n【论文/作者自报】作者称该管线为 fully open pipeline，并发布 pipeline、synthesized trajectories、model checkpoints 与 offline search environment。材料中给出的官方代码仓库为 GitHub 上的 `TIGER-AI-Lab/OpenResearcher`。\n\n【外部交叉证据】材料记录的外部信号较强，但需要分开看：\n\n- HuggingFace 抓取信号：upvotes=102，关联仓库同上，models/datasets/spaces=2/8/7。\n- PwC 重建版：official_code=True，repo_count=1，successor_papers=0，citations=60；conference=无、award=无。\n- OpenReview：存在页面，venue 记为 COLM 2026 ER Workshop，但 ratings=无公开评分。\n- OpenAlex：cited_by=62，venue 记为 Conference on Empirical Methods in Natural Language Processing (EMNLP)。\n- alphaXiv：citations=59。\n- 输入材料给出的外部引用数为 62。\n\n【我们的分析推断】这些信号说明工作已有较高关注度和明确开源产物，但不能等同于独立复现或正式顶会论文。引用数在 59、60、62 之间存在口径差异；venue 也被不同来源记录为 COLM 2026 ER Workshop 与 EMNLP，需以正式页面核验。另需注意，输入材料给出的发布日期是 2026-03-17，而正文节选页眉出现 “10 Sep 2026”，版本与发布日期元数据存在不一致。\n\n## 灌水风险与实验漏洞\n\n【我们的分析推断】第一类风险是**答案泄漏与语料构建偏置**。gold documents 的检索 query 由 question 与 reference answer 拼接而成，虽然这是为了提高 recall，但从机器学习角度看，reference answer 参与了训练语料选择；材料节选只提示轨迹生成阶段教师不接触参考答案，尚不足以证明整个数据链路完全隔离。若 gold document 的选择高度依赖答案文本，模型可能学到“答案提示后的检索分布”，而非纯问题驱动的研究能力。\n\n【我们的分析推断】第二类风险是**离线到 live web 的迁移边界**。作者用 FineWeb + gold documents 构造固定语料，并声称可迁移到 live-web benchmarks。但本地索引、静态文档集和 FAISS 排序与真实搜索引擎的召回、时效性、去重、排序策略不同。材料中虽然列出 BrowseComp、GAIA、xbench-DeepSearch 为 competitive，却没有具体数值、误差条或成本对照，读者无法判断迁移是否稳定。\n\n【我们的分析推断】第三类风险是**主结果集中且基线披露不足**。材料明确给出的核心数值只有 BrowseComp-Plus 的 54.8% 与 +34.0 点；introduction 提到 outperforming strong proprietary baselines，但未提供对应分数或评测预算。base model 提升幅度很大，但若缺少统一 tool budget、context budget、搜索次数、wall-clock cost 与 API 成本披露，公平性仍需核验。\n\n【外部交叉证据】第四类风险是**同行评审信号不足**。OpenReview 页面显示 venue 为 workshop，ratings=无公开评分；PwC 记录 conference=无、award=无、repo_count=1、successor_papers=0。材料中未见第三方独立复现结果。因此，当前更合理的定位是“高关注度、强开源属性的 workshop/preprint 工作”，而不是已被充分审计的高置信结论。\n\n【我们的分析推断】最后，本文当前抓取范围仅为 arXiv 官方 HTML 正文节选，complete experimental tables、appendix、prompts、trajectory filtering 细节和完整消融并未在材料中展开。因此本文不把上述数值外推为完整实验结论。\n\n## 可落地技术点与启发\n\n【我们的分析推断】最值得复用的是工程架构，而不是某个模型分数。OpenResearcher 提供了一个清晰模式：**一次性在线种子采集 + 大规模静态语料 + 本地 dense retrieval + 显式浏览器动作 + 教师轨迹蒸馏 + 可审计分析**。这对需要可控数据生成的 Agent 系统很有价值，尤其是不能频繁调用商业搜索 API、或需要复现实验环境的团队。\n\n【论文/作者自报】三个浏览器原语 `search`、`open`、`find` 也可直接迁移到 RSI/Agent harness 中：把检索、阅读、证据定位拆开后，系统可以分别统计召回失败、打开错误文档、证据定位失败、推理失败，而不是只看 final answer accuracy。这种 instrumented trajectory design 对 deep search、企业知识库问答、合规审计型助手都很实用。\n\n【我们的分析推断】对业务系统而言，offline corpus 并不意味着完全替代 live web，而是适合作为“可控训练场”和“回归测试场”。实际部署时可采用混合方案：离线语料用于大规模 trajectory synthesis、消融实验和失败分析；线上检索用于时效性问答与真实分布评估。关键是要记录每步 evidence provenance，并监控 gold/supporting document 是否真的进入模型上下文。\n\n【我们的分析推断】对 RSI 研究更长期的启发是：agent 训练数据的质量不应只按答案正确率筛选，还应按检索路径、工具预算、证据覆盖度和冗余搜索比例筛选。材料中提到的 trajectory filtering、turn budget、tool space design 正是这个方向。若开源数据确实包含这些字段，它将比单纯的“问题-答案-轨迹”三元组更有研究价值。\n\n## 来源\n\n- 原文摘要与正文节选：https://arxiv.org/abs/2603.20278v2\n- PDF：https://arxiv.org/pdf/2603.20278v2.pdf\n- 官方代码仓库：https://github.com/TIGER-AI-Lab/OpenResearcher\n- OpenReview 页面：https://openreview.net/forum?id=VF73Kl3j5A\n- alphaXiv 结构化概览：https://www.alphaxiv.org/abs/2603.20278\n- 其他外部交叉证据：输入材料中给出的 HuggingFace、Papers with Code 重建版、OpenAlex 抓取信号；材料未提供这些页面的直接 URL，本文不补全或猜测链接。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:agent",
+    "sub:harness",
+    "evidence:A",
+    "Offline Corpus Bootstrapping",
+    "Dense Retrieval",
+    "Search Open Find",
+    "Teacher Trajectory Synthesis",
+    "Supervised Fine-Tuning"
+  ],
+  "recommendation": {
+    "total": 75,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 41,
+    "rubric_score": 34,
+    "breakdown": {
+      "reproducibility": {
+        "score": 15,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×17(+4)；公开Benchmark评测(+3)"
+      },
+      "credibility": {
+        "score": 16,
+        "max": 20,
+        "reason": "正式录用:COLM 2026 ER Workshop(+10)；高外部引用(62)(+6)"
+      },
+      "community": {
+        "score": 10,
+        "max": 10,
+        "reason": "5个独立平台交叉(+4)；强社区关注(stars=1304,upvotes=102)(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 14,
+        "max": 20,
+        "reason": "把一次性在线种子采集、15M 离线语料与 search/open/find 轨迹合成整合成可复现管线，属于关键瓶颈上的实质性工程方法增量而非新架构。"
+      },
+      "rigor": {
+        "score": 7,
+        "max": 15,
+        "reason": "给出 BrowseComp-Plus 54.8% 与 +34.0 点并提及多项 RQ，但材料仅局部正文、公开评审缺失且 gold 文档构建存在潜在答案泄漏。"
+      },
+      "practicality": {
+        "score": 13,
+        "max": 15,
+        "reason": "代码、轨迹、checkpoint 与离线搜索环境均开放，离线语料加浏览器原语加轨迹分析可直接迁移到 Agent 数据管线。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2603.20278v2",
+    "title": "OpenResearcher: A Fully Open Pipeline for Long-Horizon Deep Research Trajectory Synthesis",
+    "authors": [
+      "Zhuofeng Li",
+      "Dongfu Jiang",
+      "Xueguang Ma",
+      "Haoxiang Zhang",
+      "Ping Nie",
+      "Yuyu Zhang",
+      "Kai Zou",
+      "Jianwen Xie",
+      "Yu Zhang",
+      "Wenhu Chen"
+    ],
+    "published": "2026-03-17",
+    "url": "https://arxiv.org/abs/2603.20278v2",
+    "pdf_url": "https://arxiv.org/pdf/2603.20278v2.pdf",
+    "code_url": "https://github.com/TIGER-AI-Lab/OpenResearcher"
+  }
+}

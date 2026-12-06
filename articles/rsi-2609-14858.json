@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2609-14858",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T12:48:43+08:00",
+  "title": "Dream-RSI：把搜索历史变成可回放世界",
+  "summary": "Dream-RSI 将历史发现树当作可回放世界，离线评估并改进探索策略，再部署回线上；在9任务4域报告效率提升，但完整实验与公开审稿仍待核验。",
+  "markdown": "# Dream-RSI：把搜索历史变成可回放世界\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。Dream-RSI 试图解决 RSI 与 Agent discovery 中最昂贵的元问题：如何改进 exploration policy，而不反复付出长程在线搜索代价；其核心主张是把历史 discovery tree 当作 replay simulator，用离线回放低成本评估候选策略，再部署回线上。证据边界在于：方法机制在材料中描述较具体，且有多源热度与引用信号，但当前抓取仅含 arXiv 官方 HTML 正文节选，不含完整实验表、消融细节与公开审稿评分。\n\n## 核心问题与创新性\n\n**论文/作者自报**：Recursive Self-Improvement（RSI）中的典型循环是：agent 提出候选方案，evaluator 给出反馈，系统把结果用于下一轮。随着搜索空间扩大，探索策略本身决定“从哪个分支继续、是否开启新分支、如何并行、何时停止”，成为效率和效果的关键瓶颈。作者指出两条路线各有缺陷：固定策略无法随搜索规模适应；在线优化 meta-policy 又要面对巨大的 meta-search space 和长程 rollout 的延迟、昂贵反馈。\n\nDream-RSI 的真实增量有三层：  \n1. 把 exploration 显式化、programmable，用一个轻量 orchestration layer 控制 branching、parallelism、stopping，而保持 base agent、evaluator、执行接口不变。  \n2. 把 accumulated discovery history 重新解释为 replay simulator：历史树中每个节点都保存尝试、完整 observation、filesystem snapshot 与 evaluation score。  \n3. 在离线 “dreaming” 阶段让同一个 base agent 生成候选 policy code，在历史树中低成本回放评估，再把改进后的 policy 部署回在线发现，形成 meta-layer RSI loop。\n\n**我们的分析推断**：这项工作的创新不是提出全新的 candidate generator，也不是改进 evaluator，而是把 World Model / model-based RL 中“学环境后想象轨迹”的思路改造成 agent discovery 的元控制机制。相较把历史当 static textual context 或 fine-tuning 数据的前序做法，它把历史记录变成可遍历的状态转移结构。这个定位很清晰：它优化的是“搜索如何分配计算”，不是“单个候选解如何生成”。因此其收益边界也来自这里——如果瓶颈主要在 base agent 的候选质量或 evaluator 失真，Dream-RSI 未必能直接解决。\n\n## 方法与核心机制\n\n**论文/作者自报**：系统交替执行在线探索与离线回放改进。\n\n- **Online Exploration**：当前 policy \\(\\pi_t\\) 驱动固定 discovery agent 构建 discovery tree。树根 \\(r\\) 是初始 workspace；可选节点集合为根节点与所有 leaf nodes。policy 每轮选择一个 batch \\(C \\subseteq A(\\mathcal{T};W)\\)，其中 \\(W\\) 是并行 worker 数。每个 worker 从父节点保存的 workspace 恢复上下文，生成一个 attempt，并由固定 evaluator 打分。最终树 \\(\\mathcal{T}_t\\) 被加入历史 \\(\\mathcal{H}_t\\)。\n\n- **Replay Simulator Construction**：历史 discovery tree 被蒸馏成可复用世界。非根节点有唯一 primary parent；节点保存 generation history、filesystem snapshot 与 score \\(s_v\\)。根分数设为 \\(s_r=0\\)。离线回放时不重新运行 agent/evaluator，而是揭示历史中已经记录的节点结果。\n\n- **Offline Dreaming-based Policy Improvement**：在固定历史 \\(\\mathcal{H}_t\\) 上，构造多个 policy versions \\(\\pi_t^0,\\ldots,\\pi_t^{M-1}\\)，并在每棵历史树、每个 budget preference \\(\\rho \\in \\{0,0.25,0.5,0.75,1\\}\\) 上回放。回放从根节点开始，policy 选择 batch 后，系统确定性地返回已记录 children；终止条件是空选择、达到 \\(K_2\\) 轮，或整棵树被完全揭示。表现最好的 policy 被部署到下一轮在线探索。\n\n**我们的分析推断**：关键设计是把“策略评估”从真实 rollout 变成对已记录树的部分观测遍历。在线阶段负责产生新节点，离线阶段负责在已知世界里重新分配注意力和预算。这种解耦很有工程吸引力，因为它避免为每个新 policy 跑完整在线搜索。但它也带来根本限制：replay simulator 只覆盖 realized search space，无法生成从未执行过的分支结果。一个在新历史之外才有效的策略，在当前回放世界里可能被低估；反之，过度利用已有树的策略可能获得虚高离线分数。材料尚未展示这一 coverage bias 的量化或校正。\n\n## 实验结果与证据核查\n\n**论文/作者自报**：摘要与引言称方法覆盖 9 个任务、4 个领域，并在若干设置中提升 discovery efficiency 或质量。正文中出现的具体自报结果包括：\n\n- 算法工程 / Lasso path solver：作者称优于 sklearn 与 strong baselines，并相较 SimpleTES 最多使用 \\(162\\times\\) 更少 agent calls。  \n- 数学优化：在三个任务中的两个上，作者称匹配或超过 compared baselines 的最佳结果。  \n- GPU kernel engineering / KernelBench：作者称在相近速度下使用 \\(1.79\\times\\)–\\(2.43\\times\\) 更少 generations，或在可比预算下最高提升 \\(2.09\\times\\) kernel performance。  \n- harness optimization：作者称在 Terminal-Bench 2.1 上把 seed harness 提升超过 8 points。  \n- alphaXiv 结构化概览也明确写到结果因任务而异：Dream-RSI 在若干设置减少搜索成本或提升性能，但并未一致超越所有比较方法。\n\n**外部交叉证据**：当前材料提供的外部信号主要是来源可定位性与热度，而非独立复现。OpenReview 链接对应 ICLR 2027 Conference Submission，venue 为提交状态，ratings=无公开评分；没有材料显示录用或获奖。Papers with Code 的 HF 重建版显示 conference=无、award=无、citations=34、official_code=True、repo_count=1、successor_papers=0，并列出 Deepmind、Google、University of Maryland、University of Virginia。OpenAlex 显示 cited_by=45、venue=arXiv；alphaXiv 显示 citations=46；HuggingFace 信号包括 upvotes=144、githubStars=1665、models/datasets/spaces=0/0/1。项目页、PDF 与官方代码仓库均已在材料中给出。\n\n**我们的分析推断**：evidence A 的合理性主要来自“官方正文 + PDF + 代码仓库 + OpenReview + 多个引用索引”可交叉定位，而不是因为结论已经被顶会接收或第三方复现。引用数在预印本阶段可能同时反映话题热度与早期关注，不能替代实验验证；official_code=True 和 repo_count=1 说明有官方代码入口，但材料中没有独立运行报告或复现差异分析。\n\n## 灌水风险与实验漏洞\n\n1. **可核验性不足**：当前只覆盖 arXiv 官方 HTML 正文节选，完整实验表格、随机种子、置信区间、显著性检验和逐任务预算披露都不在材料中。上述 \\(162\\times\\)、\\(1.79\\times\\)–\\(2.43\\times\\)、\\(2.09\\times\\)、8 points 等均是作者自报，暂不能逐项复核。\n\n2. **历史回放覆盖偏差**：**我们的分析推断**：replay simulator 建立在 realized search space 上，只能重放已经发生的代码执行结果。它适合比较“如何走已知树”，但不能严格回答“如果探索一个从未记录的分支会怎样”。若历史树由少数旧 policy 生成，新 policy 的离线排名可能被旧轨迹覆盖度支配。\n\n3. **预算公平性待核验**：方法涉及并行 worker 数 \\(W\\)、在线轮数 \\(K_1\\)、离线回放轮数 \\(K_2\\)、policy 版本数 \\(M\\) 和 budget preference \\(\\rho\\)。这些参数本身也消耗计算。材料未给出完整成本拆分，尤其无法判断 agent calls、generation、evaluator 调用、wall-clock time 是否在同一口径下比较。\n\n4. **消融与 baseline 信息不足**：材料没有展示完整 baseline 列表、去掉 dreaming 的消融、历史树数量对效果的影响、replay worlds 选择策略，或 policy code 搜索预算的敏感性。因此不能排除收益来自更多元搜索预算，而非 replay simulator 本身。\n\n5. **泄漏与过拟合风险**：**我们的分析推断**：需要核验 policy 改进、世界扩充与最终评测之间是否保持隔离。如果同一批历史树既用于生成 policy 又用于汇报收益，可能产生选择偏差；材料只说明在线结果会扩充 simulator pool，但未说明 held-out 评测协议。\n\n6. **公开审稿缺口**：暂无公开审稿评分记录；OpenReview 仅显示提交论坛与 ratings=无公开评分。因此目前不能引用 reviewer 指出的具体 weaknesses，也不能把 ICLR 2027 Submission 视为录用信号。\n\n## 可落地技术点与启发\n\n**我们的分析推断**：Dream-RSI 最值得复用的是架构模式，而不是某个不可迁移的模型权重。\n\n- **Execution-trace ledger**：把每次搜索记录成带 parent pointer、workspace snapshot、observation、score 和成本字段的节点，可让历史从“日志”升级为“可回放环境”。这对 AutoML、prompt/harness tuning、GPU kernel 优化、SWE-agent 任务都适用。\n\n- **Policy / Agent / Evaluator 解耦**：只让 policy code 控制 branching、parallelism、stopping，而固定 base agent 与 evaluator，能降低系统耦合。工程上可把调度策略作为可替换模块，用版本化和回滚机制管理。\n\n- **离线 meta-evaluation**：在多个历史 world 与多个预算偏好上评估候选策略，避免每条策略都跑昂贵在线 rollout。实践时应保留 held-out worlds，并统计“策略生成成本 + 回放成本 + 部署后在线成本”的全链路预算。\n\n- **历史资产化**：在线探索产生的新树持续扩充 replay pool，使搜索日志具有复利价值。对业务系统而言，这把 memory 从文本上下文推进到“可执行决策环境”。\n\n- **落地门槛**：需要稳定 evaluator、可靠快照系统、足够多样的历史轨迹，以及防止 policy 过拟合 replay worlds 的机制。官方代码仓库可用于核对实现，但当前材料没有展示安装、许可证、API 与完整复现脚本细节，因此暂不宜假设开箱即用。\n\n## 来源\n\n- arXiv 原文：https://arxiv.org/abs/2609.14858v2\n- PDF：https://arxiv.org/pdf/2609.14858v2.pdf\n- 官方代码仓库：https://github.com/zhengkid/Dream-RSI\n- OpenReview：https://openreview.net/forum?id=9WcfDMfDue\n- 项目页：https://dream-rsi.com/\n- alphaXiv：https://www.alphaxiv.org/abs/2609.14858\n- HuggingFace / Papers with Code：输入材料给出 upvotes、githubStars、citations、official_code、repo_count、successor_papers 等信号，但未提供可直引页面 URL，故不在这里拼接链接。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:rsi",
+    "sub:harness",
+    "evidence:A",
+    "Replay Simulator",
+    "World Model",
+    "Programmable Exploration",
+    "Off-policy Evaluation",
+    "Discovery Tree"
+  ],
+  "recommendation": {
+    "total": 72,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 36,
+    "rubric_score": 36,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×1(+4)"
+      },
+      "credibility": {
+        "score": 14,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；含held-out/OOD或榜单验证(+4)；已有外部引用(46)(+4)"
+      },
+      "community": {
+        "score": 10,
+        "max": 10,
+        "reason": "5个独立平台交叉(+4)；强社区关注(stars=1665,upvotes=144)(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 16,
+        "max": 20,
+        "reason": "把发现历史形式化为 replay simulator 并闭合 meta-layer RSI 循环，非平凡但明显继承 World Model 与离线评估脉络。"
+      },
+      "rigor": {
+        "score": 8,
+        "max": 15,
+        "reason": "作者报告9任务4域与若干效率数字，但当前仅为局部正文，缺完整表格、消融、预算细项及公开审稿评分。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "日志化发现树、可编程探索层和离线回放评估可直接借鉴，但落地依赖稳定 evaluator、快照系统与足够历史覆盖。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2609.14858v2",
+    "title": "Dream-RSI: Recursive Self-Improvement through Evolving Worlds",
+    "authors": [
+      "Tong Zheng",
+      "Xidong Wu",
+      "Zheng Zhang",
+      "Zhankui He",
+      "Chaoyi Zhang",
+      "Benjamin Coleman",
+      "Ruoqiao Wei",
+      "Di Bai",
+      "Haolin Liu",
+      "Rui Liu",
+      "Xue Wang",
+      "Yue Zhuan"
+    ],
+    "published": "2026-09-14",
+    "url": "https://arxiv.org/abs/2609.14858v2",
+    "pdf_url": "https://arxiv.org/pdf/2609.14858v2.pdf",
+    "code_url": "https://github.com/zhengkid/Dream-RSI"
+  }
+}

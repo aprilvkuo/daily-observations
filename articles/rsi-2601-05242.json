@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2601-05242",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T12:32:53+08:00",
+  "title": "GDPO：拆解多奖励归一化，缓解GRPO信号坍缩",
+  "summary": "论文指出多奖励GRPO先求和再归一化会压缩训练信号，GDPO改为逐奖励归一化后聚合并做batch归一化；交叉信号显示ICML 2026 regular与官方代码，但完整实验和公开审稿仍需核验。",
+  "markdown": "# GDPO：拆解多奖励归一化，缓解GRPO信号坍缩\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。论文/作者自报提出 GDPO 将多奖励 RL 中的 group-wise normalization 从“先求和再归一化”改为“逐 reward 归一化后聚合”，以缓解 GRPO 的 reward signal collapse；外部交叉证据显示其已录用 ICML 2026 regular 且有官方代码，但公开审稿评分缺失，完整实验与独立复现仍需回看全文和代码实验。\n\n## 核心问题与创新性\n\n**论文/作者自报：** 这篇论文瞄准的是 LLM RL 训练里一个正在变普遍、但被默认处理的问题：模型不再只优化 accuracy，而是同时被要求满足 format、length、safety、coherence、code quality 等多类偏好，因此 RL pipeline 开始引入多个 reward。既有工作多把精力放在 reward design 上，并直接使用 GRPO 处理多 reward，但作者认为这种“默认迁移”缺少适用性检验。\n\n**论文/作者自报：** GRPO 的核心做法是对同一 prompt 的一组 rollout 得到 group-relative advantage。多 reward 场景下，常见实现是先把所有 reward 相加，再对 total reward 做 group-wise normalization。作者指出，这个 sum-then-normalize 过程会压缩训练信号：不同 reward 组合即使语义上不同，也可能在归一化后落到相同 advantage。论文将其称为 **reward signal collapse**。\n\n一个关键例子是：在两个 binary reward、两个 rollout 的设定下，忽略顺序后有 6 种 total reward 对，但 GRPO 只产生 2 类 advantage group。`(0,1)`、`(0,2)`、`(1,2)` 都映射到 `(-0.7071, 0.7071)`，而 `(0,0)`、`(1,1)`、`(2,2)` 都映射到 `(0,0)`。作者认为，`(0,2)` 理应比 `(0,1)` 给出更强学习信号，因为其中一个 rollout 同时满足两个 reward，而另一个只满足一个；GRPO 的归一化方式抹平了这种差异。\n\n**论文/作者自报：** 作者还比较了 Dr.GRPO 和 DeepSeek-v3.2 中“去掉标准差归一化”的变体。该变体在简单例子里能让 `(0,1)` 与 `(0,2)` 不再相同，但论文 Figure 3 声称，随着 rollout 数或 reward 数增加，它保留的 distinct advantage groups 仍有限，且实验中没有带来更好的收敛或下游表现。\n\n**我们的分析推断：** 这篇工作的真实增量不是一个全新 RL 范式，而是对 GRPO advantage 估计层的结构性修正：它把多目标优化中最容易被总分压扁的区分度重新展开。相对“调 reward 权重”“去掉 std”这类工程修补，GDPO 的变化更靠近算法信号生成机制，因此创新性属于关键瓶颈上的实质性改进。\n\n## 方法与核心机制\n\n**论文/作者自报：** GRPO 在多 reward 下的原始流程可概括为：\n\n\\[\nr_{\\text{sum}}^{(i,j)}=r_1^{(i,j)}+\\cdots+r_n^{(i,j)}\n\\]\n\n\\[\nA_{\\text{sum}}^{(i,j)}=\\frac{r_{\\text{sum}}^{(i,j)}-\\mathrm{mean}\\{r_{\\text{sum}}^{(i,1)},\\ldots,r_{\\text{sum}}^{(i,G)}\\}}{\\mathrm{std}\\{r_{\\text{sum}}^{(i,1)},\\ldots,r_{\\text{sum}}^{(i,G)}\\}}\n\\]\n\n也就是先把第 \\(j\\) 个 rollout 的 \\(n\\) 个 reward 相加，再在同一问题的 rollout group 内做标准化。\n\n**论文/作者自报：** GDPO 的第一步是 decoupled group-wise normalization：对每个 reward 分别计算 group-relative normalized advantage：\n\n\\[\nA_k^{(i,j)}=\\frac{r_k^{(i,j)}-\\mathrm{mean}\\{r_k^{(i,1)},\\ldots,r_k^{(i,G)}\\}}{\\mathrm{std}\\{r_k^{(i,1)},\\ldots,r_k^{(i,G)}\\}}\n\\]\n\n其中 \\(k=1,\\ldots,n\\)。随后再把各 reward 的 normalized advantage 相加：\n\n\\[\nA_{\\text{sum}}^{(i,j)}=A_1^{(i,j)}+\\cdots+A_n^{(i,j)}\n\\]\n\n**论文/作者自报：** GDPO 还加了 batch-wise advantage normalization：\n\n\\[\n\\hat{A}_{\\text{sum}}^{(i,j)}=\\frac{A_{\\text{sum}}^{(i,j)}-\\mathrm{mean}\\{A_{\\text{sum}}^{(i',j')}\\}}{\\mathrm{std}\\{A_{\\text{sum}}^{(i',j')}\\}+\\epsilon}\n\\]\n\n其中统计范围覆盖 batch 中的 prompt 与 rollout。作者称该步骤用于保证最终 advantage 的数值尺度不会随 reward 数量增加而放大，并提升训练稳定性；正文节选还称，附录 A 中去掉这一步偶发收敛失败，但完整附录不在本次材料中。\n\n**我们的分析推断：** 这个设计可以理解为“在 advantage 层做逐维度 z-score，再做加权聚合与全局标准化”。它保留每个 reward 在 group 内的相对差异，使 format 达成、length 约束、correctness 等维度不会因为 total reward 的粗粒度相加而互相遮蔽。但它也意味着 reward 权重的效果会被标准化过程重塑：原始 reward scale 与最终 advantage scale 不再是简单线性关系，工程上必须重新校准 reward weight 和 priority。\n\n## 实验结果与证据核查\n\n**论文/作者自报：** 实验覆盖三类任务：tool calling、math reasoning、coding reasoning。评价指标包括 correctness metrics（accuracy、bug ratio）与 constraint adherence metrics（format、length）。论文摘要与引言反复声称，在所有设置中 GDPO 均优于 GRPO，表现为更好的收敛和下游表现。\n\n**论文/作者自报：** 在 tool calling 上，Figure 1(b) 给出 Qwen2.5-Instruct-1.5B 的五轮运行中位数与 IQR reward curves，称 GDPO 在 correctness 与 format reward score 上均收敛到高于 GRPO 的水平。当前材料没有给出具体终点数值，因此不能量化提升幅度。\n\n**论文/作者自报：** 在 math reasoning 上，引言给出当前材料中最明确的数值：训练 DeepSeek-R1-1.5B 和 Qwen3-4B-Instruct 时，GDPO 在 AIME 上相对 GRPO 分别带来最高 6.3% 和 2.3% 的 accuracy 提升，同时保持更多回答较短。这里的“up to”说明是最好情形，不代表所有 prompt、所有 run 的平均提升。\n\n**论文/作者自报：** 在 coding reasoning 上，材料提到 code pass rate 与 bug ratio 作为指标，但没有给出具体数值、基线表格或显著性分析。正文节选还提到 Figure 5 中 GRPO 的 correctness reward 在约 400 步后下降，将其作为部分 training collapse 的证据，但当前材料没有提供完整曲线细节。\n\n**外部交叉证据：**\n\n- Venue 方面，OpenReview 给出 ICML 2026 regular，PwC 重建版给出 conference=ICML 2026，OpenAlex 给出 venue=International Conference on Machine Learning，三条信号方向上一致。\n- 代码方面，官方仓库为 `https://github.com/NVlabs/GDPO`；PwC 信号显示 official_code=True、repo_count=1；HF 信号给出 githubStars=521、HF upvotes=235、models/datasets/spaces=7/0/5，并列出项目页 `https://nvlabs.github.io/GDPO/`。\n- 引用方面，输入材料给出外部引用数 277；OpenAlex cited_by=277，PwC citations=254，alphaXiv citations=252。不同数据库口径不同，引用数本身也不能等同于独立复现或方法正确性。\n- 审稿方面，OpenReview 页面给出 ratings=无公开评分；PwC 显示 award=无、successor_papers=0。当前材料没有显示具体 reviewer weaknesses。\n\n**我们的分析推断：** 外部信号能证明论文有一定社区关注、官方代码和顶会录用信号，但尚不能替代独立复现。尤其是 citation 数、GitHub stars、HF upvotes 都更像热度指标，而不是实验可靠性的直接证据。\n\n## 灌水风险与实验漏洞\n\n**我们的分析推断：** 最大限制是证据边界：当前抓取范围只是 arXiv 官方 HTML 正文节选，且方法部分在 batch-wise normalization 后中断，完整实验表、附录、超参数、reward 权重、group size、训练预算、随机种子方差都未完整核验。因此，对“across all settings consistently outperforms GRPO”只能视为作者自报结论。\n\n**我们的分析推断：** 当前可见的对比基线主要是 GRPO，以及 GRPO without standard deviation normalization。论文引言提到 DAPO、Reinforce++-Baseline、PPO 等相关算法，但本次材料没有显示 GDPO 与这些更广基线的公平比较。如果目标是声明多 reward RL 的通用替代方案，还需要更完整的 baseline 矩阵。\n\n**我们的分析推断：** 任务覆盖 tool calling、math reasoning、coding reasoning，说明作者做了跨任务验证，但这不等于 OOD 泛化。当前材料没有显示未见域、不同模型规模、不同 reward 组合冲突强度下的系统测试，也没有显示算力预算对齐。若 GDPO 引入额外 batch 统计或改变 advantage 尺度，理论上会影响有效学习率与收敛速度，因此需要预算对齐实验来排除“归一化尺度变化带来的隐性调参优势”。\n\n**我们的分析推断：** 当前材料没有显示数据泄漏证据，因此不能指控泄漏；但同样没有足够细节排除。例如 AIME 提升是否来自额外数学数据、reward hack 防护、采样预算差异，都需要全文和代码核验。\n\n**外部交叉证据：** OpenReview 无公开评分，意味着本次无法引用审稿人提出的具体 weaknesses；PwC 显示 successor_papers=0，说明在给定材料中也没有看到后续工作跟随或独立验证。\n\n## 可落地技术点与启发\n\n**论文/作者自报：** 摘要列出 HF-TRL、verl、Nemo-RL 的实现入口，并给出官方代码仓库与项目页。对工程团队而言，最直接的复用点是把原有“sum rewards then normalize”的 advantage 计算替换为“逐 reward group normalize → sum normalized advantages → batch normalize”。\n\n**我们的分析推断：** 该改动适合以插件形式放进 RL 训练框架，尤其适用于多目标 LLM 训练：例如 tool calling 中同时优化调用正确性与格式合规，数学任务中同时优化 accuracy 与 length，代码任务中同时优化 pass rate 与 bug ratio。它不要求改变环境接口，也不要求重新设计策略网络，落地摩擦相对低。\n\n**我们的分析推断：** 对 RSI / reward system 方向的启发是，多 reward 训练不应只看 reward scalar 总和，而要检查 advantage 层的可分辨性。若不同偏好组合被压缩到同一 training signal，优化器实际上无法学习“更好的组合为什么更好”。因此，把 distinct advantage groups、per-reward reward curves、reward conflict 情况纳入训练诊断，是比单纯看 total reward 更细的 verifier / reward design 思路。\n\n**我们的分析推断：** 对 Agent 系统而言，GDPO 的价值在于同时约束任务完成度与过程规范，例如工具调用格式、响应长度、安全约束、代码可运行性。但它不是端到端 Agent 框架，也不会替代 memory、planning 或 tool orchestration；更准确的定位是多目标训练信号层组件。\n\n**我们的分析推断：** 工程实现时需要特别处理 group 内某个 reward 方差为 0 的情况：当前节选中的逐 reward normalization 公式没有显示稳定项，而 batch normalization 公式有 \\(+\\epsilon\\)。此外，reward weight 应在 decoupled normalization 后重新标定，否则“高优先级 reward”可能被标准化削弱或被其他 reward 的方差结构间接放大。对具身系统而言，本文没有相关实验，暂以概念参考为主。\n\n## 来源\n\n- 原文：https://arxiv.org/abs/2601.05242\n- PDF：https://arxiv.org/pdf/2601.05242.pdf\n- 官方代码仓库：https://github.com/NVlabs/GDPO\n- 项目页：https://nvlabs.github.io/GDPO/\n- OpenReview：https://openreview.net/forum?id=Y1rHxA58If\n- alphaXiv：https://www.alphaxiv.org/abs/2601.05242\n- HuggingFace / PwC / OpenAlex：本次输入仅给出结构化交叉核验数值，未提供可引用 URL，故不补充或猜测链接。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:rsi",
+    "sub:model",
+    "evidence:A",
+    "GRPO",
+    "Group-wise Normalization",
+    "Advantage Normalization",
+    "Multi-reward RL",
+    "Policy Optimization"
+  ],
+  "recommendation": {
+    "total": 73,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 38,
+    "rubric_score": 35,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×12(+4)"
+      },
+      "credibility": {
+        "score": 16,
+        "max": 20,
+        "reason": "正式录用:ICML 2026 regular(+10)；高外部引用(277)(+6)"
+      },
+      "community": {
+        "score": 10,
+        "max": 10,
+        "reason": "5个独立平台交叉(+4)；强社区关注(stars=521,upvotes=235)(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 14,
+        "max": 20,
+        "reason": "把多奖励advantage从先加后归一化改为逐reward归一化后聚合，针对GRPO信号坍缩有清晰非平凡增量，但不是全新训练范式。"
+      },
+      "rigor": {
+        "score": 8,
+        "max": 15,
+        "reason": "材料显示跨三类任务和官方代码，且有ICML录用信号，但当前仅基于局部正文，完整消融、预算对齐、显著性与独立复现无法核验。"
+      },
+      "practicality": {
+        "score": 13,
+        "max": 15,
+        "reason": "算法集中在advantage计算层，官方代码与多框架实现线索明确，容易嵌入多目标LLM和Agent训练，但收益仍依赖reward设计与权重重标定。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2601.05242v1",
+    "title": "GDPO: Group reward-Decoupled Normalization Policy Optimization for Multi-reward RL Optimization",
+    "authors": [
+      "Shih-Yang Liu",
+      "Xin Dong",
+      "Ximing Lu",
+      "Shizhe Diao",
+      "Peter Belcak",
+      "Mingjie Liu",
+      "Min-Hung Chen",
+      "Hongxu Yin",
+      "Yu-Chiang Frank Wang",
+      "Kwang-Ting Cheng",
+      "Yejin Choi",
+      "Jan Kautz",
+      "Pavlo Molchanov"
+    ],
+    "published": "2026-01-08",
+    "url": "https://arxiv.org/abs/2601.05242",
+    "pdf_url": "https://arxiv.org/pdf/2601.05242.pdf",
+    "code_url": "https://github.com/NVlabs/GDPO"
+  }
+}

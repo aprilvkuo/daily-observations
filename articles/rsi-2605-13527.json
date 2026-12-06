@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2605-13527",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T12:35:59+08:00",
+  "title": "MMSkills：把视觉证据写进可复用技能包",
+  "summary": "提出状态条件化的多模态技能包与分支加载机制，把文本过程、状态卡和关键帧绑定用于视觉决策；当前材料缺完整实验数值。",
+  "markdown": "# MMSkills：把视觉证据写进可复用技能包\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。MMSkills 试图把 visual agent 的“技能”从文本步骤扩展为状态条件化的 multimodal procedural knowledge；作者自报在 GUI 与游戏任务上改善多类模型，但当前材料未给出具体成绩、消融与成本数据。\n\n## 核心问题与创新性\n\n【论文/作者自报】现有 agent skill 多以 textual prompts、executable code、execution graphs 或 learned routines 表示，前提是任务状态能被语言充分抽象。这对纯文本环境有效，但对依赖屏幕像素、窗口状态、游戏画面变化的 visual agent 不足：agent 可能“知道该做什么”，却不知道何时画面已经满足条件、某个点击是否生效、当前是“进行中”还是“已完成”。\n\n作者将这一缺口表述为 multimodal procedural knowledge：可复用经验不只包括操作序列，还必须绑定“何时使用/何时不用”、哪些 visible cues 值得检查、如何验证 progress、failure 或 completion。论文明确强调，MMSkills 不是“文本技能后面附几张截图”，而是把 procedure、decision conditions 和 visual evidence 组成一个可复用的状态条件单元。\n\n【我们的分析推断】它的真实增量位于“纯文本技能”和“原始示范回放”之间：文本技能便于泛化但缺少视觉状态判别力；完整 trajectory/demonstration 保留上下文但冗长、实例特定、难迁移。MMSkills 试图把这个中间层形式化，并通过运行时机制限制截图证据对主 agent 的干扰，这是其最有价值的概念贡献。\n\n## 方法与核心机制\n\n【论文/作者自报】每个 MMSkill 被定义为一个紧凑包：\n\n`M = (D, P, S, K)`\n\n- `D`：descriptor，高层文本摘要，用于任务级召回和判断相关性。\n- `P`：procedure，可复用的自然语言操作过程。\n- `S`：runtime state cards，每个决策点对应一个状态卡。\n- `K`：与状态卡对齐的 multi-view keyframes。\n\n状态卡 `S_j` 包含 `when_to_use`、`when_not_to_use`、`visible_cues`、`verification_cue` 和 `available_views`。关键帧视图集合包括 `full_frame`、`focus_crop`、可选的 `before` 与 `after`。论文将 text-only skill 视为退化形式 `(D, P, ∅, ∅)`，而 MMSkills 通过状态卡和关键帧把技能变成可判断适用性与验证结果的视觉决策单元。\n\n生成侧，作者提出 agentic trajectory-to-skill Generator，输入是 public non-evaluation trajectories，输出 domain skill library。流程分五阶段：\n\n1. **Phase 0: embed + cluster**：嵌入 task instructions 和 trajectory metadata，形成语义聚焦的 workflow clusters。\n2. **Phase 1: cluster-level skill planning**：LLM-based agent 提出 atomic skills，包含 workflow boundaries、completion conditions 和 covered task ids。\n3. **Phase 2: skill merging**：对 cluster 级计划去重、合并、泛化，并拒绝过宽的 umbrella skills。\n4. **Phase 3: text-first drafting**：不读图片，先起草 descriptor、textual procedure 和 planned state cards。\n5. **Phase 4: image grounding + audit**：读取选定关键帧，定位 focus regions，构造 multi-view bundles，并用 meta-skill-guided auditing 审计最终包。\n\n视觉 grounding 策略被描述为保守：只在状态识别、转移比较或完成验证确有必要时加入视图，目标不是重放示范，而是保存 diagnostic states。\n\n推理侧，作者提出 branch loading。主 agent 在 episode 开始前根据 instruction 和 compact skill descriptors 预召回候选集 `C_I`。执行时可直接行动，也可打开临时 branch 调用某个 skill：\n\n`G_t = Branch(O_t, H_t, M_t)`\n\nbranch 返回结构化 guidance：\n\n`G_t = (applicable, subgoal, plan, do_not_do, verify)`\n\n主轨迹接收的是压缩后的 decision support，而不是完整技能包和大量参考图。这样一来，可执行 action grounding 仍绑定 live observation，技能截图主要承担对齐与验证作用。\n\n【我们的分析推断】这本质上是对 multimodal evidence 的 progressive disclosure：把“读技能材料、对齐当前画面、判断适用性”的昂贵步骤隔离到临时分支，减少主上下文污染和参考截图锚定。但 branch 本身的质量高度依赖状态卡是否准确、关键帧是否覆盖关键视觉变化，错误状态卡可能把偏差以更隐蔽的方式注入主 agent。\n\n## 实验结果与证据核查\n\n【论文/作者自报】摘要和引言声称，实验覆盖 GUI 与 game-based visual-agent benchmarks，包括 `OSWorld`、`macOSWorld`、`VAB-Minecraft`（来自 `VisualAgentBench`）和 `Super-Mario`（来自 `LMGame-Bench`）。对比条件包括 no-skill 与 text-only skill，模型覆盖 frontier 和 smaller multimodal agents。作者结论是 MMSkills consistently improve performance，说明 external multimodal procedural knowledge 能补充模型内部先验。\n\n需要强调：当前输入材料没有提供任何具体成功率、得分、显著性检验、完整消融表或成本数据，因此这里不能复述为“在某基准上涨多少”。\n\n| 陈述类型 | 材料中的真实信号 | 解读边界 |\n|---|---|---|\n| 论文/作者自报 | 多 benchmark、多模型家族、对比 no-skill 与 text-only skill，声称一致提升 | 缺具体数值、消融、方差与 token/image 成本 |\n| 外部交叉证据 | HuggingFace upvotes=98，githubStars=38，datasets=1；PwC 重建版记 conference=NeurIPS 2026、citations=23、official_code=True、repo_count=1；OpenAlex cited_by=29；alphaXiv citations=27 | 引用和热度不等于独立复现；不同来源引用口径不一致 |\n| 我们的分析推断 | 覆盖 GUI 与游戏任务，说明作者试图验证跨环境泛化；branch loading 直接针对上下文膨胀与截图锚定 | 需完整论文确认是否做了强基线和公平预算对齐 |\n\n【外部交叉证据】材料给出的机构为 Shanghai Jiao Tong University、Southeast University 和 Xiaohongshu；官方代码仓库存在，且 PwC 重建版标记 `official_code=True`。另有 HuggingFace dataset 产物与两个项目页链接。Venue 信号并不完全一致：输入与 PwC 指向 NeurIPS 2026，但 OpenAlex venue 记为 arXiv；当前材料没有提供 OpenReview 审稿记录或审稿意见。\n\n## 灌水风险与实验漏洞\n\n- **完整实验不可核验**：当前只拿到 arXiv 官方 HTML 正文节选，方法部分较完整，但实验结果部分缺失。作者自报的“提升”需要完整论文中的数值表、消融和显著性数据支撑。\n- **数据泄漏风险仍需检查**：作者声称 Generator 使用 public non-evaluation trajectories，并与 evaluation tasks 分离。但当前材料无法核验 cluster、merge、关键帧选择和基准任务之间是否做了严格去重或近邻排除。若公开轨迹与 OSWorld 等评测任务高度相似，技能库可能变成隐性记忆库。\n- **成本披露缺口**：branch loading 在主轨迹中减少上下文压力，但临时分支可能带来额外视觉调用、检索、token 和延迟。材料没有给出计算预算对齐，无法判断性能提升是否来自更多推理资源。\n- **视觉锚定只被机制性缓解，未被量化证明**：论文指出直接插入参考截图会让主 agent over-anchor，但当前没有看到“错误锚定率”“错误 applicability 判断率”等指标来证明 branch loading 确实解决该问题。\n- **泛化边界尚窄**：GUI 和游戏是 visual agent 中的重要场景，但不等于真实业务系统、长时程桌面流程或具身控制。跨应用版本变化、动态界面、权限弹窗、网络失败等复杂状态未在材料中呈现。\n- **暂无公开审稿记录**：材料未提供 OpenReview 链接或 reviewer weaknesses。NeurIPS 2026 与引用数只能作为外部信号，不能替代同行评审质量判断。\n\n## 可落地技术点与启发\n\n- **技能包 schema 可直接借鉴**：把技能拆成 descriptor、procedure、state cards 和 keyframes，比单一 prompt 更适合工程化维护。状态卡中显式写入 `when_not_to_use` 和 `verify`，能降低错误复用和静默失败。\n- **text-first drafting + visual grounding 是成本友好范式**：先用文本低成本归纳流程，再只对关键状态补图，比为每个步骤保存截图更可扩展，也更适合大规模历史轨迹挖掘。\n- **branch loading 对 Agent harness 很有价值**：可把它实现为一个独立的视觉审查器或 skill-grounding worker：读取 live screen 与候选 keyframes，输出 applicability、subgoal、plan、do_not_do、verify，再交给主 agent 执行。\n- **对 RSI / Agent 系统的启发**：可复用知识不应只是“经验文本”，而应包含适用条件、反例条件与验证标准。这使技能更新更像可审计模块，减少 agent 在自我改进时把过时经验误用到新状态。\n- **对业务自动化的启发**：GUI/RPA、软件测试、数据录入等场景可从历史操作轨迹中 mining 高频 workflow，并为弹窗、表格状态、按钮可用性等关键视觉状态建立检查点。\n- **对具身系统的启发**：state cards 思路可迁移到机器人或世界模型场景中，但当前材料没有 embodied 实验。若要落地，还需要把 visible cues 扩展为多传感器观测，并加入安全约束与不可逆动作门禁。\n\n## 来源\n\n- 原文：arXiv 官方摘要页 — [https://arxiv.org/abs/2605.13527](https://arxiv.org/abs/2605.13527)\n- PDF：[https://arxiv.org/pdf/2605.13527.pdf](https://arxiv.org/pdf/2605.13527.pdf)\n- 官方代码仓库：[https://github.com/zkangning/MMSkills_for_Visual_Agents](https://github.com/zkangning/MMSkills_for_Visual_Agents)\n- alphaXiv 结构化概览：[https://www.alphaxiv.org/abs/2605.13527](https://www.alphaxiv.org/abs/2605.13527)\n- 项目页（交叉信号给出）：[https://deepexperience.github.io/MMSkills/](https://deepexperience.github.io/MMSkills/)\n- 论文正文节选给出的 Website：[https://zkangning.github.io/MMSkills_for_Visual_Agents/](https://zkangning.github.io/MMSkills_for_Visual_Agents/)\n- HF Skill Source（原文给出）：`huggingface.co/datasets/zhangkangning/mmskills`\n- HuggingFace 交叉信号：upvotes=98，githubStars=38，models/datasets/spaces=0/1/0\n- Papers with Code（HF 重建版信号；材料未提供具体 URL）：conference=NeurIPS 2026，award=无，citations=23，official_code=True，repo_count=1，successor_papers=0\n- OpenAlex（材料未提供具体 URL）：cited_by=29，venue=arXiv\n- OpenReview：输入材料未提供链接，且暂无公开审稿记录可核验\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:agent",
+    "sub:harness",
+    "evidence:A",
+    "Skill Library",
+    "State Cards",
+    "Multi-view Keyframes",
+    "Branch Loading",
+    "Trajectory-to-Skill Generation"
+  ],
+  "recommendation": {
+    "total": 74,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 38,
+    "rubric_score": 36,
+    "breakdown": {
+      "reproducibility": {
+        "score": 15,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×1(+4)；公开Benchmark评测(+3)"
+      },
+      "credibility": {
+        "score": 14,
+        "max": 20,
+        "reason": "正式录用:NeurIPS 2026(+10)；已有外部引用(29)(+4)"
+      },
+      "community": {
+        "score": 9,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；社区关注(stars=38,upvotes=98)(+3)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 16,
+        "max": 20,
+        "reason": "提出多模态程序性知识表示、state cards 与 branch loading，针对视觉 agent 的技能适用性和验证瓶颈给出非平凡机制。"
+      },
+      "rigor": {
+        "score": 8,
+        "max": 15,
+        "reason": "作者自报覆盖多个 benchmark 和基线，但当前材料未给具体成绩、消融、成本与显著性数据，轨迹隔离仍待核验。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "官方代码、技能源数据与清晰 schema 支持在 Agent harness 中复用，但跨环境和具身落地仍需额外验证。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2605.13527",
+    "title": "MMSkills: Towards Multimodal Skills for General Visual Agents",
+    "authors": [
+      "Kangning Zhang",
+      "Shuai Shao",
+      "Qingyao Li",
+      "Jianghao Lin",
+      "Lingyue Fu",
+      "Shijian Wang",
+      "Wenxiang Jiao",
+      "Yuan Lu",
+      "Weiwen Liu",
+      "Weinan Zhang",
+      "Yong Yu"
+    ],
+    "published": "2026-05-14",
+    "url": "https://arxiv.org/abs/2605.13527",
+    "pdf_url": "https://arxiv.org/pdf/2605.13527.pdf",
+    "code_url": "https://github.com/zkangning/MMSkills_for_Visual_Agents"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2601-18137",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T12:34:54+08:00",
+  "title": "DeepPlanning：把长程规划变成可验证约束评测",
+  "summary": "DeepPlanning 用离线沙箱、分层任务生成与规则检查器评测长程 Agent 规划，暴露主动取数、局部约束和全局优化缺口；本文仅基于局部材料。",
+  "markdown": "# DeepPlanning：把长程规划变成可验证约束评测\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。DeepPlanning 针对长程 Agent 规划中“局部步骤会做、全局约束难管”的缺口，提出以离线沙箱、分层任务生成和规则检查器为核心的评测基准；其最关键结论来自论文自报与局部外部信号，完整成绩表和消融仍需查全文确认。\n\n## 核心问题与创新性\n\n**论文/作者自报：** 现有 Agent 评测正在从短程工具调用转向长程、用户中心任务，但很多 benchmark 仍主要考察单步或局部约束推理，例如按设施筛酒店、修改某段航班等。这类能力必要，却不足以代表真实规划：旅行和购物这类任务通常同时受总时间、累计预算、跨子任务依赖、环境状态和隐式限制共同约束，失败往往发生在全局一致性，而非单个动作。\n\n论文把长程 Agent 规划能力拆成三类：\n\n1. **Proactive Information Acquisition**：主动从环境中查询缺失状态，而不是凭空生成计划。\n2. **Local Constrained Reasoning**：处理子任务内的显式/隐式约束，例如酒店偏好、景点开放时间、商品规格。\n3. **Global Constrained Optimization**：在时间、空间、预算和购物车总价等全局边界下优化整体方案。\n\n**我们的分析推断：** DeepPlanning 的主要创新不是提出新的 Agent 架构或训练算法，而是把“长程规划评测”做得更可验证：用自包含离线 sandbox 控制环境，用工具 API 强制信息获取，用规则检查器替代 LLM 主观打分，并通过任务生成流程制造“唯一最优解”。这相比依赖开放网页、人工偏好或粗粒度成功率的评测，更能稳定复现；但也更接近一个受控优化题，而非完全开放世界规划。\n\n## 方法与核心机制\n\n**论文/作者自报：** DeepPlanning 包含两个领域：\n\n| 领域 | 任务与工具 | 输出与约束 |\n|---|---|---|\n| Travel Planning | 120 个任务，中英双语；7 个子数据库，9 个 API；平均每任务 7,708 条记录 | 多日行程，分钟级 schedule，含交通、住宿、餐饮、景点、逐项成本与预算汇总 |\n| Shopping Planning | 120 个英文任务；3 个子数据库，15 个 API；平均每任务 171 条记录 | 结构化 JSON 购物车，需满足商品属性、尺码、配送、优惠券和总预算约束 |\n\n整体执行链路是：用户 query → Agent 迭代调用 Python toolkit/API → 收集环境状态 → 输出结构化计划 → 代码化评分。Travel Planning 中，自然语言行程会先由 Qwen-Plus-2507 解析为预定义结构，再做规则评分。\n\n任务生成采用三阶段 pipeline：\n\n1. **Database and Toolbox Design**  \n   Travel 数据来自公开 API，如 Fliggy、Amap、Web Search，覆盖价格、时刻表、地理坐标、评分等字段；Shopping 数据为合成商品数据，便于控制价格、库存、月销量、评分和促销细节。工具被设计为层级式，鼓励多步查询。\n\n2. **Layered Task Generation**  \n   先从数据库生成基础骨架：旅行任务的出发地、目的地、日期；购物任务的一组主题商品。随后注入个性化约束，例如“推荐附近评分最高餐厅”“航班晚于 7 点出发”“商品评分高于 4.7”“总消费高于 4500 元”。再注入环境约束，例如景点闭馆、航班余票有限、优惠券叠加后反而使更高价购物车总价最低。论文称生成后会调整候选数据，使每个任务恰好存在一个最优解。\n\n3. **Manual Quality Control**  \n   人工复核 LLM 生成的用户表述和完整任务，检查语言自然性、逻辑清晰性与解的可达性。\n\n**论文/作者自报：** Travel Planning 的评分包含 Commonsense Score、Personalized Score、Composite Score 和 Case Accuracy。Commonsense Score 覆盖 8 个维度、21 个检查点，包括路线一致性、sandbox 合规、行程结构、时间可行性、营业时间、时长合理性、成本计算准确性和活动多样性；每个维度只有在全部子检查点通过时得 1/8。Personalized Score 要求所有用户约束均被满足才得 1，否则为 0；Composite Score 是二者平均。材料在 Case Accuracy 的定义处截断，因此本文不展开其完整计算方式。\n\n**我们的分析推断：** 这个设计把长程规划压力集中在三个容易暴露 Agent 缺陷的位置：是否会漏查关键 API、是否能发现隐式环境约束、是否能在最终答案前进行全局一致性检查。它尤其适合检验“局部看起来合理、整体不可执行”的错误类型。\n\n## 实验结果与证据核查\n\n**论文/作者自报：** 摘要和引言称，前沿 agentic LLM 在 DeepPlanning 上仍表现吃力；错误分析指出三类问题：长程规划中可能漏掉必要工具调用；隐式环境约束比显式用户要求更难发现；Agent 缺少稳健的全局一致性检查和回溯能力。摘要还称，可靠的显式推理模式和 parallel tool use 有助于取得更好的 effectiveness-efficiency trade-off。\n\n但必须强调：**输入材料没有给出具体模型名称、基线得分、排名、成本预算或消融数值**。因此本文不列任何基准成绩，也不判断哪个模型最优。\n\n**外部交叉证据：**\n\n- arXiv 记录显示 arXiv ID 为 2601.18137，日期为 2026-01-26；OpenAlex 信号显示 cited_by=65，venue 为 ACL 会议 proceedings 相关记录。\n- PwC/HF 重建版信号显示 conference=ACL 2026、award=无、citations=55、official_code=True、repo_count=1、successor_papers=0。\n- alphaXiv 页面信号显示 citations=62。\n- HuggingFace 相关信号显示 upvotes=36、githubStars=17308、models/datasets/spaces=0/9/1；官方代码仓库指向 QwenLM/Qwen-Agent，官方项目页也已公开。\n- 材料中未见独立复现结果；repo_count=1 和 successor_papers=0 说明可核验实现生态仍较有限。引用数和 star 数只能说明关注度，不等同于实验正确性或可复现性。\n\n**我们的分析推断：** ACL 2026 录用信号、官方代码仓库和项目页增强了来源可信度；但完整实验表、checker 细节和复现实验未包含在当前材料中，所以“长程规划普遍困难”的结论目前只能作为论文自报结论引用，不能作为独立验证事实。\n\n## 灌水风险与实验漏洞\n\n**暂无公开审稿记录：** 输入材料未提供 OpenReview 链接或审稿意见，因此无法引用外部审稿人指出的 weaknesses。ACL 2026 的 venue 信号不等于已核验的公开审稿内容。\n\n**论文/作者自报的实验边界：** 由于正文节选在 Task Evaluation 处截断，完整 baseline、主实验、消融、成本披露、错误分布和统计显著性均无法核验。摘要中关于 explicit reasoning 和 parallel tool use 的判断，目前没有可检查的数值支撑。\n\n**我们的分析推断：** 主要风险包括：\n\n1. **解析误差风险**：Travel Planning 使用 Qwen-Plus-2507 将自然语言行程解析为结构格式。若解析失败或改变语义，规则评分可能低估真实计划质量；材料未给出解析器准确率或鲁棒性检查。\n2. **唯一最优解的生态效度风险**：自动调整候选以保证唯一最优解有利于可验证性，但现实规划常有多解、偏好权衡和信息不完整。该 benchmark 可能更偏向“约束满足 + 组合优化”，而非开放式人类规划。\n3. **合成数据风险**：Shopping Planning 数据为合成，便于控制优惠券和预算规则，但商品分布、用户偏好和真实电商噪声可能被简化。\n4. **领域覆盖有限**：只覆盖旅行和购物，且 Shopping 仅英文；对 RSI、具身控制、软件 Agent 等长程任务的迁移价值需要另做验证。\n5. **效率比较不可核验**：摘要强调 effectiveness-efficiency trade-off，但材料未披露工具调用数、token 成本、时延或并行调用预算，无法判断比较是否公平。\n6. **外部信号不是复现**：高 star、引用数和 HF 产物说明关注度，但不构成独立复现；PwC/HF 重建版信号也并非完整第三方实验报告。\n\n## 可落地技术点与启发\n\n**可直接借鉴的工程模式：**\n\n- **Offline Sandbox + 专用工具集**：把评测环境封装为自包含数据库和 Python API，可减少外部网页波动，方便回归测试。\n- **分层约束注入**：先生成任务骨架，再加入个性化约束和环境约束，可用于构造更难、更可控的 Agent 测试集。\n- **Verifiable Constraints**：将用户需求和常识要求转成代码检查点，减少 LLM-as-judge 的主观性。\n- **结构化中间表示**：要求 Agent 输出 JSON 购物车或结构化行程，便于后续 verifier、审计和失败定位。\n- **长程错误 taxonomy**：把失败拆成漏查工具、隐式约束漏检、全局一致性不足和缺少回溯，适合作为 Agent trace 分析框架。\n\n**对 RSI / Agent / 业务系统的启发：**  \n对 Agent 系统而言，DeepPlanning 的价值在于把“最终答案是否看起来合理”转成“每个约束是否可执行、可追踪、可验证”。业务中可复用到差旅审批、采购组合优化、供应链排程等场景：工具调用日志作为状态证据，规则检查器作为提交前 verifier，失败类型反哺 planner 的回溯策略。对 RSI 而言，本文不提供真实物理执行或训练机制，暂以评测与验证框架的概念参考为主；若要迁移到具身场景，还需补充物理状态估计、可执行性检查和安全约束。\n\n## 来源\n\n- 原文/摘要：https://arxiv.org/abs/2601.18137\n- PDF：https://arxiv.org/pdf/2601.18137.pdf\n- 官方代码仓库：https://github.com/QwenLM/Qwen-Agent\n- 官方项目页：https://qwenlm.github.io/Qwen-Agent/en/benchmarks/deepplanning/\n- alphaXiv 结构化概览：https://www.alphaxiv.org/abs/2601.18137\n- 外部交叉信号（输入材料提供，未拼接新链接）：HuggingFace upvotes=36、githubStars=17308、models/datasets/spaces=0/9/1；PwC/HF 重建版 conference=ACL 2026、citations=55、official_code=True；OpenAlex cited_by=65。材料未提供 OpenReview 审稿链接。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:agent",
+    "sub:eval",
+    "evidence:A",
+    "Offline Sandbox",
+    "Layered Task Generation",
+    "Constraint Injection",
+    "Verifiable Constraints",
+    "Rule-based Checker"
+  ],
+  "recommendation": {
+    "total": 71,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 38,
+    "rubric_score": 33,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×10(+4)"
+      },
+      "credibility": {
+        "score": 16,
+        "max": 20,
+        "reason": "正式录用:ACL 2026(+10)；高外部引用(65)(+6)"
+      },
+      "community": {
+        "score": 10,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；强社区关注(stars=17308,upvotes=36)(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 14,
+        "max": 20,
+        "reason": "在长程Agent规划评测中把离线沙箱、分层约束生成和唯一最优解验证组合成较完整的基准设计，但非新训练范式。"
+      },
+      "rigor": {
+        "score": 7,
+        "max": 15,
+        "reason": "有规则评分、人工质控和ACL/代码等外部信号，但当前材料截断且缺少可核验成绩表、消融与独立复现。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "离线sandbox、约束注入和代码化verifier对Agent评测与业务规划系统有清晰的复用价值。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2601.18137v1",
+    "title": "DeepPlanning: Benchmarking Long-Horizon Agentic Planning with Verifiable Constraints",
+    "authors": [
+      "Yinger Zhang",
+      "Shutong Jiang",
+      "Renhao Li",
+      "Jianhong Tu",
+      "Yang Su",
+      "Lianghao Deng",
+      "Xudong Guo",
+      "Chenxu Lv",
+      "Junyang Lin"
+    ],
+    "published": "2026-01-26",
+    "url": "https://arxiv.org/abs/2601.18137",
+    "pdf_url": "https://arxiv.org/pdf/2601.18137.pdf",
+    "code_url": "https://github.com/QwenLM/Qwen-Agent"
+  }
+}

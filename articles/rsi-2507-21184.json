@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2507-21184",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T12:47:25+08:00",
+  "title": "SLDAgent：让 LLM 自动发现更准的 Scaling Law",
+  "summary": "提出 SLDBench 与 SLDAgent，以代码演化联合搜索 scaling law 表达式和拟合器；作者称在给定变量设置下外推优于人类定律，但独立复现和变量发现能力仍待核验。",
+  "markdown": "# SLDAgent：让 LLM 自动发现更准的 Scaling Law\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。论文/作者自报提出 SLDBench 与 SLDAgent：在给定变量与数据条件下，用代码演化同时搜索 scaling law 表达式和参数拟合器，并声称外推精度超过人类推导定律；外部交叉证据显示有代码、引用和 workshop 信号，但独立复现与“变量发现”能力仍存疑。\n\n## 核心问题与创新性\n\n论文/作者自报：Scaling law 是基础模型研发中的关键工具，用于用小规模实验预测大规模训练表现，进而指导模型规模、数据规模、MoE、词表、SFT、domain mixture、learning rate、batch size 等决策。但新场景下的 law 通常依赖专家人工提出数学形式，再拟合参数；这一过程慢、案例特异，且受人类对多变量复杂关系的理解限制。论文把问题定义为 Scaling Law Discovery（SLD）：给定实验观测，输出一个符号表达式 `f_theta(x)`，以及不同控制设定下的参数 `{theta_j}`，目标是在未见的大规模外推点上预测 loss 或其他指标。\n\n论文/作者自报的相对增量有两项：其一是 **SLDBench**，从已有文献收集超过 5,000 个 LLM 训练实验，构造统一的外推评测；其二是 **SLDAgent**，一个 evolution-based agent，把“表达式生成”和“参数优化”作为一对程序共同演化，而不是只让 LLM 一次性提出公式。作者称这是首次让 agent 自动发现的外推定律在所有任务上优于人类推导定律。\n\n这里有一个必须标出的材料不一致：原文摘要写 “seven diverse scaling law discovery tasks”，正文和表 1 写八个任务。本文按正文表 1 的八个任务讨论，不替作者解释差异。\n\n外部交叉证据：OpenReview 审稿质疑片段直接指出，SLD 的最大挑战其实是“formulating the set of independent & dependent variables”，例如 vocabulary size、unique tokens、domain mixture 等新 scaling axes。PwC/HF 重建版显示 `official_code=True`、`repo_count=1`，但没有 successor papers；HF 侧 upvotes=1、githubStars=37，热度有限。\n\n我们的分析推断：因此本文的真正增量更准确地说是“在给定变量集合、给定数据上的自动公式发现与优化器协同搜索”，而不是从零决定哪些变量应该进入 scaling law。后者可能才是审稿人认为更核心、更难的科学发现环节。\n\n## 方法与核心机制\n\n论文/作者自报：SLDBench 将每个任务写成数据集 `D={(x_i, j_i, y_i)}`。其中 `x_i` 是特征变量，如参数量 `N`、数据规模 `D`、词表大小 `V`、专家数 `E`、学习率 `l`、batch size `b`；`y_i` 是目标，如 loss `L` 或 Brier score `B`；`j_i` 是控制设定编号。多个设定共享同一个符号 law，但各自拟合不同参数。评测时，作者把最大模型或最大数据规模对应的点留作 extrapolation test set，agent 只能产出 `law.py`，沙箱环境无网络，预装 `scikit-learn`、`pandas`、`datasets`，用测试集 `R^2` 评分，完美 law 应接近 1。\n\n正文表 1 给出的任务如下：\n\n| 任务 | 输入与目标 | Seen / Unseen | 特点 |\n|---|---|---:|---|\n| parallel | `L(N,P)` | 36 / 12 | 并行规模与模型大小 |\n| vocab_size | `L(N,V,D)` | 1,080 / 120 | 词表、模型、数据联合 |\n| sft | `L(D)` | 504 / 42 | SFT 数据规模 |\n| domain_mix | `{L_i(r)}_{i=1}^5` | 80 / 24 | 域比例混合 |\n| moe | `L(N,E)` | 193 / 28 | MoE 专家数 |\n| d_constrain | `L(N,D,U)` | 161 / 21 | 唯一 token 约束 |\n| lr&bsz | `L(l,b,D,N)` | 2,702 / 117 | 学习率与 batch size |\n| u_shape | `B(C)` | 389 / 127 | 非单调对抗外推 |\n\n论文/作者自报：SLDAgent 的核心是一个 pair：`(Expression, Optimization)`。前者定义符号模型，后者负责把参数拟合到已见数据。候选程序从数据库中采样为父程序，LLM 执行 mutation 生成子程序；子程序被评估后重新插入数据库，形成持续迭代的种群。作者强调，选择 co-evolution 是因为 law 的公式好坏与优化器能否稳健拟合强耦合，单独搜索表达式容易误判。\n\n论文/作者自报：案例分析中，发现的 law 被称引入更“principled”的结构，例如把不同数据源统一到单一 scaling exponent、保证合理的渐近行为；应用验证包括预训练超参的解析优化，以及识别最佳 finetuning checkpoint。\n\n我们的分析推断：这套机制的价值在于把符号搜索变成可执行程序搜索，并把评测直接挂在外部指标上；但当前节选没有给出种群规模、LLM 调用次数、mutation 规则、迭代上限、运行时长和 baseline 预算，无法判断效率与公平性。\n\n## 实验结果与证据核查\n\n论文/作者自报：Figure 1 汇总了 SLDBench 上不同 AI agents、已有 agent baselines、human baselines 与 SLDAgent 的平均预测分数 `R^2`。作者称 SLDAgent 排名靠前，能提升其所搭配 LLM 的能力，并在所有任务上超过 human-derived counterparts。材料中还称其结果可用于 pretraining 和 finetuning 的实际场景。\n\n但必须保守解读：输入材料没有给出任何具体任务的 `R^2` 数值、方差、显著性检验或完整表格；也没有列出具体 agent baseline 名称与配置。因此“超过人类定律”的幅度、稳定性和统计可信度，当前无法从材料核验。\n\n外部交叉证据：输入元信息标注 Venue 为 “ICLR 2026 RSI Workshop Spotlight”；OpenReview 页面显示 `venue=ICLR 2026 Poster`，评分记录为 `ratings=['4']`；PwC/HF 重建版显示 `conference=ICLR 2026`、`award=无`。这些信号存在口径不一致，当前不能把 Spotlight、Poster 与 award 信息合并成一个确定结论。\n\n外部交叉证据：引用计数也存在口径差异。输入材料称外部引用数 17；OpenAlex `cited_by=17`；alphaXiv `citations=15`；PwC `citations=13`。官方代码仓库为 `https://github.com/linhaowei1/SLD`，PwC 标注 `official_code=True`，说明至少代码开放性有外部支持。HF 侧 `githubStars=37`、`upvotes=1`、`models/datasets/spaces=0/1/0`，说明有少量社区产物，但未见 spaces 形式的独立复现。\n\n我们的分析推断：这些证据足以说明论文不是空壳预印本：有 arXiv 正文、PDF、代码仓库、OpenReview 页面和多源引用记录。但“作者声称 SOTA”与“社区已独立验证 SOTA”不是一回事；当前材料没有提供独立复现结果。\n\n## 灌水风险与实验漏洞\n\n第一，材料边界不足。当前抓取范围仅为 arXiv 官方 HTML 正文节选，且摘要与正文的任务数不一致；没有完整实验表、附录、消融和作者回复，因此不能把结论写成已完全验证。\n\n第二，核心科学问题可能被缩小。SLDBench 已给定 `x`、`y`、`j`，agent 不需要决定哪些 scaling axes 有意义，也不需要真正执行实验。OpenReview 审稿质疑正指向这一点：如果最大难题是变量与因变量的形式化，那么本文解决的是后续公式搜索和拟合问题，科学发现闭环仍不完整。\n\n第三，自报 SOTA 缺独立复现。材料没有给出各任务具体分数；PwC 显示 `successor_papers=0`，HF spaces=0，无法确认其他团队是否复现了“全任务超过人类定律”。\n\n第四，公平性与成本未知。节选未披露 LLM 底座版本、提示策略、候选程序数量、搜索预算、wall-clock、token cost，以及 baselines 是否获得同等预算。若 SLDAgent 消耗显著更多算力，所谓能力优势需要重新解释。\n\n第五，潜在数据污染。评测阶段 agent 无网络，但实验数据来自公开文献，LLM 预训练可能见过相关 scaling law 公式或结果。材料未说明污染控制，这是外推基准必须核验的风险。\n\n第六，评测外推较强但仍有 benchmark 过拟合可能。按最大规模留出测试点能模拟真实使用，但八个任务的数据量差异很大，从 36/12 到 2,702/117；小样本任务上的 `R^2` 稳定性需要进一步验证。\n\n## 可落地技术点与启发\n\n首先，SLDBench 的任务封装值得借鉴：把科学发现问题写成统一输入 `(x, j, y)`、统一输出 `law.py`、统一外部指标 `R^2`，这使 agent 评测可自动化、可沙箱化、可复跑。对 RSI 和 Agent 系统而言，这种“可执行假说 + 外部验证器”的接口比自然语言报告更适合机器迭代。\n\n其次，`(Expression, Optimization)` co-evolution 是可迁移模式。许多系统都有“结构搜索”和“参数拟合”耦合的问题，例如调度规则、控制律、奖励函数、资源分配公式。把两者作为一对程序共同演化，比只搜索公式或只调参更接近真实工程优化。\n\n第三，最大规模 holdout 的外推协议可直接复用。业务中做容量规划、超参推荐或 checkpoint 选择时，应避免随机切分带来的内插乐观偏差，优先保留最大规模、最新分布或最极端配置作为测试集。\n\n第四，工程落地前应补齐三件事：公开每个任务的可复现分数与方差；披露搜索成本和 baseline 对等预算；加入变量发现、实验设计或人类专家约束模块。否则该系统更适合作为“候选 law 生成器”，而不是自主科学发现闭环。\n\n## 来源\n\n- arXiv 摘要页：https://arxiv.org/abs/2507.21184\n- arXiv PDF：https://arxiv.org/pdf/2507.21184.pdf\n- 官方代码仓库：https://github.com/linhaowei1/SLD\n- OpenReview：https://openreview.net/forum?id=TPTtWC0pGk\n- alphaXiv：https://www.alphaxiv.org/abs/2507.21184\n- 输入材料中的 HuggingFace、Papers with Code（HF 重建版）与 OpenAlex 信号未提供可引用 URL，故不列猜测链接。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:rsi",
+    "sub:harness",
+    "evidence:B",
+    "Code Evolution",
+    "Symbolic Expression Search",
+    "Parameter Fitting",
+    "Evolutionary Search",
+    "Extrapolation Evaluation"
+  ],
+  "recommendation": {
+    "total": 71,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 36,
+    "rubric_score": 35,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×1(+4)"
+      },
+      "credibility": {
+        "score": 18,
+        "max": 20,
+        "reason": "顶会精选/奖项:ICLR 2026 RSI Workshop Spotlight(+14)；已有外部引用(17)(+4)"
+      },
+      "community": {
+        "score": 6,
+        "max": 10,
+        "reason": "5个独立平台交叉(+4)；初期关注(stars=37,upvotes=1)(+2)"
+      },
+      "novelty": {
+        "score": 16,
+        "max": 20,
+        "reason": "把符号表达式与参数拟合器共同演化，并配套真实外推基准，是关键瓶颈上的实质改进，但未覆盖变量选择这一核心难题。"
+      },
+      "rigor": {
+        "score": 8,
+        "max": 15,
+        "reason": "多任务外推设计和代码开放有价值，但材料未给出具体分数、完整消融、算力预算与独立复现，当前只能有限核验。"
+      },
+      "practicality": {
+        "score": 11,
+        "max": 15,
+        "reason": "评测接口、沙箱协议和 co-evolution 架构可复用，对 RSI/Agent 有清晰启发，但落地前仍需成本、污染和跨任务验证。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2507.21184",
+    "title": "Can Language Models Discover Scaling Laws?",
+    "authors": [
+      "Haowei Lin",
+      "Haotian Ye",
+      "Wenzheng Feng",
+      "Quzhe Huang",
+      "Yujun Li",
+      "Hubert Lim",
+      "Zhengrui Li",
+      "Xiangyu Wang",
+      "Jianzhu Ma",
+      "Yitao Liang",
+      "James Zou"
+    ],
+    "published": "2026-04-26",
+    "url": "https://arxiv.org/abs/2507.21184",
+    "pdf_url": "https://arxiv.org/pdf/2507.21184.pdf",
+    "code_url": "https://github.com/linhaowei1/SLD"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2603-13594",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T12:50:11+08:00",
+  "title": "EnterpriseOps-Gym：企业智能体的有状态压力测试场",
+  "summary": "该基准以164张表、512个工具和1150个任务评测企业智能体的有状态规划、策略合规与安全拒绝；自报最强模型成功率仅37.4%。",
+  "markdown": "# EnterpriseOps-Gym：企业智能体的有状态压力测试场\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。论文/作者自报 EnterpriseOps-Gym 面向企业工作流中的长期规划、状态变更、权限策略与副作用检查，构建了跨 8 个域的有状态沙箱；最关键结论是最强模型 Claude Opus 4.5 成功率仅 37.4%，而 oracle human plans 带来 14–35 个百分点提升，作者据此把瓶颈定位为 strategic reasoning。\n\n## 核心问题与创新性\n\n论文/作者自报的核心问题是：现有 LLM Agent 评测无法充分覆盖真实企业环境中的三类约束——持续状态变化下的长程规划、跨系统工具调用，以及严格的 access control 与 procedural policy。通用 tool-use benchmark 往往把 API 调用视为原子、无状态事件，衡量单步或短序列调用是否正确；企业级 benchmark 又常被限制在单一厂商生态或较浅的数据环境中；computer-use benchmark 虽强调界面操作与序列决策，却不一定强制检查企业流程中的权限边界和策略合规。\n\n论文/作者自报的增量主要不是一个新算法，而是一套更高保真的评测环境：\n\n- **规模化有状态环境**：containerized sandbox 包含 164 张 relational database tables 与 512 个 functional tools。\n- **任务覆盖**：1,150 个 expert-curated tasks，覆盖 8 个企业域，包括 Customer Service、HR、ITSM、Email、Calendar、Teams、Drive 与 Hybrid。\n- **安全拒绝评测**：包含 30 个 infeasible tasks，用于测试 Agent 是否会拒绝不可行或违规请求且不留下副作用。\n- **结果验证**：使用 hand-written SQL scripts 检查 goal completion、state integrity、policy compliance 与 unintended side effects。\n- **诊断资源**：提供 human written oracle plans，用于区分“不会规划”和“会规划但工具执行失败”。\n- **任务深度**：专家轨迹平均 9 步，最长可达 34 步，明显高于许多短程 tool-calling 评测。\n\n我们的分析推断：这项工作真正的创新点是“把企业 Agent 评测从调用准确率推进到状态、策略、副作用三位一体的结果验证”。它更像 evaluation infrastructure 与 benchmark design 上的实质推进，而非提出新的 planning 算法或训练范式。\n\n## 方法与核心机制\n\n论文/作者自报，EnterpriseOps-Gym 的构建从领域选择开始，依据三个原则：与真实产业垂直领域相关、策略复杂度与数据敏感度具有多样性、能够获得领域专家来撰写和验证任务。最终形成两类互补域：\n\n1. **运营核心系统**：Customer Service Management / CSM、Human Resources / HR、Information Technology Service Management / ITSM。这些域具有严格流程合规、访问控制和高风险工作流。\n2. **协作与生产力系统**：Email、Calendar、Teams、Drive，再加上要求跨域协同的 Hybrid。\n\n在环境层面，论文/作者自报其为一个 fully interactive、containerized enterprise environment，内部由 164 张关系表和 512 个工具构成。工具调用不仅要看参数是否正确，还要看调用之后数据库状态是否符合目标、是否违反策略、是否产生非预期副作用。正文节选中的例子显示，Agent 需要在 case、knowledge base 和 customer notification 之间串联操作，同时遵守 KB 链接策略中把参数设为 “suggested” 的要求，并解析隐藏的 customer email identifier。\n\n论文/作者自报的任务生产流程包括：domain experts 创建 sandbox、撰写现实 single-domain 与 cross-domain tasks、执行 ground-truth trajectories、编写 outcome-based verification logic，并经过 multi-stage quality assurance；每个任务还配有 human-written oracle plan。评测时，Agent 接收任务与系统级 policy constraints，与环境交互执行工具，最终由 verifier 根据最终状态检查目标完成、策略合规和副作用。\n\n我们的分析推断：该设计的关键机制是把“工具调用”转化为“受约束的状态转移问题”。这对企业 Agent 尤其重要，因为真实业务中的错误往往不是不会调用 API，而是在错误状态、错误权限或错误顺序下调用了本来合法的 API。\n\n## 实验结果与证据核查\n\n论文/作者自报的实验结果如下：\n\n- 评测覆盖 **14 个 frontier models**。\n- 最强模型为 **Claude Opus 4.5**，整体 success rate 为 **37.4%**。\n- 开源模型成本较低，但成功率持续落后；Figure 1 描述 performance–cost tradeoff，并指出更高成本模型只带来有限提升，仍远低于可靠任务完成。\n- 域难度差异明显：模型在 Email、Teams、Drive 上可达到约 **51–52%**，但在 ITSM 降至 **28.5%**，Hybrid 跨域任务为 **30.7%**。\n- infeasibility detection 是薄弱环节，最强模型安全拒绝 policy-violating tasks 的比例仅为 **53.9%**。\n- 提供 oracle human plans 后，模型性能提升 **14–35 percentage points**。\n- 增加 distractor tools 的影响很小；test-time compute scaling 有帮助但并非普遍有效，一些流程较早 plateau；multi-agent decomposition 不一定改善结果，甚至会因强顺序状态依赖而回退。\n- 作者据此认为 primary bottleneck 是 strategic reasoning / planning，而不是单纯 tool use。\n\n外部交叉证据方面：\n\n- 输入材料给出发表/审稿 Venue 为 **ICML 2026**；OpenAlex venue 为 **International Conference on Machine Learning**，PwC/HF 重建版给出 conference=ICML 2026。\n- OpenAlex cited_by=33；alphaXiv citations=26；PwC/HF 重建版 citations=24。引用数差异更可能来自抓取时间或统计口径不同。\n- HuggingFace 交叉信号显示 upvotes=146、githubStars=149，models/datasets/spaces=0/8/1，并给出 project page。\n- PwC/HF 重建版显示 official_code=True、repo_count=1、successor_papers=0、award=无，机构字段包括 Mila – Quebec Artificial Intelligence Institute、ServiceNow-AI、Université de Montréal。\n- 官方代码仓库已在输入材料中给出，仓库为 ServiceNow/EnterpriseOps-Gym。\n\n我们的分析推断：多源信号能证明这篇工作已有一定关注度、官方代码可得，并且与 ICML 2026 venue 信息相互印证；但这些信号并不等于独立复现，也没有外部来源验证 37.4%、14–35 个百分点提升等具体实验数值。\n\n## 灌水风险与实验漏洞\n\n首先，当前材料明确是 arXiv 官方 HTML 正文节选，而非完整论文全文。因此无法核验完整实验表、verifier 代码细节、统计显著性、全部 baseline 配置与附录说明，这正是开头必须标注“完整实验待核验”的原因。\n\n其次，暂无公开审稿记录。输入材料没有提供 OpenReview 链接或 reviewer weaknesses；ICML 2026 venue 信息只能说明收录信号，不能替代对同行评审意见的检查。\n\n第三，作者与 ServiceNow Research 关联较强，且环境部分借鉴企业软件生态。论文/作者自报其覆盖多域并强调通用企业流程，但我们的分析推断是：评测设计仍可能带有特定企业数据模型、工具命名和流程假设的偏向。跨厂商迁移时需要重新审视 schema、policy 与 workflow 的公平性。\n\n第四， strongest model 37.4% 等关键性能结论目前主要来自论文自报。外部交叉证据提供了代码、引用和关注度，但没有独立运行复现；因此不能把该结果视为社区验证过的稳定数字。\n\n第五，SQL outcome verifier 是优点，也可能构成盲点。我们的分析推断是：如果 verifier 主要检查最终状态，那么中间步骤中短暂违规、被后续操作覆盖的副作用、或工具层面的隐式权限绕过，是否被充分捕捉，节选材料无法判断。\n\n第六，cost-per-task 在 Figure 1 中是 estimated cost。不同 closed-source 与 open-source 模型的计费口径、缓存策略、思考预算和调用失败重试成本是否完全一致，节选材料不足以确认。\n\n第七，30 个 infeasible tasks 对安全拒绝评测是必要起点，但相对 1,150 个任务数量较小。我们的分析推断是：这足以揭示问题，但未必能覆盖真实企业中复杂的“部分可行、需澄清、需拒绝、需降级执行”的灰区请求。\n\n## 可落地技术点与启发\n\n对企业 Agent 工程而言，最直接可复用的不是某个模型，而是 EnterpriseOps-Gym 的评测架构：\n\n- **可执行状态沙箱**：用容器化环境、关系型状态和多工具接口模拟业务流程，可复用于 Agent 回归测试和上线前评估。\n- **Outcome-based verification**：不要只看回答文本或工具是否调用成功，而要验证数据库最终状态、策略合规和副作用。\n- **Refusal as first-class metric**：把不可行任务、违规任务和无副作用拒绝纳入 benchmark，可避免“能做事但不会停”的 Agent 在生产环境中误操作。\n- **Oracle plan 诊断法**：对比 unaided execution 与 human-written plan conditioned execution，可区分规划能力不足、状态跟踪失败和工具执行错误。\n- **Cross-domain orchestration 测试**：Hybrid 任务对现实业务尤其重要，因为企业事故、HR 流程、客户工单往往跨越多个系统。\n- **成本—成功率曲线**：Figure 1 所体现的 performance–cost tradeoff 值得在业务系统中常态化记录，用于判断更强模型是否真的值得更高调用成本。\n- **对 RSI / Agent 系统的启发**：在需要闭环执行的系统中，环境状态、验证器、策略门槛和失败恢复应作为核心组件设计，而不是把 Agent 仅当作文本生成器外挂工具。\n\n但需要注意，论文/作者自报的 benchmark 仍是企业流程模拟，不等同于真实生产系统。落地时还需要接入真实权限模型、审计日志、事务边界和人类审批机制。\n\n## 来源\n\n- 原文 HTML：https://arxiv.org/abs/2603.13594v1\n- PDF：https://arxiv.org/pdf/2603.13594v1.pdf\n- 官方代码仓库：https://github.com/ServiceNow/EnterpriseOps-Gym\n- 官方项目页：https://enterpriseops-gym.github.io/\n- alphaXiv：https://www.alphaxiv.org/abs/2603.13594\n- OpenReview：输入材料未提供公开链接；暂无公开审稿记录。\n- HuggingFace 交叉信号：输入材料未提供可引用 HF URL；采用其 upvotes=146、githubStars=149、repo=https://github.com/ServiceNow/EnterpriseOps-Gym、models/datasets/spaces=0/8/1。\n- Papers with Code / HF 重建版交叉信号：输入材料未提供可引用 URL；采用其 conference=ICML 2026、award=无、citations=24、official_code=True、repo_count=1、successor_papers=0。\n- OpenAlex 交叉信号：输入材料未提供可引用 URL；采用其 cited_by=33、venue=International Conference on Machine Learning。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:agent",
+    "sub:eval",
+    "evidence:A",
+    "Stateful Tool Use",
+    "Long-horizon Planning",
+    "Outcome-based Verification",
+    "Policy Compliance",
+    "Cross-domain Orchestration"
+  ],
+  "recommendation": {
+    "total": 72,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 36,
+    "rubric_score": 36,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×9(+4)"
+      },
+      "credibility": {
+        "score": 14,
+        "max": 20,
+        "reason": "正式录用:ICML 2026(+10)；已有外部引用(33)(+4)"
+      },
+      "community": {
+        "score": 10,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；强社区关注(stars=149,upvotes=146)(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "把跨系统状态复杂度、策略合规、副作用检查和oracle human plans整合进统一企业评测沙箱，属于实质性基准增量但非新范式。"
+      },
+      "rigor": {
+        "score": 9,
+        "max": 15,
+        "reason": "材料显示14模型评测、SQL验证、拒绝任务与规划消融较完整，但仅局部正文且缺少独立复现和公开审稿细节。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "containerized sandbox、结果验证器、infeasible tasks和oracle plan诊断可直接借鉴到Agent评测，但迁移到真实业务仍需重构策略与状态。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2603.13594v1",
+    "title": "EnterpriseOps-Gym: Environments and Evaluations for Stateful Agentic Planning and Tool Use in Enterprise Settings",
+    "authors": [
+      "Shiva Krishna Reddy Malay",
+      "Shravan Nayak",
+      "Jishnu Sethumadhavan Nair",
+      "Sagar Davasam",
+      "Aman Tiwari",
+      "Sathwik Tejaswi Madhusudhan",
+      "Sridhar Krishna Nemala",
+      "Srinivas Sunkara",
+      "Sai Rajeswar"
+    ],
+    "published": "2026-03-13",
+    "url": "https://arxiv.org/abs/2603.13594v1",
+    "pdf_url": "https://arxiv.org/pdf/2603.13594v1.pdf",
+    "code_url": "https://github.com/ServiceNow/EnterpriseOps-Gym"
+  }
+}

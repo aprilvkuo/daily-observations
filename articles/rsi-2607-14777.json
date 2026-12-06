@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2607-14777",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T12:43:33+08:00",
+  "title": "SEED：让 Agent 从自身轨迹提炼事后技能",
+  "summary": "SEED 用当前策略从自身轨迹提炼 hindsight skills，并以技能条件重打分生成 token 级 on-policy 蒸馏信号，联合 outcome-based RL 训练；材料显示有官方代码与多源引用，但完整数值实验待核验。",
+  "markdown": "# SEED：让 Agent 从自身轨迹提炼事后技能\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。论文/作者自报：SEED 试图解决长程 Agent RL 中“轨迹级稀疏奖励—token 级策略学习”的监督粒度错配，用当前策略从自身轨迹提炼 hindsight skills，再把技能造成的概率偏移蒸馏回策略。外部证据显示它有官方代码和多源引用信号，但本材料没有完整数值表、公开审稿或独立复现。\n\n## 核心问题与创新性\n\n**论文/作者自报：** 长程 agentic LLM 任务通常要经历多轮观察、推理、工具调用和动作执行，但 outcome-based RL 只在轨迹结束时给出稀疏标量奖励。这样一个 reward 能说明任务成败，却难以指出哪一步观察是关键、哪次工具调用有效、哪个中间决策导致失败。论文把这个问题称为 episode-level outcomes 与 token-level policy learning 之间的 “supervision gap”。\n\n既有思路并非空白：hindsight learning、verbal reflection、episodic memory、experience summary、process supervision 都试图利用已完成轨迹中的事后信息；on-policy distillation / self-distillation 也已经在用 privileged context、reasoning trace 或 feedback 给 student 提供 token 级指导。**论文/作者自报的增量**在于把三者串成一个自演化闭环：当前 policy checkpoint 同时充当 rollout actor 和 trajectory analyzer，从自己的 on-policy 轨迹中生成自然语言 hindsight skills，再把这些技能的行为效果内部化到同一策略参数中；推理时移除 analyzer，不依赖外部 memory 或额外 skill prompt。\n\n**我们的分析推断：** 这不是凭空开出新范式，而是对“事后经验如何进入参数”的一次机制化整合。真正有价值的点不是“让模型反思”本身，而是把反思结果转化为 skill-conditioned 与 ordinary context 下的 action probability shift，并作为 dense token-level on-policy distillation signal 与 outcome RL 联合训练。它针对的是 agentic RL 中很实际的瓶颈：外部老师固定后会过时，经验库放在上下文里会增加部署成本，而一次性蒸馏又跟不上 policy 分布变化。\n\n## 方法与核心机制\n\n**论文/作者自报：** 方法分为两个阶段。\n\n1. **Hindsight Skill SFT**：先用 base policy 在训练任务上采样离线轨迹，不加入 skill augmentation。每条轨迹包含 task description、observations、actions、rewards 和 final outcome。随后由外部 analyzer \\(A_{\\mathrm{ext}}\\) 为完成轨迹生成 hindsight skill：成功轨迹偏向抽取可复用 workflow、关键观察或决策规则；失败轨迹偏向总结纠错和规避规则。材料中明确写到只保留格式合法的 annotation，形成 SFT 数据 \\((x_\\tau, s_\\tau)\\)。\n\n2. **Self-Evolving On-Policy Distillation**：进入 RL 后，最新 policy checkpoint 一边收集轨迹，一边分析轨迹生成 skills。由于两个角色共享模型，作者声称 policy 提升会同时改善后续决策与技能分析能力，使 hindsight supervision 随策略共同演化。\n\n问题形式上，论文将长程任务建模为 POMDP，agent 维护交互历史 \\(h_t\\)，动作采样为 \\(a_t \\sim \\pi_\\theta(\\cdot \\mid h_t)\\)，标准目标是 \\(J(\\theta)=\\mathbb{E}_{\\tau\\sim\\pi_\\theta}[R(\\tau)]\\)。SEED 保留 outcome-based RL 作为主干，但额外加入训练时的 token 级监督。\n\n**论文/作者自报的关键机制：** 给定某条轨迹的 hindsight skill，SEED 固定已采样 actions，分别在 ordinary context 和 skill-augmented context 下重新打分；两者产生的 log-probability shift 被视作技能对行为的密集影响，再转化为 token-level OPD 信号，与 outcome RL 联合优化。这个设计使 auxiliary supervision 始终落在当前 policy 采样出的轨迹分布上，减少固定教师与 student 分布不匹配的问题。\n\n**我们的分析推断：** 该设计把 skill 当成“训练时的特权信息”，而不是推理时提示，这对 Agent 工程很关键：它试图获得 privileged supervision 的效果，又避免部署时携带反思器、经验库或额外 prompt。不过，材料中方法节选在 SFT 数据构造处截断，完整损失函数、权重、re-scoring 公式、skill 注入位置和迭代频率未能从给定材料核验，因此不宜把这些实现细节补写为确定事实。\n\n## 实验结果与证据核查\n\n**论文/作者自报：** 摘要与引言称，实验覆盖 text-based 与 vision-based agentic tasks，并具体提到 embodied interaction、web navigation、search-based QA、visual perception and planning。作者自报 SEED 在多个代表性 agentic benchmarks 上取得最强平均表现，并改善 task performance、sample efficiency 和 unseen scenarios 的 robustness/generalization。图注中也写到 “strongest average performance across three representative agentic benchmarks”。\n\n**材料中真实出现但可核验程度有限的任务信息：** PwC 重建条目列出 Benchmarks 为 TriviaQA、Natural Questions、WebShop。给定材料没有提供具体 metric 名称、数值表、baseline 名称、训练步数、样本预算或消融结果；因此本文不能复述任何“提高多少点”的结论。\n\n**外部交叉证据：** Venue 为 arXiv；PwC 条目显示 conference=无、award=无，official_code=True、repo_count=1、successor_papers=0，citations=53。OpenAlex 显示 cited_by=63，venue=arXiv；alphaXiv 页面显示 citations=62。HuggingFace 抓取信号为 upvotes=102、githubStars=313，models/datasets/spaces=1/1/0，并给出项目页。机构信息在材料中出现为 Tsinghua University、Zhejiang University、The Chinese University of Hong Kong、Nanyang Technological University、Tongji University。\n\n**我们的分析推断：** 这些外部信号说明SEED已有一定社区关注度和官方实现，但还不足以等同于独立验证。repo_count=1 且 official_code=True 只说明有官方仓库；材料没有提供第三方复现、follow-up 工作或统一评测榜单结果。引用数在不同平台间为 53/62/63，属于索引口径差异，不宜据此推导质量结论。\n\n## 灌水风险与实验漏洞\n\n**外部交叉证据：** 暂无公开审稿记录。材料显示 PwC conference=无、award=无，Venue 为 arXiv；没有 OpenReview 审稿意见可供核查 weaknesses。\n\n**我们的分析推断：** 主要风险有四类。\n\n第一，**证据完整性不足**。当前材料是 arXiv 官方 HTML 正文节选，方法和实验细节均不完整；摘要里的“更强性能、更高样本效率、更好泛化”无法用给定数值核验。第二，**自报 SOTA 的边界不清**。“strongest average performance” 没有配套 baseline 名称、指标定义和置信区间，不能判断比较是否公平，也无法排除评测集选择或预算差异。\n\n第三，**self-evolving 的起点并非完全自发**。方法节选显示第一阶段依赖外部 analyzer \\(A_{\\mathrm{ext}}\\) 生成 hindsight-skill SFT 数据，而且只按格式合法性过滤。若技能语义质量、因果正确性或失败归因不稳定，OPD 信号可能把噪声偏见到策略中。材料没有给出技能质量人工评估、过滤阈值或错误技能比例。\n\n第四，**仍有分布与泄漏风险需要核验**。on-policy 设计能减少教师—学生分布错配，但也可能让策略主要听到自身当前盲区内的“事后建议”，不利于跳出局部最优。材料声称推理时移除 analyzer、无需外部 memory 或 prompt，但完整实现是否严格隔离测试轨迹、final outcome 与 skill 生成过程，仍需查看代码和实验设置。\n\n## 可落地技术点与启发\n\n**论文/作者自报：** 官方代码仓库已给出，项目页也在材料中列出。方法本身提供了几个可迁移模块：轨迹序列化输入、hindsight skill 生成、skill-augmented re-scoring、token-level OPD 信号、与 outcome RL 的联合优化，以及推理时去除 analyzer 的部署形态。\n\n**我们的分析推断：** 对 Agent 系统而言，最值得复用的是“训练时特权监督、推理时零额外上下文”的架构模式。它比简单把 reflection 结果塞进 memory 更工程友好：线上策略保持普通输入输出接口，训练阶段才利用完整轨迹和技能条件信号。对 tool-use、WebShop 类任务、多轮搜索 QA 和具身交互，这种思路都可作为 harness 层改造方向。\n\n对 RSI / self-improvement 路线，SEED 的启发是让 actor 和 critic/analyzer 共享同一策略版本并同步升级，避免固定老师随策略进化而失配。但它不是开箱即用的业务组件：需要稳定 RL 基础设施、可生成的轨迹、可靠的任务 reward、技能质量控制，以及足够算力和评测预算。若业务系统无法承担在线采样和重打分成本，更现实的落地方式是先复用其 trajectory-to-skill 数据管线和离线评估思路。\n\n## 来源\n\n- 原文：https://arxiv.org/abs/2607.14777\n- PDF：https://arxiv.org/pdf/2607.14777.pdf\n- 官方代码仓库：https://github.com/jinyangwu/SEED\n- 项目页：https://jinyangwu.github.io/seed/\n- alphaXiv：https://www.alphaxiv.org/abs/2607.14777\n- 外部交叉证据：材料提供的 HuggingFace、Papers with Code（HF 重建版）、OpenAlex 与 alphaXiv 抓取字段；材料未给出 HF/PwC/OpenAlex 的具体链接，故不补造。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:agent",
+    "sub:harness",
+    "evidence:A",
+    "On-Policy Distillation",
+    "Hindsight Skills",
+    "Self-Distillation",
+    "Token-Level Supervision",
+    "Outcome-based RL"
+  ],
+  "recommendation": {
+    "total": 71,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 37,
+    "rubric_score": 34,
+    "breakdown": {
+      "reproducibility": {
+        "score": 15,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×2(+4)；公开Benchmark评测(+3)"
+      },
+      "credibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；高外部引用(63)(+6)"
+      },
+      "community": {
+        "score": 10,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；强社区关注(stars=313,upvotes=102)(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 16,
+        "max": 20,
+        "reason": "把 hindsight 反思、on-policy 自蒸馏与策略同步更新组合为 co-evolving 机制，增量清晰但核心组件有前序工作。"
+      },
+      "rigor": {
+        "score": 7,
+        "max": 15,
+        "reason": "材料只含局部正文和无数值表，尽管多基准与官方代码存在，仍缺公开审稿、完整消融与成本披露。"
+      },
+      "practicality": {
+        "score": 11,
+        "max": 15,
+        "reason": "提供可借鉴的轨迹分析器、技能条件重打分和推理零额外上下文范式，但落地依赖 RL 基础设施与技能质量。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2607.14777",
+    "title": "SEED: Self-Evolving On-Policy Distillation for Agentic Reinforcement Learning",
+    "authors": [
+      "Jinyang Wu",
+      "Shuo Yang",
+      "Zhengxi Lu",
+      "Fan Zhang",
+      "Yuhao Shen",
+      "Lang Feng",
+      "Haoran Luo",
+      "Zheng Lian",
+      "Shuai Zhang",
+      "Zhengqi Wen",
+      "Jianhua Tao"
+    ],
+    "published": "2026-07-16",
+    "url": "https://arxiv.org/abs/2607.14777",
+    "pdf_url": "https://arxiv.org/pdf/2607.14777.pdf",
+    "code_url": "https://github.com/jinyangwu/SEED"
+  }
+}

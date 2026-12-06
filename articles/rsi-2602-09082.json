@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2602-09082",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T12:22:45+08:00",
+  "title": "UI-Venus-1.5：中训、在线 RL 与合并打造单 Agent",
+  "summary": "论文称 GUI Agent 通过 10B-token 中训、全轨迹在线 RL 与模型合并实现统一端到端系统；外部信号支持开源活跃度，但缺公开审稿与独立复现。",
+  "markdown": "# UI-Venus-1.5：中训、在线 RL 与合并打造单 Agent\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。论文/作者自报的核心结论是：UI-Venus-1.5 用 10B-token Mid-Training、全轨迹 Online Reinforcement Learning 和 Model Merging，把 grounding、web、mobile 能力合成一个端到端 GUI Agent；外部交叉证据证明项目有代码、HF 产物和较高关注度，但给定材料未见公开审稿或独立复现。\n\n## 核心问题与创新性\n\n**论文/作者自报：** GUI Agent 的目标是把自然语言指令转化为对图形界面的直接操作，而不是依赖固定 API。前作 UI-Venus-1.0 主要依靠 Reinforcement Learning，在 grounding 与 mobile navigation 上取得过强结果，但作者指出两个核心痛点：一是 step-level accuracy 与 trace-level accuracy 之间存在明显落差，单步动作成功并不等于长轨迹任务完成；二是训练数据与真实基准/真实环境之间存在 domain shift，稀疏奖励使策略难以从复杂交互中有效提升。\n\n**论文/作者自报：** UI-Venus-1.5 的真实增量集中在三点。第一，加入 Mid-Training 阶段，使用 30+ 数据源、10B tokens 建立 GUI 语义与结构理解。第二，在 mobile 与 web 场景引入 Online RL，采用 full-trajectory rollouts 与轨迹级 reward，试图把训练目标直接对齐到长时序任务完成。第三，先分别训练 grounding、web、mobile 领域模型，再通过 Model Merging 合并为单一 checkpoint，降低部署复杂度。\n\n**我们的分析推断：** 这不是提出全新理论范式，而是面向 GUI Agent 瓶颈的系统性工程整合：Mid-Training 解决“看不懂界面结构与交互语义”的初始化问题，Online RL 解决“单步会做但整条轨迹失败”的目标错配问题，Model Merging 解决“专才模型多、部署链路重”的产品化问题。相较于单纯堆数据或提示词，这条管线有明确问题指向，但其新颖性更接近“关键模块组合与规模化落地”，而非基础机制突破。\n\n## 方法与核心机制\n\n**论文/作者自报：** 系统被描述为 closed-loop perception-action agent：接收用户指令与 screenshot，输出可执行 GUI action，与环境持续交互直到任务完成。动作空间在前作移动端基础动作 Tap、Scroll、Swipe、Type、GoBack、GoHome 之外，扩展了 web-specific 操作 Hover、DoubleClick、Hotkey，从而用统一接口覆盖 mobile 与 web。alphaXiv 概览摘录显示其结构化输出包含 `<think>`、`<action>` 等 XML 字段，但后续字段在材料中截断，本文不据此补全细节。\n\n**论文/作者自报：** 训练流程分为四阶段：\n\n1. **Mid-Training**：节选称从 Qwen3-VL Series 起步，聚合 30+ 数据源，总量 10B tokens。数据功能分布包括 semantic perception 20.8%、GUI-VQA 22.1%、grounding 24.8%，其余覆盖 hybrid navigation-reasoning 等任务。监督目标包括 Navigation & Grounding、Sequential Reasoning/CoT、GUI-VQA 与 Fine-Grained Perception，意图是把图标识别、控件状态、布局逻辑、OCR-free dense captioning 等能力前置注入。\n\n2. **Iterative Data Refinement**：作者使用 Qwen3-VL-235B-A22B 以 LLM-as-a-judge 方式对轨迹打分，范围 0–10。得分 ≥7 的样本进入 gold pool，4–6 分样本按最后状态重写 instruction，0–3 分样本重构或丢弃；节选称高保真样本比例从 69.7% 提升到 89.7%，并对 gold pool 做抽样人工验证。\n\n3. **DaaS Data Generation Loop**：系统先从 seed instructions 生成候选任务 prompt，经 embedding similarity 做语义验证与去重后进入 task bank；再由 GUI Agent 在 cloud-hosted devices 执行，采集 trajectory 并做 multi-annotator verification。验证过的轨迹再作为 in-context examples 反哺任务生成。节选称轨迹生成成功率从 17.9% 提升到超过 70%，最终产生 30,000+ 条 verified interaction trajectories。\n\n4. **Offline RL、Online RL 与 Model Merge**：Offline RL 中，grounding reward 由 format reward 与 point-in-box reward 加权组成：  \n   `R = R_format · w1 + R_point-in-box · w2`。  \n   节选还提到 grounding prompts 引入 refusal capability，但相关段落截断，无法核验具体实现。Online RL 面向 mobile/web，采用 full-trajectory rollouts 与跨环境 reward calculation，并借鉴 T-GRPO 的思路。最后，对 grounding、web、mobile 三个领域模型分别使用领域 reward、数据与 prompt 训练，再合并成单模型，作者声称跨领域性能损失很小。\n\n**我们的分析推断：** 这套设计最值得注意的不是单个模块，而是把“数据质量闭环”和“轨迹级优化”绑定在一起。GUI Agent 的失败往往不是不知道某个按钮在哪里，而是错在状态理解、步骤顺序、异常恢复和终止判断；full-trajectory reward 与真实设备轨迹生成，正是对准这些长链路失败模式。\n\n## 实验结果与证据核查\n\n**论文/作者自报：** 节选给出的主要结果如下，材料未提供完整表格、方差、基线逐项数值或评测协议细节：\n\n| 任务/基准 | 作者自报结果 | 对照表述 |\n|---|---:|---|\n| ScreenSpot-Pro | 69.6% | 摘要称 establish new SOTA，并称超过 Seed1.8、Holo2、MAI-UI |\n| VenusBench-GD | 75.0% | 摘要称 establish new SOTA |\n| AndroidWorld | 77.6% | 摘要称超过 Mobile-Agent-v3、MAI-UI、StepGUI |\n| WebVoyager | 76.0% | 摘要称 closely matching leading prior baselines，未明确称 SOTA |\n\n**论文/作者自报：** 模型族包含两个 dense 版本 2B、8B，以及一个 mixture-of-experts 版本 30B-A3B。作者还强调对 40+ Chinese mobile ecosystem 做了优化，覆盖 ticket booking、购买商品、自动化对话管理等真实场景，但节选没有给出这些场景的成功率、样本规模或失败分析。\n\n**外部交叉证据：** HuggingFace 记录显示 upvotes=113、githubStars=1082，仓库指向 `https://github.com/inclusionAI/UI-Venus`，models/datasets/spaces=11/0/1，并给出 project page。Papers with Code（HF 重建版）记录 conference=无、award=无、citations=49、official_code=True、repo_count=1、successor_papers=0，机构为 inclusionAI，列出 ScreenSpot-Pro、ScreenSpot-v2、AndroidWorld、OSW-G（OSWorld-G）、WebVoyager、MMB-GUI（MMBench-GUI）、UI-V（UI-Vision）等 benchmark。OpenAlex 记录 cited_by=62、venue=arXiv；alphaXiv 记录 citations=57。输入材料另给出外部引用数 62。\n\n**我们的分析推断：** 外部信号能证明项目具备一定社区可见度和可获取产物，但不能替代性能复现。不同来源引用数存在差异，说明引用统计口径不同；`official_code=True` 只表示代码被识别为官方，不等于第三方跑通；`repo_count=1` 与 `successor_papers=0` 也提示当前复现生态仍较集中、后续独立工作尚少。\n\n## 灌水风险与实验漏洞\n\n**我们的分析推断：** 第一，当前材料是 arXiv HTML 正文节选，Venue 为 arXiv，给定材料暂无公开审稿记录；PwC 也记录 conference=无、award=无。因此，所有 SOTA 表述都应视为“作者自报”，不能升级为社区共识。\n\n第二，节选没有展示完整消融。三个关键模块 Mid-Training、Online RL、Model Merging 各自贡献多少，尤其合并前后在 grounding/web/mobile 上的性能差，材料未给出数值。作者声称 minimal performance loss，但缺少直接表格支撑。\n\n第三，公平性与成本披露不足。节选列出了强基线名称，却未给逐项成绩、方差、评测轮次、硬件预算、rollout 规模、训练 wall-clock time 或 inference cost。对于依赖 Online RL 与大规模设备交互的系统，这些信息直接影响可复现性与部署价值。\n\n第四，存在潜在数据污染或分布重叠风险，但当前只能作为待核验疑问。Mid-Training 聚合了 Mind2Web、ShowUI、AITW 等公开数据，又用 DaaS 生成真实设备轨迹；材料未说明与 ScreenSpot、AndroidWorld、WebVoyager 等 benchmark 的去重、污染检测或时间切分策略。\n\n第五，产品化场景证据偏薄。40+ Chinese mobile apps 的覆盖很吸引人，但节选没有给出 app 列表、任务模板、成功判据、人工审核标准或长尾失败案例。refusal capability 段落也被截断，无法判断模型如何拒答高风险或不完整指令。\n\n## 可落地技术点与启发\n\n**我们的分析推断：** 可复用价值主要在工程架构。GUI Agent 的 perception-action loop、统一 action space，以及针对 mobile/web 扩展 Hover、DoubleClick、Hotkey 的设计，可以直接映射到浏览器自动化、移动端测试、RPA 与无 API 遗留系统操作场景。\n\nMid-Training 思路对垂直 Agent 很有启发：不要只在通用 VLM 上直接做 instruction tuning，而是先用领域语义、控件状态、VQA、grounding、轨迹推理等任务建立细粒度表示，再做策略优化。这适合 RSI 或业务 Agent 中“观察—判断—执行—验证”的闭环系统。\n\n数据质量闭环也值得借鉴。LLM-as-a-judge 打分、按质量分层重写/重构、人工抽检，以及通过验证轨迹反哺任务生成的 DaaS loop，可以把稀缺的高质量 GUI 轨迹生产流程化。对于企业场景，这比单纯扩大爬取规模更可控。\n\nReward 设计方面，`format reward + point-in-box reward` 可用于 grounding 子任务；full-trajectory reward 则适合长流程任务，如表单填写、跨页面下单、多步骤设置修改。Model Merging 提供了“多专才合并、单模型部署”的路径，但落地前必须在自有任务上验证合并损耗、冲突领域和安全边界。\n\n**我们的分析推断：** 对业务系统而言，最大的现实价值是减少对 API 的依赖；最大的落地门槛是稳定性、权限控制、失败恢复和审计。该项目提供代码、模型集合与项目页，适合做工程验证，但不应在无独立评测前直接替代关键生产流程。\n\n## 来源\n\n- 原文 HTML：https://arxiv.org/abs/2602.09082 （输入材料标注为 arXiv 官方正文节选）\n- PDF：https://arxiv.org/pdf/2602.09082.pdf\n- 官方代码仓库：https://github.com/inclusionAI/UI-Venus\n- HuggingFace collection：https://huggingface.co/collections/inclusionAI/ui-venus\n- Project page：https://ui-venus.github.io/UI-Venus-1.5/\n- alphaXiv：https://www.alphaxiv.org/abs/2602.09082\n- Papers with Code（HF 重建版）：给定材料未提供具体链接；记录 conference=无、award=无、citations=49、official_code=True、repo_count=1、successor_papers=0。\n- OpenAlex：给定材料未提供具体链接；记录 cited_by=62、venue=arXiv。\n- 公开审稿：给定材料未提供 OpenReview 链接或审稿记录。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:agent",
+    "sub:harness",
+    "evidence:A",
+    "Mid-Training",
+    "Online Reinforcement Learning",
+    "Full-trajectory Rollouts",
+    "Model Merging",
+    "LLM-as-a-Judge"
+  ],
+  "recommendation": {
+    "total": 74,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 41,
+    "rubric_score": 33,
+    "breakdown": {
+      "reproducibility": {
+        "score": 15,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×12(+4)；公开Benchmark评测(+3)"
+      },
+      "credibility": {
+        "score": 16,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；含held-out/OOD或榜单验证(+4)；高外部引用(62)(+6)"
+      },
+      "community": {
+        "score": 10,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；强社区关注(stars=1082,upvotes=113)(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 13,
+        "max": 20,
+        "reason": "针对 step-trace 错配与部署复杂度给出中训、轨迹级 RL 和合并的实质管线，但整体仍属工程组合而非新范式。"
+      },
+      "rigor": {
+        "score": 8,
+        "max": 15,
+        "reason": "主结果有具体数值和开源产物信号，但材料为局部节选，缺完整消融、方差、算力预算与独立复现。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "闭环 GUI 行动空间、数据质量闭环、轨迹奖励和模型合并对 Agent 工程有清晰复用价值，但生产落地仍需自有验证。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2602.09082",
+    "title": "UI-Venus-1.5 Technical Report",
+    "published": "2026-02-09",
+    "url": "https://arxiv.org/abs/2602.09082",
+    "pdf_url": "https://arxiv.org/pdf/2602.09082.pdf",
+    "code_url": "https://github.com/inclusionAI/UI-Venus"
+  }
+}

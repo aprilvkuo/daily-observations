@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2610-18615",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T12:39:48+08:00",
+  "title": "VideoJev：视频理解的可缓存候选打分",
+  "summary": "VideoJev 将视频时间定位与多选题问答统一为候选打分，并借助共享视频前缀的 Cached/Joint 推理降低重复查询延迟；证据主要来自作者自报实验与有限交叉信号。",
+  "markdown": "# VideoJev：视频理解的可缓存候选打分\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。VideoJev 试图把视频时间定位与多选题问答从逐 token 生成改写为“候选打分”，并通过共享 video prefix 的 Cached/Joint inference 降低重复查询成本；作者自报在质量与延迟上取得显著收益，但完整表格、消融与独立复现仍需核验。\n\n## 核心问题与创新性\n\n论文/作者自报：VideoJev 针对的是视频理解系统在 agent 场景中的一个结构性矛盾：判别式视频模型通常预测快，但任务设计和标签空间较固定；video MLLM 具备灵活语言接口和广泛语义理解，却往往通过 autoregressive generation 输出 timestamp 或 answer text。即使目标只是“从若干选项里选一个”或“定位一个连续片段”，逐 token 生成也会带来额外延迟和计算。\n\n论文/作者自报：作者把视频理解重新表述为 structured decision task，用同一套 candidate-scoring interface 处理两类任务：temporal grounding 中，候选是 frame-pair interval；multiple-choice Video QA 中，候选是 textual option。模型不生成答案文本，而是给候选打分，再由任务特定解码规则输出 event span 或选中选项。\n\n论文/作者自报：VideoJev 的第二个核心设计是 reusable visual computation。由于 video tokens 被放在 query 与 candidate list 之前，模型可以在 Cached inference 中只 prefill 一次 video prefix，后续到达的查询复用缓存；在 Joint inference 中，多个查询共享同一 video prefix，并在一次 causal forward pass 中产出各自分数。\n\n我们的分析推断：真正的增量不只是“让 MLLM 做选择题”，而是把开放生成空间收缩为可比较、可直接被软件消费的候选集合，同时把视频上下文视为可摊销的计算资产。这更接近 visual agent 的 fast judgment layer，而不是传统聊天式视频问答模型。前序脉络上，System One / Jev 思路与图像侧候选打分已有基础，因此本文的新意主要落在 video temporal structure 与 repeated-query computation reuse 的结合，而非提出完全从零开始的范式。\n\n## 方法与核心机制\n\n论文/作者自报：整体输入布局是 video tokens → task instruction → query → candidate list。每个 candidate 以 `<|option_end|>` 结束，候选列表以 `<|decide|>` 结束；candidate readout 能看到 video、query 和此前候选，decision readout 能看到完整候选列表。\n\n论文/作者自报：架构上，作者基于带 native video inputs 的 causal MLLM，去掉 final MLP，并用 candidate scorer 替换 language-model output head。两个新 token `<|option_end|>` 与 `<|decide|>` 从预训练 `<|im_end|>` embedding 初始化；隐藏状态经独立线性投影到 512 维并归一化，分数形式为：\n\n`s_i = 10 · uᵀv_i + b`\n\n其中 `u` 来自 decision state，`v_i` 来自候选 state，尺度 10 固定，`b` 为可学习标量。\n\n论文/作者自报：temporal grounding 将时间轴按 backbone 的 twofold temporal compression 切成 frame-pair interval。每个候选区间用其中点是否落在标注事件并集内得到二值标签，先以 sigmoid 分数做 multi-label BCE；第二阶段再加入 soft IoU loss，用区间时长加权来奖励覆盖、惩罚事件外响应。论文/作者自报：若无中点为正，则 soft IoU 被省略。\n\n论文/作者自报：时间片段解码时，作者用固定阈值 `τ = 0.25` 调整 logits，再用 Kadane’s algorithm 在 O(K) 时间内寻找调整后总和最大的非空连续区间，最后做轻量 boundary postprocessing 得到连续预测片段。\n\n论文/作者自报：Video QA 使用单选设定，候选 logits 经 softmax 得到选项概率，并以 cross-entropy 监督。为降低位置偏置，训练时对 eligible questions 做可复现、与答案无关的 option permutation，并同步更新正确选项索引；涉及 option position 或 earlier turns 的问题保留原顺序。推理时保持题目给定顺序，选择概率最高的选项。\n\n论文/作者自报：训练使用 Qwen3.5-4B dense 与 Qwen3.6-35B-A3B MoE 两个 backbone。时间定位训练数据来自 TimeLens-100K 与 TimeLens2-93K；选项问答使用 internally curated corpus，约 240K 道多选题、覆盖 19K 视频，视频长度为 4 分钟到近 2 小时，每题 4 或 5 个选项。训练分两阶段：第一阶段仅训练 scorer，使用 30% 视频；第二阶段训练 language backbone、marker embeddings 与 head，使用剩余 70% 视频，visual encoder 和 merger 始终冻结。节选还披露了 64 张 NVIDIA H200、BF16、global batch size 64、2 fps 采样、最大 144K tokens、80% visual-token budget、AdamW 等配置；35B 学习率后文在材料中截断，本文不补全。\n\n## 实验结果与证据核查\n\n论文/作者自报：实验覆盖三个 temporal grounding 与四个 Video QA benchmark。外部交叉证据中，PwC（HF 重建版）记录的 benchmark 包括 `Video-MME (without subtitles)`、`LongVideoBench`、`LVBench`、`MLVU`、`Charades-TimeLens`、`ActivityNet-TimeLens`、`QVHighlights-TimeLens Validation`。\n\n论文/作者自报：在三个 temporal grounding benchmark 上，VideoJev-4B 与 VideoJev-35B-A3B 相对各自 backbone 的 mean mIoU 分别提升 6.7 与 10.8 points；measured inference speedups 为 2.8–3.1×。在四个 Video QA benchmark 上，两者相对 Instruct 模式 backbone 的 mean QA score 分别提升 8.0 与 5.7 points；与 Thinking counterparts 表现 comparable，同时 reported speedups exceeding 100×。\n\n论文/作者自报：Figure 1 还比较了 prediction quality 与 latency：左侧是三个 grounding benchmark 的 mean mIoU 与 full Charades 上 per-query latency，右侧是四个 Video QA benchmark 的 mean QA score 与 full LVBench 上 per-question latency。但输入材料未给出图中具体数值，本文不 extrapolate。\n\n论文/作者自报：作者还给出 controlled comparison：在相同训练数据与设置下，VideoJev-4B 相对 autoregressive fine-tuning 在 mean grounding mIoU 上高 1.3 points，在 mean QA score 上高 1.9 points；并说明 timed generative baselines 也复用了 video prefix。\n\n外部交叉证据显示：OpenAlex 给出 `cited_by=9`、`venue=arXiv`；PwC 给出 `citations=12`、`official_code=True`、`repo_count=1`、`successor_papers=0`，且 `conference=无`、`award=无`；alphaXiv 给出 `citations=4`；HuggingFace 侧信号为 `upvotes=84`、`githubStars=328`、`models/datasets/spaces=5/0/5`，并给出 project page。不同索引的引用口径并不一致，这些信号更适合作为关注度与可获取性证据，而不是正确性证明。\n\n我们的分析推断：超过 100× 的 QA 加速很可能主要来自避免长文本 autoregressive / Thinking 输出，而不只是 candidate scorer 本身。作者声称 generative baselines 也复用 video prefix，这有助于缓解“是否重复编码视频”的质疑；但要判断加速是否公平，仍需完整计时口径：prefill 是否摊销、batch size、视频长度分布、candidate 数量、是否包含后处理、硬件与 kernel 实现是否一致。\n\n## 灌水风险与实验漏洞\n\n暂无公开审稿记录。输入材料中 venue 为 arXiv，PwC 也记录 `conference=无`、`award=无`，未提供 OpenReview 链接，因此不能把本文视为经过同行评审的结果。\n\n我们的分析推断：当前抓取范围仅为 arXiv 官方 HTML 正文节选，Table 1/2/3 的完整数值、误差条、统计显著性与详细消融未核验。作者报告了受控 autoregressive fine-tuning 对比，但材料中没有展示足够多的设计消融，例如 scorer-only 与 full adaptation 的细分贡献、soft IoU 权重敏感性、不同候选粒度、不同 `τ` 的影响。\n\n我们的分析推断：QA 训练数据为 internally curated corpus，材料中未给出公开数据链接。即使代码仓库公开，外部复现仍可能卡在数据构造、问题采样、选项 permute 规则和视频预处理细节上。另需核验 TimeLens 系列训练数据与 TimeLens-based evaluation benchmark 之间是否存在视频或标注来源重叠；材料未提供这一检查。\n\n我们的分析推断：temporal grounding 以两个 frame-pair 为一个候选，并用中点是否落入事件来构造标签。对极短事件、边界密集事件或标注不连续事件，这种粒度与中点监督可能损失精度；`τ=0.25` 在所有模型、模式与实验固定，也缺少敏感性分析。这是方法适用边界的推断，不是材料已证明的失败案例。\n\n我们的分析推断：速度与质量的比较还需更细的成本披露。材料显示训练使用 64 H200、最大 144K tokens 和 80% visual-token budget，说明系统资源门槛不低；但推理计时硬件、cache 生命周期、首查询与后续查询的摊销方式、长视频下的显存占用未完整呈现。若评估重点是 agent 大量重复查询，Joint inference 的上下文增长与 causal access to preceding queries 也需要更明确的可扩展性测试。\n\n外部证据方面，HuggingFace、PwC、OpenAlex、alphaXiv 提供的是热度、索引、代码可得性与引用元数据；输入材料未显示独立第三方复现实验。因此，“质量提升”和“百倍加速”目前主要仍是作者自报结果。\n\n## 可落地技术点与启发\n\n我们的分析推断：最直接的复用点是 candidate-scoring head。对于固定选项的决策问题——例如视频问答、事件类型判断、流程状态检查、异常类别选择——可以把生成式回答改写为“候选 + 打分 + 选择”，减少自由生成带来的解析成本和格式不稳定。\n\n我们的分析推断：Cached inference 与 Joint inference 很适合 agent 系统。Agent 往往围绕同一段视觉历史连续提问：“某个动作是否发生？发生在何时？之后发生了什么？”。如果 video prefix 可复用，新增查询只需处理 query suffix 与候选，这能把视觉编码成本从“每问一次”变成“每段历史一次”。\n\n我们的分析推断：temporal grounding 的实现思路也可借鉴：先把时间切成可枚举 interval candidate，再用 membership loss 与 soft IoU 学习局部与整体覆盖，最后用 Kadane-style decoding 拼成连续 span。这一模式可用于视频检索、流程回放、体育片段定位、会议录像段落抽取等任务。\n\n我们的分析推断：对 RSI 或长期运行 agent 而言，VideoJev 更像一个快速结构化判断模块：slow planner 负责生成目标与候选假设，fast scoring module 对同一观察历史反复打分，输出 typed probabilistic judgments 供软件直接消费。这比每次让 MLLM 生成长 explanation 更容易接入验证器、调度器或状态机。\n\n我们的分析推断：工程落地仍有门槛。官方代码仓库和 HF 侧产物可作为起点，但训练语料包含内部数据，视觉 backbone、MoE 模型与长上下文训练成本较高；在材料不完整的前提下，更适合先复用其接口设计和 inference layout，而不是直接宣称可低成本复现全部结果。\n\n## 来源\n\n- arXiv 摘要页 / 正文节选：https://arxiv.org/abs/2610.18615\n- arXiv PDF（输入材料提供链接，本文未逐页核验）：https://arxiv.org/pdf/2610.18615.pdf\n- 官方代码仓库：https://github.com/MCG-NJU/VideoJev\n- 项目页（HuggingFace 交叉信号中给出）：https://mcg-nju.github.io/VideoJev/\n- alphaXiv 结构化概览：https://www.alphaxiv.org/abs/2610.18615\n- OpenReview：输入材料未给出公开审稿链接；本文不引用。\n- HuggingFace / Papers with Code / OpenAlex：输入材料给出计数与元数据信号，但未给出可直引 URL；本文不拼接链接。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:ai",
+    "sub:architecture",
+    "evidence:A",
+    "Candidate Scoring",
+    "Cached Inference",
+    "Joint Inference",
+    "Soft IoU",
+    "Prefix Reuse"
+  ],
+  "recommendation": {
+    "total": 75,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 38,
+    "rubric_score": 37,
+    "breakdown": {
+      "reproducibility": {
+        "score": 15,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×10(+4)；公开Benchmark评测(+3)"
+      },
+      "credibility": {
+        "score": 14,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；含held-out/OOD或榜单验证(+4)；已有外部引用(12)(+4)"
+      },
+      "community": {
+        "score": 9,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；社区关注(stars=328,upvotes=84)(+3)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "把 temporal grounding 与 MC Video QA 统一为 candidate scoring，并针对视频重复查询加入 Cached/Joint prefix 复用，是关键瓶颈上的实质改进，但 System One 与候选打分已有前序。"
+      },
+      "rigor": {
+        "score": 10,
+        "max": 15,
+        "reason": "材料显示多基准、backbone/Thinking/自回归微调对照与训练配置披露，但完整表格未核验、无公开审稿与独立复现，内部数据和消融边界不清。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "候选打分与 Cached/Joint 推理可作为 Agent 结构化判断接口复用，但训练数据含内部语料且需大模型与高算力，完整复现门槛仍高。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2610.18615",
+    "title": "VideoJev: System One Model for Video Understanding and Interaction",
+    "authors": [
+      "Yuhan Zhu",
+      "Xiangyu Zeng",
+      "Qingyi Si",
+      "Chenxu Yang",
+      "Yifei Li",
+      "Luozheng Qin",
+      "Junhao Zhou",
+      "Dingyu Yao",
+      "Jun Zhang",
+      "Chuanyu Qin",
+      "Zhiqiu Zhang",
+      "Yuandong Yang",
+      "Yuqi Xu",
+      "Tianyu Zhang",
+      "Hongcheng Guo",
+      "Jiaqi Wang",
+      "Nan Duan",
+      "Limin Wang"
+    ],
+    "published": "2026-10-13",
+    "url": "https://arxiv.org/abs/2610.18615",
+    "pdf_url": "https://arxiv.org/pdf/2610.18615.pdf",
+    "code_url": "https://github.com/MCG-NJU/VideoJev"
+  }
+}

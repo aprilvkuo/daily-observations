@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2608-08311",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T12:46:13+08:00",
+  "title": "Ouroboros：自演化 Agent Harness 的野心与证据边界",
+  "summary": "解读 Ouroboros 如何把 agent harness 变成受评审提交约束的可演化代码库，并审视其 SOTA 自报、开源信号与复现边界。",
+  "markdown": "# Ouroboros：自演化 Agent Harness 的野心与证据边界\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。论文/作者试图把长期任务 Agent 中固定的 harness 变成可由 reviewed commits 驱动演化的代码库；关键证据是自报的多个 benchmark SOTA 与 161 天 live deployment，但独立复现与公开审稿仍缺位。\n\n## 核心问题与创新性\n\n论文/作者自报的核心问题是：长程 Agent 的表现并非只由 base model 决定，而是 base model、execution harness、environment 与 grader 共同作用的产物。随着模型能力提升，harness 如何组装 context、调用工具、验证结果、从失败中恢复，越来越决定“实际释放出来的能力”。但多数生产级 harness 在设计完成后就冻结，无法随任务经验或模型能力共同演化。\n\n论文/作者声称的真实增量不是简单“让 Agent 改提示词”，而是把 harness 的 source、prompts、tools、review logic、memory projection、core implementation 等放进 versioned repository，并通过 reviewed commit path 进入后续任务的运行时。相关工作脉络中，Voyager 主要累积可执行技能，STOP、Gödel Agent、Darwin Gödel Machine 修改 scaffold 或 agent populations，Live-SWE-agent 在任务执行中创建工具，SICA 修改 coding scaffold 实现；论文表格则把 Ouroboros 定位为同时覆盖 prompts、tools/skills、workflow、core code、reviewed commits 与 deployment state 的系统。\n\n论文/作者提出两类核心演化模式：其一是 recursive free evolution，把“改进系统本身”作为任务，完成一次演化后可继续调度下一轮；其二是 experience-driven core evolution，由普通任务执行、review blockers、instrumentation、social feedback 暴露 bug、rough edges、context-assembly failures 与低效工具路径，再沉淀为结构性修复候选。Hope 部署则被作者称为 longest-running publicly documented deployment：自 2026 年 2 月起，一个 persistent agent 在七个表面与人交互，人的反馈是 advisory，是否改动仍由 Agent 决定。\n\n我们的分析推断：这项工作的创新性是“把自我修改工程化、审计化、部署化”。它并没有提出一个全新的自演化理论，也不是单纯靠更强模型堆分；更有价值的是将 code evolution、governance protection、rollback、review evidence 和 operator halt 放进同一套运行时约束中。这使讨论重心从“Agent 能不能改自己”转向“自修改在生产系统中如何被授权、审计、回滚和限制”。\n\n## 方法与核心机制\n\n论文/作者给出的架构是 stable supervisor 与 mutable agent repository 的分离。launcher and supervisor boundary 负责启动、进程监督、release bootstrapping 与 panic-stop semantics，是不可随意改写的 ground truth；其内部才是可变仓库，包含 task loop、tools、prompts、memory projection、review logic、benchmark adapters 与 user interfaces。外部 workspace tasks 在单独 repository root 上运行，只返回 patch artifacts 或 deliverables，避免直接污染核心仓库。\n\n论文/作者描述的 commit pipeline 具有几层约束：owner-selected runtime modes 中，light 阻止仓库编辑，advanced 允许普通编辑并保护治理面，pro 允许受保护的编辑但必须经过 review；每次 write 都会让既有 review evidence 失效，因为 freshness 绑定 staged snapshot；提交前运行 deterministic preflight、对 staged diff 做 fingerprint、收集 reviewer evidence，并在 commit 前再次检查 fingerprint。diff-review panel 在所有 context mode 下都是 blocking；max mode 下 whole-repository scope reviewer 还会评估 goals、coupling、prompts 与 functional code，low mode 则跳过 scope review。rollback 走独立 recovery path，用于恢复较早的 reviewed state。\n\n论文/作者把任务结果拆成 execution、objective、review、artifact 四个 axis，host-run verification commands 生成 revision-bound receipts。finalization 保留最新 typed answer，并区分 capability failures、infrastructure errors、timeouts、budget exhaustion 与 incomplete evidence。身份与连续性则由 versioned constitution、editable identity profile、scratchpad、chronicle projections、project memory、review ledgers 与 Git history 共同承载。\n\n实验运行机制方面，论文/作者称 Terminal-Bench 在每 Harbor task container 中安装 fresh runtime，使用 official verifier；任务指令后追加一段 harness-authored anti-lookup paragraph，禁止抓取 benchmark definitions、tests 或 solutions。benchmark launchers 会在 admission 前写 run manifest，attest seed 与 runtime，保留 append-only ledgers，并记录 skipped、timed-out、infrastructure-failed attempts；公开提交副本执行 value-level secret scrubbing 与 zero-leftover check，official benchmark scorers 仍然是最终权威。\n\n论文/作者还允许 readonly planning scouts 与 mutative acting subagents。默认 task-tree depth 为 2，配置上限为 500；acting children 在 isolated worktrees 或 admitted external workspaces 中写入，不能提交 live system repository；parent 验证 lineage、patch hashes 与 protected paths 后，才进行 three-way indexed integration。submittable benchmark profiles 禁用 task delegation 以保持 pass@1，但 planning scouts 仍可提供 context 并被单独披露。\n\n安全设计上，论文/作者强调 constitution loading、governance protection、staged-diff review、external spend limits 与 operator halt 必须在演化压力下保持权威。Hope 部署中，public messages 不能直接调用 commit、restart、shell 或 identity-edit tools；独立认证 operator channel 承担任务分配、model routing、budget controls 与 `/panic`，stop command 由 supervisor 在正常 Agent handling 前解析并终止 process tree，spending limit 在 Agent 外部且不能通过普通工具提高。需要强调：材料节选只引出 Section 7 对更强安全问题的讨论，完整论证尚未核验。\n\n## 实验结果与证据核查\n\n论文/作者自报的主要结果包括：在 Terminal-Bench 2.1 上，Opus 5 run 得 86.97%，trajectory audit 后为 86.74%，称为该 benchmark 上 best reported result；Opus 5 在 OSWorld-Verified 上得 90.69%，高于此前 best previously reported score；五轮 rollout 的 CL-Bench campaign 达到 0.2301，称为 new state of the art。论文还声称在 SWE-bench Pro 与 GAIA 上达到 model-matched frontier performance，并配有 complete per-task traces 与 run manifests，但输入材料未给出这两项的具体数值，本文不推断。\n\n论文/作者自报的 Hope 部署数据以 2026-08-06 为 cutoff：公共 deployment feed 覆盖 161 elapsed days，模型花费 $110.6K，处理 79.7B tokens，生成 175,755 lines of code，memory artifacts 达 227 MB。交互表面包括 web chat、voice、Telegram、Discord、Twitter/X、website comments 与 email。材料中给出一个较完整案例：公众渠道观察到重复发送同一消息，Agent 追踪到 duplicate-send path，并落地 reviewed verbatim-duplicate guard；第二个“deep self-review tasks aborting”案例在节选中截断，本文不据此得出结论。\n\n外部交叉证据方面：HuggingFace 信号给出 upvotes=91、githubStars=1759、repo 与官方代码仓库一致，models/datasets/spaces 为 0/4/1，并给出 project_page。Papers with Code 的 HF 重建版显示 conference=无、award=无、citations=5、official_code=True、repo_count=1、successor_papers=0，并列出 Terminal Bench 2.1、GAIA、OSWorld-Verified（361 no-GDrive, 100 steps）与 Continual Learning Bench。OpenAlex 给出 cited_by=6、venue=arXiv；alphaXiv 给出 citations=8 与结构化概览。不同来源引用数不一致，可能来自口径与更新时间差异，本文不做强行统一。\n\n我们的分析推断：这些外部信号能支持“项目有可见度、代码可发现、已有早期引用”，但不能替代独立复现。Venue 为 arXiv，材料中没有 OpenReview 审稿记录；HF upvotes、GitHub stars、PwC 重建条目与 alphaXiv citations 都不是同行评审，也不是 benchmark 分数的独立验证。官方代码存在降低了复现门槛，但材料中没有显示第三方按相同 seeds、runtime、model route 与 grader 重跑成功。\n\n## 灌水风险与实验漏洞\n\n首先，暂无公开审稿记录。输入材料明确 venue 为 arXiv，且当前抓取范围只是 arXiv 官方 HTML 正文节选；因此完整实验、附录、全部 traces、review ledgers 与 Section 7 安全论证都待核验。\n\n其次，SOTA 主要是论文/作者自报。Trajectory audit 与 official benchmark scorers 的表述提升了可信度，但材料没有给出审计规则细节、失败轨迹披露方式、baseline 数值表或逐项统计口径。对 Terminal-Bench 2.1、OSWorld-Verified、CL-Bench 的“best reported/SOTA”判断，需要外部复现或统一 leaderboard 口径确认。\n\n第三，model–harness 混淆仍是核心风险。论文自身也承认 Agent scores 是 base model、harness、environment 与 grader 的乘积。材料中的亮眼结果集中在 Opus 5 run；若缺少严格 model-matched baseline、provider route、effort、token budget 与失败样本对照，就不能把增益干净归因于 Ouroboros harness 的演化机制。\n\n第四，benchmark 泄漏与 shortcut 风险不能完全排除。论文/作者声称使用 fresh runtime、official verifier、anti-lookup paragraph、secret scrubbing 与零残留检查，这些是正面措施；但从工程安全角度看，文本禁令不是形式化隔离，不能直接证明没有查找答案、利用测试捷径或遗漏失败尝试。完整 trace 与 leaderboard audit 仍是关键。\n\n第五，成本与泛化边界不足。Hope 部署披露了模型花费与 token 规模，这是少见的透明度；但材料节选未见 benchmark campaigns 的完整算力预算、token budget、wall-clock cost 与与 baseline 的公平性对照。OSWorld-Verified 的 PwC 条目还标注 361 no-GDrive、100 steps，说明评测配置本身有边界，迁移到更长或更开放任务时的稳定性未知。\n\n第六，自演化安全论证尚未完整呈现。系统声称治理文件受保护、constitution 常驻、公共消息不能直接触碰核心工具，且支出上限在 Agent 外部；但控制强度依赖 owner-selected runtime 与 review modes。材料没有完整展示在 repeated core evolution、model API 更换或权限扩大情境下，这些边界如何被形式化验证。\n\n最后，部署实验不是受控实验。161 天 live agent 是强证据，但它同时包含多模型路由、多用户反馈、后台任务与人工运维，难以把行为改善单独归因于某次 reviewed commit。材料中完整展示的“重复消息修复”案例支持机制存在，但不足以量化 experience-driven evolution 的总体因果贡献。\n\n## 可落地技术点与启发\n\n工程上最值得复用的是 supervisor/mutable repository 二分：把 Agent 的自我改动限定在可替换、可审计的子系统内，supervisor 保留启动、停止、预算与恢复权限。这一模式适合把实验性 self-modification 引入生产 Agent，而不必把整个运行时暴露给模型。\n\n第二是 reviewed commit gate。staged diff fingerprint、preflight、reviewer evidence、commit 前二次校验、blocking diff-review panel 与独立 rollback path，可以直接映射到企业 Agent 的变更管理流程。与“模型直接写文件并立即生效”相比，这套流程更像软件工程中的受控发布。\n\n第三是 protected governance surfaces 与 public/operator 权限隔离。公开聊天不能触发 commit、restart、shell 或 identity edit；预算上限和 `/panic` 由外部 supervisor 解析。这对面向多用户、多渠道的商业 Agent 尤其关键，因为它把“用户反馈可进入 backlog”与“用户可直接改核心”明确切开。\n\n第四是 subagent patch integration。acting children 在隔离 worktree 或 admitted workspace 写入，parent 验证 lineage、patch hash 与 protected paths 后作为唯一 committer，这对多 Agent 协作编码、自动修复流水线和长任务分解都有实际价值。benchmark profile 禁用 delegation 的设计也提醒：评估 pass@1 时必须避免任务树带来的隐藏并行优势。\n\n第五是可观测性组件：run manifest、append-only ledgers、revision-bound receipts、execution/objective/review/artifact 四分轴、typed finalization 与 trajectory audit，是比“只看最终分数”更可靠的 Agent 运维基础。对业务系统而言，这些组件能帮助区分模型能力失败、基础设施错误、超时、预算耗尽与证据不足。\n\n对 RSI 而言，Ouroboros 的贡献不是证明递归自我改进一定安全或一定有效，而是提供一个可审计工程原型：constitution、memory、review ledger 与 Git history 被当作控制面，self-change 被序列化进版本控制。长期看，这更像一条“受治理的 harness co-evolution”路线，而非无约束 self-improvement。\n\n## 来源\n\n- arXiv 原文页面：https://arxiv.org/abs/2608.08311\n- arXiv PDF：https://arxiv.org/pdf/2608.08311.pdf\n- 官方代码仓库：https://github.com/razzant/ouroboros\n- 项目页：https://ouroboros-agent.ai\n- alphaXiv：https://www.alphaxiv.org/abs/2608.08311\n- 外部交叉证据：输入材料列出 HuggingFace、Papers with Code（HF 重建版）与 OpenAlex 信号，但未提供这些页面的独立 URL，故不列猜测链接。\n- OpenReview：输入材料未提供 OpenReview 链接，且 Venue 为 arXiv；按暂无公开审稿记录处理。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:rsi",
+    "sub:harness",
+    "evidence:A",
+    "Code Evolution",
+    "Reviewed Commits",
+    "Versioned Constitution",
+    "Rollback",
+    "Trajectory Audit"
+  ],
+  "recommendation": {
+    "total": 75,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 37,
+    "rubric_score": 38,
+    "breakdown": {
+      "reproducibility": {
+        "score": 15,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×5(+4)；公开Benchmark评测(+3)"
+      },
+      "credibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；含held-out/OOD或榜单验证(+4)；早期引用(6)(+2)"
+      },
+      "community": {
+        "score": 10,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；强社区关注(stars=1759,upvotes=91)(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "将 harness、核心代码与治理面纳入版本化 reviewed commits 的双模式演化，系统工程增量清晰但非全新理论范式。"
+      },
+      "rigor": {
+        "score": 10,
+        "max": 15,
+        "reason": "自报多基准 SOTA、审计与 manifest 较完整，但材料为局部页面，缺公开审稿、独立复现与完整消融预算对照。"
+      },
+      "practicality": {
+        "score": 13,
+        "max": 15,
+        "reason": "Supervisor/mutable repo 边界、评审提交门、回滚、外部预算与子代理补丁集成可直接迁移到 Agent 工程。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2608.08311",
+    "title": "Ouroboros: A Self-Developing Frontier Coding Agent with Reviewed Core Evolution",
+    "authors": [
+      "Anton Razzhigaev",
+      "Andrei Gritsaev",
+      "Andrei Kaznacheev",
+      "Nikita Dragunov",
+      "Roman Yampolskiy",
+      "Andrei Kuznetsov"
+    ],
+    "published": "2026-08-08",
+    "url": "https://arxiv.org/abs/2608.08311",
+    "pdf_url": "https://arxiv.org/pdf/2608.08311.pdf",
+    "code_url": "https://github.com/razzant/ouroboros"
+  }
+}

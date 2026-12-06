@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2609-08183",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T12:31:11+08:00",
+  "title": "NeoHorse-1：把路由痕迹变成自我改进燃料",
+  "summary": "NeoHorse-1 将 routing harness 轨迹、能力需求信号与评测反馈组织成后训练闭环；作者自报十基准宏观分提升，但完整实验与独立复现仍待核验。",
+  "markdown": "# NeoHorse-1：把路由痕迹变成自我改进燃料\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。NeoHorse-1 试图把部署态 agentic routing harness 留下的能力需求、服务层级与交互轨迹，转化为后训练数据和下一轮训练分配，从而构造 evaluation–selection–update 闭环；当前可核验的结论主要是作者自报的宏观基准提升与外部开源/引用信号，而非完整表格或独立复现。\n\n## 核心问题与创新性\n\n论文/作者自报：Recursive Self-Improvement（RSI）缺的不是口号，而是一个具体机制：系统要能观察自己“能做什么、还做不了什么”，并把这些证据转成下一轮学习。作者认为，部署中的 agentic routing harness 天然提供这种信号——除了任务输出，它还会记录 predicted capability demand、selected service tier、工具调用、环境反馈和交互后续。\n\n论文/作者自报的相对增量不在于提出单一新优化算法，而在于把几条已有路线串成训练闭环：heterogeneous model pool 与多个 harness（包括 OpenSquilla）产生轨迹；routing 记录估计 capability demand；这些信号用于组织三阶段 curriculum；SFT 之外进一步引入 routing-guided on-policy distillation；最后用 capability-guided allocation 把评测反馈转成下一轮训练 mixture。\n\n我们的分析推断：这篇工作的核心创新是“把部署监控数据变成自我改进的训练编排信号”。它比单纯 trajectory SFT 更接近工程闭环，但论文自己也称其为 initial prototype；材料中没有证明多轮迭代后增益持续累积，因此“RSI”在这里更应理解为方向性框架，而非已完成的自治自我改进系统。\n\n## 方法与核心机制\n\n论文/作者自报的系统流程可概括为：\n\n1. **轨迹与训练单元组织**：  \n   - `trajectory` 是一次完整 harness 执行，保留 user request、model response、tool call、environment observation、recovery attempt 和 terminal outcome。  \n   - `user turn` 是基本序列化训练单元，从用户请求到下一个用户请求或任务终止。当前 turn 保留 interleaved reasoning、tool calls 和 observations；更早 turn 的 visible responses 与 tool interactions 作为上下文，earlier reasoning 被省略。  \n   - `subscene` 把共享局部目标的相邻 user turns 聚合起来，用于 semantic characterization。每条记录仍链接到 parent trajectory 与 subscene，以保留 provenance。\n\n2. **数据来源与规模**：  \n   作者自报 primary corpus 为 `10^5–10^6` 量级 harness-generated trajectories，并叠加公开 instruction/dialogue、reasoning、tool use/code、agent interaction、preference learning 数据。语料规模按统一序列化、去重和 tokenizer 冻结后的 `N_traj`、`N_tok` 记录于 training manifest。\n\n3. **质量闸门**：  \n   先做 exact/near-duplicate 去重，并用同一匹配基础设施对 evaluation suites 做 decontamination。随后进行 structural validation：重建 request、response、tool call、tool observation 和 terminal event，检查 payload 可读性、消息结构、因果顺序、tool-call/result 成对闭合、identifier 冲突与 terminal branch 歧义。结果分为 internally complete、partially recoverable 和 quarantined。作者明确说，结构有效只保证序列化与 replay 可靠，不代表工具选择正确或任务成功。\n\n4. **语义评价与标注**：  \n   对结构可用轨迹构造 normalized semantic event stream，按六个维度评价：goal attainment、instruction adherence、tool use、evidence consistency、error recovery、termination；并进行 subscene-level labeling。输入节选在此处截断，因此无法核验各维度评分器、权重和一致性检验细节。\n\n5. **Routing-guided 训练**：  \n   routing signals 提供 capability demand 估计。作者特别说明，不把最终被服务的 model identity 当作 difficulty label，因为 route 可能受 user override、service availability 和 deployment policy 影响。训练上先用 routing-derived scores 做三阶段 curriculum，逐步引入高分样本但保留低分覆盖；再用 on-policy distillation 让学生生成响应，teacher 在学生访问状态上提供监督，并沿用同样阶段推进。 motivations 是 SFT 学习记录中的 assistant responses，而部署时模型面对的是自身生成前缀。\n\n6. **反馈闭环**：  \n   capability-guided allocation 将 evaluation feedback 转成下一轮 training mixture；更新后的模型再回到 harness，产生新的强弱模式。作者称这形成“what the system learns to do shapes what it learns from next”的 loop。另有 NeoHorse-Jev-4B，由 NeoHorse-1-4B 适配为 prefill-only model，面向 agent workflows 返回 structured decisions and probabilities；材料未给出其完整评测细节。\n\n## 实验结果与证据核查\n\n论文/作者自报：评测覆盖 ten benchmarks，跨越 harness-based agents、tool use、coding 和 instruction following。agentic post-training 后，4B 模型 macro-average 从 `58.94` 提升到 `64.87`；9B 模型从 `65.60` 提升到 `69.04`。作者称最大收益出现在 harness-based 与 execution-intensive evaluations，post-trained 4B 显著缩小与 9B base model 的 aggregate gap。Figure 1 覆盖六个 agentic benchmarks，完整结果称在 Tables 1 和 2；但输入材料未包含这些表格。\n\n外部交叉证据：HuggingFace 显示 upvotes=70、githubStars=1715、repo 为官方仓库，models/datasets/spaces=19/0/10，并有 project page。Papers with Code（HF 重建版）显示 conference=无、award=无、citations=8、official_code=True、repo_count=1、successor_papers=0，并列出 HumanEval、IFEval、LiveCodeBench (v6)、IFBench、BFCLv4、τ²-Bench、PinchBench。OpenAlex 显示 cited_by=12、venue=arXiv；alphaXiv 显示 citations=12。输入材料建议 evidence 等级为 A。\n\n我们的分析推断：这些外部信号能证明论文有一定关注度和代码可发现性，但不能替代复现实验。当前材料没有给出逐 benchmark 分数、基线名称、方差、显著性、算力预算或独立第三方复现结果；因此最稳妥的结论是“作者自报宏观提升 + 外部关注度存在”，而不是“已被社区验证的有效方法”。\n\n## 灌水风险与实验漏洞\n\n- **审稿与发表状态**：论文/作者自报的 Venue 为 arXiv；PwC 显示 conference=无、award=无。暂无公开审稿记录，输入材料也未提供 OpenReview 链接或审稿意见。  \n- **证据边界**：当前仅抓取 arXiv 官方 HTML 正文节选，Tables 1/2 和完整实验细节未核验；六维语义评价的评分器实现、人工校验、消融也不可见。  \n- **RSI 表述可能超前**：材料明确称这是 initial prototype，下一步才要把 feedback-driven process 扩展到 successive iterations。没有多轮持续改进曲线，就难以证明“recursive”而非“一次数据闭环”。  \n- **基线与公平性不可判断**：节选提到 Figure 1 有 comparison models 和 size legends，但未给出具体基线名称与数值，无法判断 baseline 强弱、参数匹配、数据预算匹配或训练成本公平性。  \n- **数据与泄漏风险**：作者自报做了去重与 evaluation decontamination，但无法核验。由于语料混合 harness-generated trajectories 与公开数据，若评测任务或相似轨迹进入部署流， contaminated overlap 的风险仍需外部检查。  \n- **routing 信号循环性**：predicted capability demand 本身来自既有 routing 系统，可能编码部署策略、成本偏好和服务可用性。作者避免直接用 served model identity 作为难度标签是合理的，但 demand 估计是否稳定、是否随模型更新漂移，材料没有说明。  \n- **外部热度不等于正确性**：HF upvotes、GitHub stars、citations 和 alphaXiv 引用可作为关注度信号，但 PwC 的 official_code=True 只说明官方代码被索引，repo_count=1 与 successor_papers=0 反而提示复现生态仍早期。\n\n## 可落地技术点与启发\n\n我们的分析推断：最适合复用的不是某个神秘训练技巧，而是一套 Agent/RSI 工程数据管线。\n\n- **Harness log schema**：为每次请求记录 predicted capability demand、selected tier、服务模型、tool calls、observations、terminal outcome、subscene ID 和 parent trajectory ID。这样部署日志可直接转化为训练 provenance。  \n- **Trajectory serialization**：以 user turn 为训练单元，保留当前 reasoning–action–feedback 链，保留早期 visible context，但省略早期 reasoning；这对多轮 agent SFT 的上下文控制有现实价值。  \n- **质量闸门组合**：exact/near dedup、evaluation decontamination、结构因果校验、tool-call/result closure、quarantine 分区，比“只看最终答案是否正确”更适合 agentic training。  \n- **Routing curriculum**：用请求/上下文相关的 capability demand 排序训练样本，比人工 difficulty label 更容易从真实流量中获得；配合 on-policy distillation，可缓解固定 teacher trajectory 与 student 自身前缀之间的 distribution gap。  \n- **能力反馈重配数据**：把评测结果按 capability bucket 回写到下一轮 mixture，是业务 Agent 系统可实施的迭代策略。但应保留 held-out evaluation，避免用同一反馈源既选数据又证明收益。  \n- **Prefill-only decision component**：NeoHorse-Jev-4B 提示可将 agentic backbone 适配为工作流中的结构化决策器，返回 decisions 与 probabilities；不过材料未给接口细节，落地前仍需查仓库与完整评测。\n\n## 来源\n\n- 原文：https://arxiv.org/abs/2609.08183  \n- PDF：https://arxiv.org/pdf/2609.08183.pdf  \n- 官方代码仓库：https://github.com/TokenRhythm/NeoHorse  \n- HuggingFace project page：https://huggingface.co/collections/TokenRhythm/neohorse-1  \n- alphaXiv：https://www.alphaxiv.org/abs/2609.08183  \n- 外部信号：Papers with Code（HF 重建版）、OpenAlex；输入材料未提供可引用 URL。  \n- OpenReview：输入材料未提供链接或公开审稿记录。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:rsi",
+    "sub:harness",
+    "evidence:A",
+    "Routing Harness",
+    "Trajectory SFT",
+    "On-Policy Distillation",
+    "Curriculum Learning",
+    "Capability-Guided Allocation"
+  ],
+  "recommendation": {
+    "total": 78,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 39,
+    "rubric_score": 39,
+    "breakdown": {
+      "reproducibility": {
+        "score": 15,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×29(+4)；公开Benchmark评测(+3)"
+      },
+      "credibility": {
+        "score": 14,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；含held-out/OOD或榜单验证(+4)；已有外部引用(12)(+4)"
+      },
+      "community": {
+        "score": 10,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；强社区关注(stars=1715,upvotes=70)(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "把部署态路由记录转化为能力需求、课程排序与训练分配信号，形成较清晰的后训练反馈闭环，但仍是初始原型。"
+      },
+      "rigor": {
+        "score": 10,
+        "max": 15,
+        "reason": "作者自报十基准宏观提升并有开源与引用信号，但当前材料仅含局部正文，逐项表、消融、算力成本和独立复现均不可核验。"
+      },
+      "practicality": {
+        "score": 14,
+        "max": 15,
+        "reason": "轨迹结构化、质量闸门、routing curriculum 与能力反馈重配数据对 Agent/RSI 工程有直接借鉴价值。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2609.08183",
+    "title": "NeoHorse-1: Towards Recursive Self-Improvement via Agentic Post-Training with Routing Harness",
+    "authors": [
+      "NeoHorse Team"
+    ],
+    "published": "2026-09-08",
+    "url": "https://arxiv.org/abs/2609.08183",
+    "pdf_url": "https://arxiv.org/pdf/2609.08183.pdf",
+    "code_url": "https://github.com/TokenRhythm/NeoHorse"
+  }
+}

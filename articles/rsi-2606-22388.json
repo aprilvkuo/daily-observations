@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2606-22388",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T12:57:18+08:00",
+  "title": "PlanBench-XL：大规模工具生态中的长程规划压力测试",
+  "summary": "PlanBench-XL构建327个零售任务与1665个工具的交互式基准，检验LLM Agent在部分可见、不可靠工具环境中的检索、推导与重规划能力；阻塞条件下性能显著下降。",
+  "markdown": "# PlanBench-XL：大规模工具生态中的长程规划压力测试\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。  \n> 论文/作者自报：PlanBench-XL 把 LLM Tool-Use Agent 放进 1,665 个工具、327 个零售任务的检索受限环境中，考察其发现工具、推断隐式子目标，并在工具路径被阻断时重新规划的能力；材料披露的关键结果是 GPT-5.4 在无阻塞设置为 51.90% accuracy，但在最严重阻塞条件下降至 11.36%，显示 adaptive planning 仍是当前 Agent 的薄弱环节。\n\n## 核心问题与创新性\n\n论文/作者自报：现有 tool-use benchmark 多假设工具集固定、全部可见、描述干净，或任务给出明确中间目标；这与 enterprise MCP servers、软件生态、web/API 平台中的真实情况不同。在大规模工具生态里，Agent 无法一次性把数千个工具描述塞进上下文，只能依赖 retriever 逐步看到部分工具；而长程任务中，后续步骤所需的工具往往要等前一步返回中间证据后才可判断。因此，核心问题被表述为：Agent 能否在 partial tool visibility 下，通过迭代检索、隐式子目标推断和失败后的 re-planning 完成任务？\n\n论文/作者自报：PlanBench-XL 的增量不是提出新的训练算法，而是把多个此前分散评测的维度合并成一个可扩展交互式 benchmark：Tool-Use、Tool Retrieval、Implicit Sub-goals、Bi-directional Exploration、Unreliable Tools、Long-Horizon 与 Scalable Generation。其差异化设计集中在两点：一是工具必须通过检索逐步发现，而不是开局全量可见；二是引入 retrieval-time blocking，在保持任务可解的前提下破坏关键路径，迫使 Agent 运行时检测中断并改走替代路径。\n\n我们的分析推断：这类工作属于“评测环境与压力协议”的创新，而非模型能力本身的新范式。它的价值取决于任务生成、阻塞机制与答案验证是否足够可信；如果完整实验与代码细节可复现，它会比单纯提升 prompt 或 tool-calling accuracy 的工作更具长期诊断价值。\n\n## 方法与核心机制\n\n论文/作者自报：PlanBench-XL 由三层构成：typed 工具生态构建、可解查询生成、交互式评估协议。\n\n1. **Typed retail ecosystem 构建**  \n   - 先定义一组零售域 datatype，例如 `person_name`、`purchase_status`。  \n   - generation LLM `M_gen` 提出初始 datatype inventory，filtering LLM `M_fil` 删除 vague、redundant、unreasonable 或 unrealistic 类型。  \n   - 对所有输入/输出 datatype 组合 `(D_in, D_out)` 生成候选工具 schema；再由 `M_fil` 过滤不合理、冗余或不期待的工具。  \n   - 额外加入 paired noisy tools：它们在语义上类似真实工具，但描述中显式披露不可用或不可靠，用来模拟同类工具中的 distractors。\n\n2. **Backend 与 tool response**  \n   - 每个 retail case 由 `M_gen` 实例化完整结构化记录，工具执行时根据输入参数匹配记录并返回对应 datatype 值。  \n   - 作者声称这些值被设计为 non-trivial，且不能靠常识推断，因此必须调用工具才能得到答案。  \n   - noisy tools 返回值在构建时固定，跨模型、跨 query 共享，且不提供解题证据。\n\n3. **Query 与 ground truth 生成**  \n   - 内部任务写作 `r = (D0, Y)`，其中 `D0` 是初始 datatype 集合，`Y` 是目标 datatype 集合。  \n   - 用代码计算可把 `D0` 转换为 `Y` 的 ground-truth tool-call sequence 集合 `Π(r)`；若 `Π(r)=∅` 则丢弃。  \n   - 作者使用 state graph 做路径枚举与可解性检查，再用 backend 值实例化任务，并由 `M_gen` 将任务自然语言化。  \n   - 最终只保留 shortest valid solution 至少需要 5 个 distinct tool calls 的实例。\n\n4. **Runtime 交互协议**  \n   - Agent 在每轮观察状态、推理下一步、retrieve 或 invoke 工具，并接收环境反馈。  \n   - 检索支持 bi-directional anticipation：forward anticipation 从已获得证据向前搜索，backward anticipation 从目标结果反向搜索或在已知状态与假设状态之间架桥。  \n   - default mode 含普通检索噪声与干扰工具；block mode 则用 retrieval-time blocker 替换 path-critical tools，造成 explicit 或 implicit failures，但保留可解路径。\n\n我们的分析推断：这个设计的关键工程价值在于“可解性约束 + 路径扰动”。如果 state graph 与 ground truth 路径枚举正确，它能把 Agent 失败更细粒度地归因到工具检索、子目标推断、调用可靠性或恢复路径长度，而不是只给一个最终 accuracy。\n\n## 实验结果与证据核查\n\n论文/作者自报：PlanBench-XL 包含 327 个 retail tasks、1,665 个 tools，每个任务平均约 25 turns。作者评估了 ten leading LLMs；材料称多数模型在 default setting 下低于三分之二 accuracy。节选中明确披露的数值集中在 GPT-5.4：\n\n| 场景 | 条件 | 披露结果 | 陈述类型 |\n|---|---|---:|---|\n| Block-free / default | 327 tasks、1,665 tools | GPT-5.4 51.90% accuracy | 论文/作者自报 |\n| Most severe blocking | 最严重阻塞条件 | GPT-5.4 11.36% accuracy | 论文/作者自报 |\n| One feasible path remains | 仅剩一条可行路径 | GPT-5.4 约 30% | 论文/作者自报 |\n| Longest recovery path | 仅保留最长恢复路径 | GPT-5.4 略高于 10% | 论文/作者自报 |\n\n论文/作者自报：进一步分析称，Agent 在两类情况下尤其脆弱：一是 failure 缺少 explicit error signal；二是 recovery 需要更长的 alternative tool-use paths。材料没有给出其他九个模型的名称、逐模型分数、统计方差、调用预算或成本明细。\n\n外部交叉证据：输入材料显示 HuggingFace 侧 upvotes=92、githubStars=42，repo 指向同一 `PlanBench-XL` GitHub；models/datasets/spaces 为 0/1/0，项目页为 `https://planbench-xl.github.io/`。Papers with Code（HF 重建版）给出 citations=19、official_code=True、repo_count=1、successor_papers=0、award=无、conference=无。OpenAlex 给出 cited_by=18，venue 为 EMNLP；alphaXiv 给出 citations=16。arXiv 页面标注 Venue 为 EMNLP，机构为 University of Illinois Urbana-Champaign。\n\n我们的分析推断：这些外部信号能支持“论文有公开页面、代码仓库、一定社区关注和多平台引用记录”，但不能等同于独立复现。PwC 的 conference=无 与 OpenAlex/输入材料的 EMNLP venue 标注存在口径差异，需以正式出版页或审稿页为准。\n\n## 灌水风险与实验漏洞\n\n我们的分析推断：当前最大限制是证据边界。本文仅基于公开摘要、alphaXiv 结构化概览与 arXiv HTML 正文节选，完整实验表格、appendix、消融、统计显著性、retriever 细节、tool budget 和 API 成本均未核验，因此不能把作者结论提升为已独立验证事实。\n\n我们的分析推断：暂无公开审稿记录。材料未提供 OpenReview 或 ACL Anthology 审稿页，也没有 reviewer weaknesses；虽然材料标注 Venue 为 EMNLP，但缺少可引用的审稿证据，故无法判断社区评审是否已解决实验充分性问题。\n\n我们的分析推断：生成式 benchmark 存在自洽闭环风险。工具、datatype、query、ground-truth answer 都涉及 LLM 生成与过滤，材料只提到 partial manual inspection；如果生成模型、评估模型和过滤模型之间存在风格或知识偏好，可能产生隐性 bias。作者强调答案不能靠常识推断，但这仍需外部人工审计或跨模型一致性检查支撑。\n\n我们的分析推断：生态范围偏窄。当前任务集中在 retail domain，blockers 也在该域内构造；这非常适合验证大规模工具检索与长程规划，但不足以证明结论可迁移到 cloud ops、医疗工作流、机器人工具链或开放 web 环境。\n\n我们的分析推断：noisy tools 在描述中显式披露不可用或不可靠，这降低了噪声难度：谨慎 Agent 只要读取描述即可拒绝它们。真实系统中的 stale、misleading 或 partially correct tools 往往更隐蔽，因此该 benchmark 的“不可靠工具”更接近可识别 distractor，而非完全现实化欺骗。\n\n我们的分析推断：material 未披露 ten leading LLMs 的具体 prompt scaffold、retriever 实现、最大轮数、temperature、调用成本与重试策略。若不同模型使用不同 scaffold 或预算，51.90% 与 11.36% 等数值只能说明该协议下的结果，不能直接解释为模型能力的纯净排名。\n\n## 可落地技术点与启发\n\n我们的分析推断：最直接可复用的是评测 harness 设计。团队可以把生产系统中的 API、MCP tools 或内部服务抽象为 typed datatype 到 typed output 的工具集合，再用 state graph 枚举从初始字段到目标字段的可达路径，自动生成可解任务和 ground truth。这比人工写固定工具调用题更 scalable。\n\n我们的分析推断：retrieval-time blocking 很适合做 Agent 上线前的故障注入。它模拟关键工具缺失、失败或不可达，同时要求替代路径仍存在，可用于测试 Agent 是否会在工具调用链断裂后盲目重试、错误归因，或能够重新规划。\n\n我们的分析推断：bi-directional anticipation 可作为 prompt 或 planner 模块的设计原则：既从当前观察证据 forward 扩展，也从目标字段 backward 反推需要的中间证据。这对 enterprise copilot、数据查询 Agent、运维诊断 Agent 都比单纯“检索相似工具”更贴近真实工作流。\n\n我们的分析推断：对 RSI 而言，PlanBench-XL 更像环境与验证层，而不是自我改进算法本身；它可作为 recurring evaluation harness，让 Agent 在每轮改进后接受同类长程压力测试。对业务系统而言，其启发是把“工具可用性”纳入评测一等公民，而不是只测最终答案是否正确。若要在更广泛场景落地，仍需补充多域任务、隐式不可靠工具、成本预算和独立复现。\n\n## 来源\n\n- 原文（arXiv HTML）：https://arxiv.org/abs/2606.22388\n- PDF：https://arxiv.org/pdf/2606.22388.pdf\n- 官方代码仓库：https://github.com/JiayuJeff/PlanBench-XL\n- 项目页（HuggingFace 交叉信号给出）：https://planbench-xl.github.io/\n- alphaXiv 结构化概览：https://www.alphaxiv.org/abs/2606.22388\n- HuggingFace 交叉信号：输入材料给出 upvotes=92、githubStars=42、models/datasets/spaces=0/1/0，但未提供可点击 HF 页面 URL。\n- Papers with Code（HF 重建版）：输入材料给出 citations=19、official_code=True、repo_count=1、successor_papers=0、conference=无、award=无，但未提供 URL。\n- OpenAlex：输入材料给出 cited_by=18、venue=EMNLP，但未提供 URL。\n- OpenReview：输入材料未提供链接；暂无公开审稿记录。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:agent",
+    "sub:eval",
+    "evidence:A",
+    "Tool Retrieval",
+    "Long-Horizon Planning",
+    "Bi-directional Exploration",
+    "Retrieval-time Blocking",
+    "State Graph"
+  ],
+  "recommendation": {
+    "total": 68,
+    "max": 100,
+    "tier": "选择性浏览",
+    "objective_score": 35,
+    "rubric_score": 33,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×1(+4)"
+      },
+      "credibility": {
+        "score": 14,
+        "max": 20,
+        "reason": "正式录用:Conference on Empirical Methods in Natural Language Processing (EMNLP)(+10)；已有外部引用(19)(+4)"
+      },
+      "community": {
+        "score": 9,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；社区关注(stars=42,upvotes=92)(+3)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 14,
+        "max": 20,
+        "reason": "把部分可见工具检索、隐式子目标、双向探索、不可靠工具与长程规划整合为可扩展交互式基准，但不是新训练范式。"
+      },
+      "rigor": {
+        "score": 8,
+        "max": 15,
+        "reason": "节选显示十模型与多种阻塞条件，但完整实验、消融、预算披露、独立复现和公开审稿仍待核验。"
+      },
+      "practicality": {
+        "score": 11,
+        "max": 15,
+        "reason": "typed tool生成、state graph可解性检查和retrieval-time blocking可直接迁移到Agent评测与压力测试，但当前限于零售域。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2606.22388",
+    "title": "PlanBench-XL: Evaluating Long-Horizon Planning of LLM Tool-Use Agents in Large-Scale Tool Ecosystems",
+    "authors": [
+      "Jiayu Liu",
+      "Qihan Lin",
+      "Cheng Qian",
+      "Rui Wang",
+      "Emre Can Acikgoz",
+      "Xiaocheng Yang",
+      "Jiateng Liu",
+      "Zhenhailong Wang",
+      "Xiusi Chen",
+      "Heng Ji",
+      "Dilek Hakkani-Tür"
+    ],
+    "published": "2026-06-21",
+    "url": "https://arxiv.org/abs/2606.22388",
+    "pdf_url": "https://arxiv.org/pdf/2606.22388.pdf",
+    "code_url": "https://github.com/JiayuJeff/PlanBench-XL"
+  }
+}

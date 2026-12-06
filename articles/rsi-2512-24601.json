@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "slug": "rsi-2512-24601",
+  "category": "rsi",
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T12:33:21+08:00",
+  "title": "RLM：把长提示变成可递归执行的环境",
+  "summary": "RLM 将长提示外部化为 REPL 变量，让 LLM 通过代码切片与递归子调用处理超长输入；作者自报多项长上下文基准提升，但完整实验与独立复现仍待核验。",
+  "markdown": "# RLM：把长提示变成可递归执行的环境\n\n> 本文仅基于公开摘要/局部页面解读，完整实验待核验。RLM 试图把“长提示”从模型上下文窗口搬进 REPL 环境，让 LLM 以代码和递归子调用进行符号化处理；作者自报其在 1M+ 乃至 10M+ token 级任务上优于多种长上下文 scaffold，但独立复现与完整实验细节仍未在材料中给出。\n\n## 核心问题与创新性\n\n**论文/作者自报的核心问题**是：前沿 LLM 虽然不断扩大 context window，但仍受有限窗口与 **context rot** 影响——即使信息技术上能放进窗口，随着 prompt 变长，质量也会下降。对于 long-horizon tasks，例如分析大型代码库、综合数千份文档，或在超长法律文本中寻找成对矛盾，单纯扩大窗口或压缩上下文都不足以覆盖高密度、精确访问的需求。\n\n作者认为现有路线有三类缺口：\n\n1. **架构扩展**：通过训练、架构与基础设施扩大窗口，代价高，且未必解决密集检索与推理问题。  \n2. **compaction / condensation**：总结、截断、反复压缩上下文，隐含假设是早期细节可以被安全丢弃；但 OOLONG-Pairs 这类需要成对聚合的任务依赖几乎全部输入片段。  \n3. ** coding agent / retrieval agent / self-delegation**：外部文件系统或检索工具能取回片段，但最终仍把片段塞回 LLM 窗口；自调用子代理若依赖自回归 verbalize sub-calls，又受输出长度与显式调用次数限制。\n\n**本文相对前人工作的真实增量**在于提出 Recursive Language Models（RLM）：一种 inference-time scaffold，将用户 prompt 视为外部环境中的变量，而不是直接送入神经网络。LLM 不直接“读完”长文本，而是在 REPL 中写代码查看、切分、转换 prompt，并通过 `sub_RLM` 在程序循环里递归调用自身。作者强调三个设计点：prompt 与中间值留在外部状态中；输出也可通过 REPL 变量承载；递归调用是符号化、程序化的，而不是逐条口头发出子任务。\n\n**我们的分析推断**：RLM 的新颖性不只是“调用工具”或“让模型写代码”，而是把上下文管理从 token-level history 转移到 program-level state；这使模型可以对输入做 Ω(|P|) 甚至 Ω(|P|²) 级别语义工作。不过，它仍建立在 REPL、code agent、sub-agent、map-reduce 等已有组件之上，真正的非平凡贡献是这些组件的组织方式和接口约束。\n\n## 方法与核心机制\n\n**论文/作者自报的系统定义**：给定基础语言模型 ℳ，其最大上下文大小为 K；给定任意长度 prompt P，RLM 维护一个持久 REPL 环境 ℰ，并返回响应 Y。目标包括 effectively unbounded input tokens、unbounded output tokens 与 unbounded semantic horizon。\n\n核心流程可概括为：\n\n1. **初始化环境**  \n   - `state ← InitREPL(prompt=P)`：用户 prompt 作为 REPL 变量存在。  \n   - `state ← AddFunction(state, sub_RLM_M)`：把子 RLM 调用作为可用函数。  \n   - `hist ← [Metadata(state)]`：根模型初始只看到常量级元数据，例如 prompt 长度、短前缀、访问方式。\n\n2. **根模型写代码，而不是直接读全文**  \n   - 每轮由 `LLM_M(hist)` 生成代码。  \n   - 代码在 REPL 中执行，更新 `state` 与 `stdout`。  \n   - 根模型的 history 追加代码与 `Metadata(stdout)`，例如 stdout 的长度和短前缀；材料明确说明，这一步防止长字符串污染窗口。\n\n3. **符号递归与循环调用**  \n   - 执行环境中的代码可以在循环里调用 `sub_RLM`，对 prompt 的多个 programmatic snippets 递归处理。  \n   - 中间结果保存在 REPL 变量中，不要求全部进入根上下文。  \n   - 当 `state[Final]` 被设置时停止并返回。\n\n4. **上下文裁剪与迭代上限**  \n   - 作者提到，如果每轮裁剪到 c tokens，根层最多约有 K/c 次迭代；但这是工程限制而非理论本质，例如可以把 root horizon 也移入变量。\n\n作者还用 Algorithm 2 对比了“看似相似但表达力弱”的设计：若把 prompt 直接放入 history、让模型通过 `Finish` 直接输出、把 `Exec` 和 `sub_LLM` 作为分离动作而不是程序内可调用模块，系统仍会受窗口、输出长度与显式 delegation 次数限制，最终退回 compaction。\n\n**训练步骤方面**，材料称作者小规模 post-train 了首个围绕 RLM 的模型 **RLM-Qwen3-8B**，使用 1,000 个来自无关领域的样本，目标是让小模型更“原生递归”。但输入材料没有展开训练目标、样本构成、损失设计与数据隔离细节，因此不能进一步推断其训练配方。\n\n## 实验结果与证据核查\n\n**论文/作者自报的 benchmark 设计**围绕“复杂度随 prompt 长度如何增长”展开，材料中出现以下任务：\n\n| 任务 | 复杂度特征 | 材料中的设置 |\n|---|---|---|\n| S-NIAH | O(1)，找固定 needle | 50 个 single tasks，来自 RULER 风格设置 |\n| BrowseComp-Plus（1K documents） | 多跳问答，需跨多文档拼接 | 150 个随机样本，每例给 1000 篇文档，保证 gold 与 evidence 文档存在 |\n| OOLONG（trec_coarse） | O(n)，答案依赖几乎所有条目 | 50 个任务，要求语义标注并聚合 |\n| OOLONG-Pairs | O(n²)，需要成对聚合 | 20 个 queries，报告答案列表的 F1 |\n| LongBench-v2 CodeQA | 代码仓库理解 | 多选任务，需推理固定数量文件 |\n\n**论文/作者自报的主要结果**包括：\n\n- Figure 1 比较 GPT-5 与 `RLM(recursion depth=1) using GPT-5`，在 S-NIAH、OOLONG、OOLONG-Pairs 上把输入长度从 2^13 扩到 2^20。作者称 GPT-5 质量随长度和复杂度显著下降，而 RLM 更稳定；超过 GPT-5 的 272K token 窗口后，RLM 仍能有效处理。  \n- 摘要称 RLM 能处理 “two orders of magnitude beyond model context windows”；正文节选则表述为 “more than an order of magnitude beyond model context window limits”。两种口径不完全一致，需待完整原文核验。  \n- 摘要给出 GPT-5 上跨评测基准的中位数提升：相对 compaction 为 26%，相对 CodeAct with sub-calls 为 130%，相对 Claude Code 为 13%，并称 cost comparable。  \n- 摘要与引言给出 RLM-Qwen3-8B 相对 Qwen3-8B 的提升：一处写 “28.3% on average”，另一处写 “median of 28% / 28.3%”；同样存在表述口径差异，需核验完整表格。材料称其甚至在三个 long-context tasks 上接近 vanilla GPT-5。  \n- 作者比较了 direct LLM、context compaction、retrieval tool-use agents、code-generation agents with/without sub-calls 等方法；模型包括 GPT-5 medium reasoning 与 Qwen3-Coder-480B-A35B。Qwen3-Coder-480B-A35B 的成本按 Fireworks 提供商计算。\n\n**外部交叉证据**显示该工作已有较高关注度：\n\n- HuggingFace：upvotes=103；githubStars=5799；对应仓库为 `https://github.com/alexzhang13/rlm`；models/datasets/spaces=4/3/6；project page 为 `https://alexzhang13.github.io/blog/2025/rlm/`。  \n- Papers with Code（HF 重建版）：conference=NeurIPS 2026，award=无，citations=120，official_code=True，repo_count=1，successor_papers=0；机构为 Massachusetts Institute of Technology。  \n- OpenAlex：cited_by=228，venue=arXiv。  \n- alphaXiv：citations=217。  \n- 输入材料列出的外部引用数为 228；不同平台的引用计数不同属正常口径差异，不能简单视为矛盾。\n\n**我们的分析推断**：这些外部信号能证明论文具备可见度、官方代码存在、且与 MIT 相关；但 stars、upvotes、citations 都不是独立复现证据。`repo_count=1` 与 `successor_papers=0` 反而说明，在给定材料范围内，围绕该方法的第三方生态仍很早期。\n\n## 灌水风险与实验漏洞\n\n1. **证据边界**：当前抓取范围仅为 arXiv 官方 HTML 正文节选，不是完整论文与附录；因此无法核验完整实验表格、显著性、随机种子、prompt 模板、appendix 细节与所有消融。文章开头已按要求标注“完整实验待核验”。\n\n2. **暂无公开审稿记录**：输入材料给出 Venue 为 NeurIPS 2026，Papers with Code 也显示 conference=NeurIPS 2026；但材料没有提供 OpenReview 链接或审稿意见。因此本文不能引用任何 reviewer weaknesses，只能说“暂无公开审稿记录可用”。\n\n3. **结论主要来自作者自报**：性能优势、成本 comparable、10M+ token scale 等均来自摘要或节选正文。外部引用与仓库热度不能替代第三方复现；材料也没有显示多仓库实现或独立 benchmark 重跑。\n\n4. **算力预算与公平性细节不足**：RLM 本质上是把计算从单次大上下文前向传播，转移到反复 REPL 执行与子模型调用。摘要称成本 comparable，但节选没有给出完整预算表，例如 root iterations、sub-call 数量、recursion depth、截断策略、缓存复用、wall-clock latency 与 token 单价拆分。若这些细节不透明，“等成本提升”无法被严格确认。\n\n5. **版本与日期口径需核验**：输入元数据显示发布日期为 2025-12-31；节选页显示 `arXiv:2512.24601v3 [cs.AI] 11 May 2026`。这可能是初版与 v3 修订日期差异，但正式引用时应回查 arXiv 页面。\n\n6. **任务覆盖虽广，但真实世界噪声仍有限**：材料中的任务包含 O(1)、O(n)、O(n²) 复杂度设计，这是优点；但 BrowseComp-Plus 保证 gold/evidence 文档存在，CodeQA 使用固定数量文件，OOLONG 系列偏结构化。它们能暴露 context rot，但是否覆盖真实业务中缺失证据、矛盾证据、权限隔离、动态更新等情形，材料未说明。\n\n7. **RLM-Qwen3-8B 训练泛化未知**：1,000 个无关域样本带来提升很有吸引力，但材料未给出样本选择、训练目标与评测隔离。无法排除对小模型特定 scaffold 行为的过拟合，也无法判断该训练 recipe 是否可迁移到其他模型族。\n\n8. **输出“无界”仍需工程边界**：RLM 可把最终答案写入 REPL 变量，但用户侧如何获取、验证、压缩或呈现超长输出，材料中未见完整讨论。对于生产系统，这仍是重要接口问题。\n\n## 可落地技术点与启发\n\n**可直接复用的架构模式**：\n\n- **Prompt externalization**：把长 prompt 放进外部 REPL 变量，根模型只看长度、前缀、访问接口等元数据。这个模式可直接用于长文档、代码库、日志分析与合规审阅系统。  \n- **Symbolic recursion**：子调用不是口头描述，而是程序内函数；可以在 loop 中对 chunks 批量调用 sub-RLM。对 Agent 系统而言，这比固定数量的 sub-agent delegation 更具表达力。  \n- **Executable state**：中间结果保存在环境变量中，而不是全部塞回对话 history；这能降低窗口污染，也让结果可检查、可缓存、可复用。  \n- **Bounded observation**：stdout 截断后只返回元数据，迫使模型通过程序管理长对象。这是很实用的工程约束。  \n- **Final variable 接口**：把最终输出作为 REPL 状态返回，而不是要求模型一次性 autoregressive 吐出全部答案，适合超长报告或多阶段汇总。\n\n**对 Agent 系统的启发**：RLM 提示我们，Agent 的上下文管理不应止步于“检索后再塞回窗口”。更稳妥的做法是让主模型负责规划与控制，把大对象留在环境里，通过代码对对象做切片、索引、映射、归约与验证。对于 deep research、repository understanding、批量合同比对等任务，这种结构比单纯 compaction 更适合高密度证据处理。\n\n**对 RSI 的启发**：材料中的 RLM-Qwen3-8B 表明，小模型可以被 post-train 成更适配递归 scaffold 的执行者。若进一步结合自我生成程序、执行反馈与验证器，RLM 可成为 RSI harness 的一部分：模型不仅生成答案，还生成操作自身调用的程序。但这一步目前仍是概念参考，材料中未给出完整训练与验证闭环。\n\n**评测方法启发**：按复杂度分层设计 long-context 任务非常值得借鉴。S-NIAH 的 O(1)、OOLONG 的 O(n)、OOLONG-Pairs 的 O(n²) 能区分“能检索一个点”与“必须遍历/配对推理”的差异，比单一 needle benchmark 更能暴露上下文退化。\n\n**落地门槛**：需要可靠代码执行沙箱、子调用预算控制、错误处理、状态持久化、成本计量与安全审计。官方代码仓库 `https://github.com/alexzhang13/rlm` 可作为起点，但在材料范围内尚未看到第三方生产级复现。\n\n## 来源\n\n- 原文摘要页：https://arxiv.org/abs/2512.24601v3  \n- PDF：https://arxiv.org/pdf/2512.24601v3.pdf  \n- 官方代码仓库：https://github.com/alexzhang13/rlm  \n- alphaXiv：https://www.alphaxiv.org/abs/2512.24601  \n- 项目页：https://alexzhang13.github.io/blog/2025/rlm/  \n- 输入材料中的 HuggingFace 信号：upvotes=103，githubStars=5799，models/datasets/spaces=4/3/6；未提供独立 HF URL。  \n- 输入材料中的 Papers with Code（HF 重建版）信号：conference=NeurIPS 2026，citations=120，official_code=True，repo_count=1，successor_papers=0；未提供 URL。  \n- 输入材料中的 OpenAlex 信号：cited_by=228，venue=arXiv；未提供 URL。  \n- OpenReview：输入材料未提供公开链接，也未提供审稿记录，因此本文不引用任何审稿意见。\n",
+  "source": {
+    "producer": "free-pool"
+  },
+  "content_type": "paper",
+  "tags": [
+    "domain:agent",
+    "sub:harness",
+    "evidence:A",
+    "Symbolic Recursion",
+    "REPL Environment",
+    "Programmatic Sub-calls",
+    "Context Offloading",
+    "Executable State"
+  ],
+  "recommendation": {
+    "total": 77,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 38,
+    "rubric_score": 39,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×13(+4)"
+      },
+      "credibility": {
+        "score": 16,
+        "max": 20,
+        "reason": "正式录用:NeurIPS 2026(+10)；高外部引用(228)(+6)"
+      },
+      "community": {
+        "score": 10,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；强社区关注(stars=5799,upvotes=103)(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 17,
+        "max": 20,
+        "reason": "提出将 prompt 外部化并以程序化递归子调用扩展输入、输出与语义工作量的新 inference-time scaffold，非平凡增量清晰。"
+      },
+      "rigor": {
+        "score": 9,
+        "max": 15,
+        "reason": "材料显示多任务、多模型与多基线比较，但仅基于局部正文节选，缺完整消融、详细算力预算与独立复现。"
+      },
+      "practicality": {
+        "score": 13,
+        "max": 15,
+        "reason": "REPL 状态、符号递归、上下文卸载与代码化子调用可直接迁移到长文档和 Agent harness 工程。"
+      }
+    },
+    "deductions": []
+  },
+  "paper": {
+    "arxiv_id": "2512.24601v3",
+    "title": "Recursive Language Models",
+    "authors": [
+      "Alex L. Zhang",
+      "Tim Kraska",
+      "Omar Khattab"
+    ],
+    "published": "2025-12-31",
+    "url": "https://arxiv.org/abs/2512.24601v3",
+    "pdf_url": "https://arxiv.org/pdf/2512.24601v3.pdf",
+    "code_url": "https://github.com/alexzhang13/rlm"
+  }
+}
