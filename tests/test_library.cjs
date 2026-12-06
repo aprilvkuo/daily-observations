@@ -128,4 +128,75 @@ assert.deepEqual(
   filterPapers(venued, { venue: 'ICLR 2026 RSI Workshop' }).map((p) => p.slug),
   ['v-ws'],
 );
-console.log('Paper search, two-tier taxonomy, venue filtering, method tags, grouping, score & date ordering, and input stability verified');
+
+// Neural graph & radial mindmap model verification (web/graph.js)
+const { buildGraphModel, MAX_METHOD_HUBS } = require('../web/graph.js');
+
+const graphPapers = [
+  {
+    slug: 'g-1',
+    title: 'GRPO Self-Play Paper',
+    summary: 'Summary 1',
+    href: 'articles/g-1.html',
+    date: '2026-12-06',
+    domain: 'rsi',
+    sub: 'model',
+    evidence: 'A',
+    venue: 'ICLR 2026 Oral',
+    score: 88,
+    tier: '强烈推荐（必读）',
+    methods: ['GRPO', 'Self-Play', 'UniqueOne'],
+  },
+  {
+    slug: 'g-2',
+    title: 'Agent GRPO Harness',
+    summary: 'Summary 2',
+    href: 'articles/g-2.html',
+    date: '2026-12-05',
+    domain: 'agent',
+    sub: 'harness',
+    evidence: 'A',
+    venue: 'ICML 2026',
+    score: 76,
+    tier: '值得精读',
+    methods: ['GRPO', 'Skill Library'],
+  },
+  {
+    slug: 'g-3',
+    title: 'Embodied World Model',
+    summary: 'Summary 3',
+    href: 'articles/g-3.html',
+    date: '2026-12-04',
+    domain: 'embodied',
+    sub: 'world-model',
+    evidence: 'B',
+    venue: '',
+    score: 72,
+    tier: '值得精读',
+    methods: ['Self-Play', 'Flow Matching'],
+  },
+];
+
+const gm = buildGraphModel(graphPapers);
+assert.deepEqual(gm.activeDomains, ['rsi', 'agent', 'embodied']);
+// Only methods with frequency >= 2 become shared method synapse hubs
+assert.deepEqual(gm.topMethods.sort(), ['GRPO', 'Self-Play']);
+assert.ok(gm.nodeMap.has('p:g-1') && gm.nodeMap.has('p:g-2') && gm.nodeMap.has('p:g-3'));
+assert.ok(gm.nodeMap.has('m:GRPO') && gm.nodeMap.has('m:Self-Play'));
+assert.ok(!gm.nodeMap.has('m:UniqueOne'));
+assert.equal(gm.nodeMap.get('p:g-1').isAwardVenue, true);
+assert.equal(gm.nodeMap.get('p:g-2').isAwardVenue, false);
+assert.equal(gm.nodeMap.get('p:g-1').href, 'articles/g-1.html');
+// Mindmap includes domain -> sub -> paper hierarchy and target positions for every node
+assert.ok(gm.nodeMap.has('sub:rsi:model') && gm.nodeMap.has('sub:agent:harness'));
+for (const n of gm.nodes) {
+  const pos = gm.mindPos.get(n.id);
+  assert.ok(pos && Number.isFinite(pos.x) && Number.isFinite(pos.y), `missing mindPos for ${n.id}`);
+}
+// Active method tag filter forces inclusion even with frequency == 1
+const gmActiveTag = buildGraphModel([graphPapers[0]], null, { activeTag: 'UniqueOne' });
+assert.equal(gmActiveTag.singleDomain, true);
+assert.ok(gmActiveTag.topMethods.includes('UniqueOne'));
+assert.equal(MAX_METHOD_HUBS, 28);
+
+console.log('Paper search, two-tier taxonomy, venue filtering, method tags, grouping, score & date ordering, graph model, and input stability verified');

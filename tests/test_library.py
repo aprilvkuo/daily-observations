@@ -107,8 +107,14 @@ class LibraryTests(unittest.TestCase):
             self.assertNotIn('attention-notes.html',studies)
             for name in ['paper-domain-tabs', 'paper-sub-tabs', 'paper-search',
                          'paper-evidence-tabs', 'paper-venue', 'paper-sort', 'paper-view',
-                         'paper-method-tags', 'paper-groups', 'paper-results', 'paper-status']:
+                         'paper-method-tags', 'paper-groups', 'paper-results', 'paper-status',
+                         'paper-graph-panel', 'paper-graph-canvas', 'paper-graph-inspector']:
                 self.assertIn('id="'+name+'"',papers)
+            self.assertIn('data-view="graph"', papers)
+            self.assertIn('data-graph-layout="brain"', papers)
+            self.assertIn('data-graph-layout="mindmap"', papers)
+            self.assertIn('src="assets/graph.js"', papers)
+            self.assertTrue((out / 'assets/graph.js').exists())
             self.assertEqual(len(ET.parse(out/'feed.xml').findall('./channel/item')),3)
             self.assertEqual(json.loads((out/'data/index.json').read_text())['reports'][0]['date'],report()['date'])
 

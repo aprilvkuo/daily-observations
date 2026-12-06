@@ -225,6 +225,7 @@
 
   const list = document.querySelector('#paper-results');
   const groupsEl = document.querySelector('#paper-groups');
+  const graphPanel = document.querySelector('#paper-graph-panel');
   const searchInput = document.querySelector('#paper-search');
   const domainTabs = document.querySelector('#paper-domain-tabs');
   const subTabs = document.querySelector('#paper-sub-tabs');
@@ -256,8 +257,13 @@
       try { const v = JSON.parse(raw || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; }
     };
     const link = el.querySelector('h2 a, a');
+    const summaryEl = el.querySelector('.paper-summary');
+    const slug = el.dataset.slug || (link ? link.getAttribute('href') : '');
     return {
       el,
+      title: link ? link.textContent.trim() : slug,
+      summary: summaryEl ? summaryEl.textContent.trim() : '',
+      href: link ? link.getAttribute('href') : (slug ? `articles/${slug}.html` : '#'),
       search: el.dataset.search || '',
       domain: el.dataset.domain || '',
       sub: el.dataset.sub || resolveSubFromTrack(el.dataset.track || ''),
@@ -270,7 +276,7 @@
       methods: parseArr(el.dataset.methods),
       tags: parseArr(el.dataset.tags),
       date: el.dataset.date || '',
-      slug: el.dataset.slug || (link ? link.getAttribute('href') : ''),
+      slug,
     };
   });
 
@@ -328,8 +334,36 @@
   const qSort = params.get('sort');
   if (qSort === 'asc' || qSort === 'score_desc') state.sort = qSort;
   const qView = params.get('view');
-  if (qView === 'flat' || qView === 'compact' || qView === 'list') {
+  if (qView === 'flat' || qView === 'compact' || qView === 'list' || qView === 'graph') {
     state.view = qView === 'list' ? 'compact' : qView;
+  }
+
+  let graphController = null;
+  function ensureGraph() {
+    if (graphController) return graphController;
+    if (typeof window !== 'undefined' && window.PaperGraph && typeof window.PaperGraph.create === 'function') {
+      graphController = window.PaperGraph.create({
+        onFilterDomain: (dom) => {
+          state.domain = state.domain === dom ? '' : dom;
+          state.sub = '';
+          render();
+        },
+        onFilterSub: (dom, sub) => {
+          if (state.domain === dom && state.sub === sub) {
+            state.sub = '';
+          } else {
+            state.domain = dom;
+            state.sub = sub;
+          }
+          render();
+        },
+        onFilterMethod: (method) => {
+          state.tag = state.tag === method ? '' : method;
+          render();
+        },
+      });
+    }
+    return graphController;
   }
 
   function makePillButton(text, count, attrs, active, extraClass) {
@@ -644,18 +678,51 @@
     const hasActiveFilter = Boolean(
       state.domain || state.sub || state.tag || state.ev || state.venue || state.q.trim() || state.sort !== 'desc'
     );
+    const isGraphView = state.view === 'graph' && Boolean(graphPanel);
     const shouldGroup = state.view === 'grouped' && !state.sub && !state.q.trim() && !state.tag;
 
-    if (visible.length === 0) {
+    if (isGraphView) {
       if (groupsEl) {
         groupsEl.hidden = true;
         groupsEl.textContent = '';
       }
       list.hidden = true;
-    } else if (shouldGroup) {
-      renderGrouped(visible);
+      graphPanel.hidden = visible.length === 0;
+      const ctrl = ensureGraph();
+      if (ctrl) {
+        if (visible.length > 0) {
+          ctrl.update({
+            papers,
+            visiblePapers: visible,
+            taxonomy,
+            filters: {
+              domain: state.domain,
+              sub: state.sub,
+              tag: state.tag,
+              ev: state.ev,
+              venue: state.venue,
+              q: state.q,
+            },
+          });
+          ctrl.setActive(true);
+        } else {
+          ctrl.setActive(false);
+        }
+      }
     } else {
-      renderFlat(visible);
+      if (graphPanel) graphPanel.hidden = true;
+      if (graphController) graphController.setActive(false);
+      if (visible.length === 0) {
+        if (groupsEl) {
+          groupsEl.hidden = true;
+          groupsEl.textContent = '';
+        }
+        list.hidden = true;
+      } else if (shouldGroup) {
+        renderGrouped(visible);
+      } else {
+        renderFlat(visible);
+      }
     }
 
     if (statusEl) {
@@ -755,7 +822,7 @@
       const btn = e.target.closest('[data-view]');
       if (!btn) return;
       const v = btn.dataset.view;
-      if (v === 'grouped' || v === 'flat' || v === 'compact') {
+      if (v === 'grouped' || v === 'flat' || v === 'compact' || v === 'graph') {
         state.view = v;
         render();
       }
