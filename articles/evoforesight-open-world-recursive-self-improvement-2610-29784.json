@@ -44,5 +44,45 @@
     "Leakage Prevention",
     "Verifiable Reward"
   ],
-  "title": "EvoForesight 解读：真正的 RSI，不只进化 Agent，还要进化任务环境"
+  "title": "EvoForesight 解读：真正的 RSI，不只进化 Agent，还要进化任务环境",
+  "recommendation": {
+    "total": 58,
+    "max": 100,
+    "tier": "选择性浏览",
+    "objective_score": 22,
+    "rubric_score": 36,
+    "breakdown": {
+      "reproducibility": {
+        "score": 8,
+        "max": 20,
+        "reason": "官方开源代码(+8)"
+      },
+      "credibility": {
+        "score": 6,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)"
+      },
+      "community": {
+        "score": 8,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；初期关注(stars=11,upvotes=9)(+2)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "提出参数/技能/环境三层联合进化框架，将任务生成器本身纳入优化闭环，是对 RSI 架构的非平凡增量。"
+      },
+      "rigor": {
+        "score": 10,
+        "max": 15,
+        "reason": "主实验含 FutureX 实时榜单与 23 组合对比，但缺少各模块因果隔离消融，且代码 Quick Start 未开放、评估周期仅三周。"
+      },
+      "practicality": {
+        "score": 11,
+        "max": 15,
+        "reason": "三层进化架构与环境进化机制具有清晰可借鉴价值，但依赖真实事件追踪基础设施，落地门槛高且适用范围窄。"
+      }
+    },
+    "deductions": []
+  }
 }

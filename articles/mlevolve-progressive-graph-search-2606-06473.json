@@ -26,5 +26,45 @@
     "Memory / Reflection",
     "Code Evolution"
   ],
-  "title": "MLEvolve 解读：Kaggle 搜索为什么需要跨分支共享经验"
+  "title": "MLEvolve 解读：Kaggle 搜索为什么需要跨分支共享经验",
+  "recommendation": {
+    "total": 65,
+    "max": 100,
+    "tier": "选择性浏览",
+    "objective_score": 27,
+    "rubric_score": 38,
+    "breakdown": {
+      "reproducibility": {
+        "score": 8,
+        "max": 20,
+        "reason": "官方开源代码(+8)"
+      },
+      "credibility": {
+        "score": 10,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；已有外部引用(39)(+4)"
+      },
+      "community": {
+        "score": 9,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；社区关注(stars=476,upvotes=23)(+3)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "提出跨分支参考边、回顾记忆与分层规划，针对多分支信息隔离和反复试错，属关键瓶颈实质性改进而非简单组合。"
+      },
+      "rigor": {
+        "score": 11,
+        "max": 15,
+        "reason": "主实验完整但缺少消融与算力预算对比，跨分支引用泛化及验证划分存在疑点，且无独立复现。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "架构与评测思路可复用，但需审计验证划分、数据指纹与复现代码，落地门槛中等。"
+      }
+    },
+    "deductions": []
+  }
 }

@@ -50,6 +50,17 @@
     return TRACK_TO_SUB[String(track).trim().toUpperCase()] || '';
   }
 
+  function parseScore(val) {
+    if (val === null || val === undefined || val === '') return null;
+    const n = Number(val);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function normalizeOrder(val) {
+    if (val === 'asc' || val === 'score_desc') return val;
+    return 'desc';
+  }
+
   function filterPapers(papers, queryOrOpts, tag, order, track) {
     let opts;
     if (queryOrOpts && typeof queryOrOpts === 'object') {
@@ -60,7 +71,7 @@
         tag: String(queryOrOpts.tag || ''),
         evidence: String(queryOrOpts.evidence || ''),
         track: String(queryOrOpts.track || ''),
-        order: queryOrOpts.order === 'asc' ? 'asc' : 'desc',
+        order: normalizeOrder(queryOrOpts.order),
       };
     } else {
       opts = {
@@ -70,7 +81,7 @@
         tag: String(tag || ''),
         evidence: '',
         track: String(track || ''),
-        order: order === 'asc' ? 'asc' : 'desc',
+        order: normalizeOrder(order),
       };
     }
 
@@ -98,7 +109,27 @@
         }
         return true;
       })
-      .sort((a, b) => (opts.order === 'asc' ? 1 : -1) * (a.date.localeCompare(b.date) || a.slug.localeCompare(b.slug)));
+      .sort((a, b) => {
+        const aScore = parseScore(a.score);
+        const bScore = parseScore(b.score);
+        if (opts.order === 'score_desc') {
+          if (aScore !== null && bScore === null) return -1;
+          if (aScore === null && bScore !== null) return 1;
+          if (aScore !== null && bScore !== null && aScore !== bScore) return bScore - aScore;
+          return b.date.localeCompare(a.date) || b.slug.localeCompare(a.slug);
+        }
+        if (opts.order === 'asc') {
+          return a.date.localeCompare(b.date) || a.slug.localeCompare(b.slug);
+        }
+        const dateCmp = b.date.localeCompare(a.date);
+        if (dateCmp !== 0) return dateCmp;
+        if (aScore !== null || bScore !== null) {
+          const av = aScore === null ? -1 : aScore;
+          const bv = bScore === null ? -1 : bScore;
+          if (av !== bv) return bv - av;
+        }
+        return b.slug.localeCompare(a.slug);
+      });
   }
 
   function lookupSubMeta(taxonomy, domain, sub) {
@@ -209,6 +240,8 @@
       domain: el.dataset.domain || '',
       sub: el.dataset.sub || resolveSubFromTrack(el.dataset.track || ''),
       evidence: (el.dataset.evidence || '').toUpperCase(),
+      score: parseScore(el.dataset.score),
+      tier: el.dataset.tier || '',
       track: el.dataset.track || '',
       methods: parseArr(el.dataset.methods),
       tags: parseArr(el.dataset.tags),
@@ -256,9 +289,12 @@
   if (qTag && allMethods.has(qTag)) state.tag = qTag;
   const qEv = (params.get('ev') || '').trim().toUpperCase();
   if (qEv && allEvs.has(qEv)) state.ev = qEv;
-  if (params.get('sort') === 'asc') state.sort = 'asc';
+  const qSort = params.get('sort');
+  if (qSort === 'asc' || qSort === 'score_desc') state.sort = qSort;
   const qView = params.get('view');
-  if (qView === 'flat' || qView === 'compact') state.view = qView;
+  if (qView === 'flat' || qView === 'compact' || qView === 'list') {
+    state.view = qView === 'list' ? 'compact' : qView;
+  }
 
   function makePillButton(text, count, attrs, active, extraClass) {
     const btn = document.createElement('button');
@@ -383,11 +419,15 @@
       });
     }
     if (sortGroup) {
-      sortGroup.querySelectorAll('[data-sort]').forEach((btn) => {
-        const active = btn.dataset.sort === state.sort;
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
+      if (sortGroup.tagName === 'SELECT') {
+        sortGroup.value = state.sort;
+      } else {
+        sortGroup.querySelectorAll('[data-sort]').forEach((btn) => {
+          const active = btn.dataset.sort === state.sort;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      }
     }
     if (viewGroup) {
       viewGroup.querySelectorAll('[data-view]').forEach((btn) => {
@@ -413,7 +453,7 @@
     if (state.tag) next.set('tag', state.tag);
     if (state.ev) next.set('ev', state.ev);
     if (state.q.trim()) next.set('q', state.q.trim());
-    if (state.sort === 'asc') next.set('sort', 'asc');
+    if (state.sort === 'asc' || state.sort === 'score_desc') next.set('sort', state.sort);
     if (state.view !== 'grouped') next.set('view', state.view);
     try {
       history.replaceState(null, '', location.pathname + (next.size ? '?' + next.toString() : ''));
@@ -584,6 +624,8 @@
       if (state.ev) parts.push(`证据 ${state.ev} 级`);
       if (state.tag) parts.push(`方法：${state.tag}`);
       if (state.q.trim()) parts.push(`"${state.q.trim()}"`);
+      if (state.sort === 'score_desc') parts.push('推荐分高→低');
+      else if (state.sort === 'asc') parts.push('最早在前');
       const prefix = visible.length === papers.length && !parts.length
         ? `${papers.length} 篇论文解读`
         : `显示 ${visible.length} / ${papers.length} 篇论文解读`;
@@ -637,12 +679,19 @@
   }
 
   if (sortGroup) {
-    sortGroup.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-sort]');
-      if (!btn) return;
-      state.sort = btn.dataset.sort === 'asc' ? 'asc' : 'desc';
-      render();
-    });
+    if (sortGroup.tagName === 'SELECT') {
+      sortGroup.addEventListener('change', () => {
+        state.sort = normalizeOrder(sortGroup.value);
+        render();
+      });
+    } else {
+      sortGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-sort]');
+        if (!btn) return;
+        state.sort = normalizeOrder(btn.dataset.sort);
+        render();
+      });
+    }
   }
 
   if (viewGroup) {

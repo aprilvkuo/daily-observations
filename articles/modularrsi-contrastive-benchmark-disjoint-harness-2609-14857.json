@@ -26,5 +26,45 @@
     "Trajectory Feedback",
     "Benchmark Disjoint"
   ],
-  "title": "ModularRSI 解读：把 Harness 拆开进化，才能知道改动为何有效"
+  "title": "ModularRSI 解读：把 Harness 拆开进化，才能知道改动为何有效",
+  "recommendation": {
+    "total": 70,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 34,
+    "rubric_score": 36,
+    "breakdown": {
+      "reproducibility": {
+        "score": 15,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×2(+4)；公开Benchmark评测(+3)"
+      },
+      "credibility": {
+        "score": 10,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；已有外部引用(35)(+4)"
+      },
+      "community": {
+        "score": 9,
+        "max": 10,
+        "reason": "5个独立平台交叉(+4)；社区关注(stars=101,upvotes=54)(+3)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "将 Harness 拆为五模块逐模块进化、以跨任务成功/失败轨迹对比定位缺陷，提出可归因修复范式，属关键瓶颈的方法改进而非换皮。"
+      },
+      "rigor": {
+        "score": 10,
+        "max": 15,
+        "reason": "主实验含 TB/SWE 双基准基线对比与跨域迁移验证，但缺模块级消融与算力成本对比，且轨迹对比非严格因果识别。"
+      },
+      "practicality": {
+        "score": 11,
+        "max": 15,
+        "reason": "官方开源代码加 HF 产物加公开 Benchmark 评测，五模块架构与三道验证关可直接复用，但 CC BY-NC 许可与 Harbor 依赖限制商用。"
+      }
+    },
+    "deductions": []
+  }
 }

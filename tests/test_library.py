@@ -158,6 +158,93 @@ class LibraryTests(unittest.TestCase):
             self.assertIn('尚无论文解读',page)
             self.assertEqual(json.loads((root/'dist/data/articles.json').read_text()),[])
 
+    def test_paper_scorecard_badges_and_sort_controls(self):
+        def make_rec(total, tier, deductions=None):
+            return {
+                'total': total,
+                'max': 100,
+                'tier': tier,
+                'objective_score': min(50, total // 2),
+                'rubric_score': total - min(50, total // 2),
+                'breakdown': {
+                    'reproducibility': {'score': 15, 'max': 20, 'reason': '官方开源代码'},
+                    'credibility': {'score': 14, 'max': 20, 'reason': '公开基准验证'},
+                    'community': {'score': 8, 'max': 10, 'reason': '多平台交叉'},
+                    'novelty': {'score': 16, 'max': 20, 'reason': '方法增量清晰'},
+                    'rigor': {'score': 12, 'max': 15, 'reason': '消融实验较完整'},
+                    'practicality': {'score': 12, 'max': 15, 'reason': '模块可直接复用'},
+                },
+                'deductions': deductions or [],
+            }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            p_high = paper(
+                slug='paper-high',
+                date='2026-12-05',
+                generated_at='2026-12-05T10:00:00+08:00',
+                title='高分论文',
+                tags=['domain:rsi', 'sub:model', 'evidence:A', 'Self-Play'],
+                recommendation=make_rec(88, '强烈推荐（必读）', ['示例封顶提醒']),
+            )
+            p_mid = paper(
+                slug='paper-mid',
+                date='2026-12-06',
+                generated_at='2026-12-06T09:00:00+08:00',
+                title='中分最新论文',
+                tags=['domain:rsi', 'sub:harness', 'evidence:B', 'Code Evolution'],
+                recommendation=make_rec(74, '值得精读'),
+            )
+            p_low = paper(
+                slug='paper-low',
+                date='2026-12-06',
+                generated_at='2026-12-06T08:00:00+08:00',
+                title='低分同日论文',
+                tags=['domain:rsi', 'sub:harness', 'evidence:C', 'Bandit'],
+                recommendation=make_rec(52, '谨慎参考'),
+            )
+            p_inline = paper(
+                slug='paper-inline',
+                date='2026-12-04',
+                generated_at='2026-12-04T08:00:00+08:00',
+                title='自带评分卡正文论文',
+                markdown='# 标题\n\n> **推荐评分：80 / 100 · 值得精读**\n\n正文内容',
+                recommendation=make_rec(80, '值得精读'),
+            )
+            for item in (p_high, p_mid, p_low, p_inline):
+                content.ingest_article(root, item)
+            pipeline.build(root, 'https://example.org/site')
+            out = root / 'dist'
+
+            # Article detail page renders native 6-dim scorecard + deductions once
+            high_html = (out / 'articles/paper-high.html').read_text()
+            self.assertIn('class="paper-scorecard score-high"', high_html)
+            self.assertIn('88<small> / 100</small>', high_html)
+            self.assertIn('强烈推荐（必读）', high_html)
+            self.assertIn('可复现与工程落地', high_html)
+            self.assertIn('实用与长期启发', high_html)
+            self.assertIn('示例封顶提醒', high_html)
+
+            # Inline scorecard in markdown suppresses duplicate native scorecard
+            inline_html = (out / 'articles/paper-inline.html').read_text()
+            self.assertNotIn('class="paper-scorecard', inline_html)
+
+            # papers.html renders score badges, sort select options, and default date-desc -> score-desc order
+            papers_html = (out / 'papers.html').read_text()
+            self.assertIn('badge-score score-high', papers_html)
+            self.assertIn('88 分', papers_html)
+            self.assertIn('badge-score score-mid', papers_html)
+            self.assertIn('74 分', papers_html)
+            self.assertIn('badge-score score-low', papers_html)
+            self.assertIn('52 分', papers_html)
+            self.assertIn('data-score="88"', papers_html)
+            self.assertIn('<option value="desc" selected>最新在前</option>', papers_html)
+            self.assertIn('<option value="score_desc">推荐分高→低</option>', papers_html)
+            self.assertIn('<option value="asc">最早在前</option>', papers_html)
+            # Same day (2026-12-06): 74-pt paper-mid must precede 52-pt paper-low, both ahead of 2026-12-05 paper-high
+            self.assertLess(papers_html.index('data-slug="paper-mid"'), papers_html.index('data-slug="paper-low"'))
+            self.assertLess(papers_html.index('data-slug="paper-low"'), papers_html.index('data-slug="paper-high"'))
+
     def test_image_urls_cannot_execute_script(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)

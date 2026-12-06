@@ -37,5 +37,45 @@
     "Trajectory Feedback",
     "Memory / Reflection"
   ],
-  "title": "Harness²：让 Agent 改进 Harness，再学会如何改进自己"
+  "title": "Harness²：让 Agent 改进 Harness，再学会如何改进自己",
+  "recommendation": {
+    "total": 70,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 32,
+    "rubric_score": 38,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×2(+4)"
+      },
+      "credibility": {
+        "score": 10,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；已有外部引用(21)(+4)"
+      },
+      "community": {
+        "score": 10,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；强社区关注(stars=27194,upvotes=82)(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "提出两层递归优化框架，将单次任务行为改进与跨任务改进能力学习连接，区分执行与改进两类Harness，非平凡增量明确。"
+      },
+      "rigor": {
+        "score": 11,
+        "max": 15,
+        "reason": "主实验覆盖三基准且有完整消融，但跨任务迁移增益有限且缺少算力预算完整披露，泛化证据稍弱。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "官方开源代码与可复用架构模式清晰，双轨评价与经验库机制可直接借鉴，但依赖成熟Agent基础设施且落地门槛较高。"
+      }
+    },
+    "deductions": []
+  }
 }

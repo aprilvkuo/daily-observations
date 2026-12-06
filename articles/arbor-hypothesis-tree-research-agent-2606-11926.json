@@ -26,5 +26,45 @@
     "Meta-Agent",
     "Executable State"
   ],
-  "title": "Arbor 解读：一个研究负责人如何管理多条 AI 实验路线"
+  "title": "Arbor 解读：一个研究负责人如何管理多条 AI 实验路线",
+  "recommendation": {
+    "total": 72,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 32,
+    "rubric_score": 40,
+    "breakdown": {
+      "reproducibility": {
+        "score": 8,
+        "max": 20,
+        "reason": "官方开源代码(+8)"
+      },
+      "credibility": {
+        "score": 14,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；含held-out/OOD或榜单验证(+4)；已有外部引用(47)(+4)"
+      },
+      "community": {
+        "score": 10,
+        "max": 10,
+        "reason": "5个独立平台交叉(+4)；强社区关注(stars=1165,upvotes=78)(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 18,
+        "max": 20,
+        "reason": "提出假设树+可执行状态+隔离executor+held-out合并门，把研究组织从单线程聊天记录升级为可回溯因果结构，非平凡增量。"
+      },
+      "rigor": {
+        "score": 11,
+        "max": 15,
+        "reason": "六任务held-out对比与跨模型换Gemini验证较完整，但消融、算力预算与跨任务泛化披露不足，且MLE-Lite子集限制SOTA外推。"
+      },
+      "practicality": {
+        "score": 11,
+        "max": 15,
+        "reason": "假设树节点记录格式与隔离executor模式可直接接入Kaggle式RSI，但多executor成本与验证门实现门槛限制广泛落地。"
+      }
+    },
+    "deductions": []
+  }
 }

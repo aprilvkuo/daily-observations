@@ -28,5 +28,45 @@
     "Bandit",
     "Novelty Rejection"
   ],
-  "title": "ShinkaEvolve 解读：少跑无效实验，才是代码进化的关键"
+  "title": "ShinkaEvolve 解读：少跑无效实验，才是代码进化的关键",
+  "recommendation": {
+    "total": 72,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 34,
+    "rubric_score": 38,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×2(+4)"
+      },
+      "credibility": {
+        "score": 18,
+        "max": 20,
+        "reason": "OpenReview均分6.0(+12)；高外部引用(254)(+6)"
+      },
+      "community": {
+        "score": 4,
+        "max": 10,
+        "reason": "5个独立平台交叉(+4)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "提出父代加权采样、新颖性拒绝与Bandit模型选择的联合框架，针对演化采样效率瓶颈有非平凡增量，但属组合式方法而非新范式。"
+      },
+      "rigor": {
+        "score": 11,
+        "max": 15,
+        "reason": "主实验覆盖圆填充、AIME、ALE-Bench与MoE，但SOTA声明仅单任务且缺多种子、墙钟与匹配预算对比，公平性不足。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "开源代码与父代档案、去重、Bandit组件可直接复用，但依赖精确缓存与阈值调参，落地门槛中等。"
+      }
+    },
+    "deductions": []
+  }
 }

@@ -27,5 +27,45 @@
     "Archive Search",
     "Evolutionary Search"
   ],
-  "title": "Darwin Gödel Machine 解读：让 Agent 修改自身代码，但由实验证明有效"
+  "title": "Darwin Gödel Machine 解读：让 Agent 修改自身代码，但由实验证明有效",
+  "recommendation": {
+    "total": 72,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 36,
+    "rubric_score": 36,
+    "breakdown": {
+      "reproducibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×3(+4)"
+      },
+      "credibility": {
+        "score": 16,
+        "max": 20,
+        "reason": "正式录用:ICLR 2026(+10)；高外部引用(591)(+6)"
+      },
+      "community": {
+        "score": 8,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；强社区关注(stars=2575,upvotes=16)(+4)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "DGM将Agent自身工具调用、上下文压缩等Harness代码纳入自修改搜索空间，以经验评测替代Gödel Machine的数学最优性证明，构成非平凡机制创新。"
+      },
+      "rigor": {
+        "score": 10,
+        "max": 15,
+        "reason": "论文提供无开放档案与无自修改能力的基线对比，但仅报告单一SWE-bench设定，缺少跨任务泛化与算力成本披露。"
+      },
+      "practicality": {
+        "score": 11,
+        "max": 15,
+        "reason": "开放档案+父代选择+隔离评测的架构模式可直接借鉴，但沙箱与人工监管要求限制了生产环境直接部署。"
+      }
+    },
+    "deductions": []
+  }
 }

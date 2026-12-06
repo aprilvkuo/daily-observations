@@ -31,5 +31,45 @@
     "Decision Graph",
     "Conditional Reuse"
   ],
-  "title": "HarnessMM 解读：Agent 不必重复思考，RSI 可以直接优化推理调用"
+  "title": "HarnessMM 解读：Agent 不必重复思考，RSI 可以直接优化推理调用",
+  "recommendation": {
+    "total": 62,
+    "max": 100,
+    "tier": "选择性浏览",
+    "objective_score": 24,
+    "rubric_score": 38,
+    "breakdown": {
+      "reproducibility": {
+        "score": 8,
+        "max": 20,
+        "reason": "官方开源代码(+8)"
+      },
+      "credibility": {
+        "score": 8,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；早期引用(2)(+2)"
+      },
+      "community": {
+        "score": 8,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；初期关注(stars=45,upvotes=6)(+2)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "提出EDG/GDR/CCS三机制将已确定动作与待判条件解耦，以可执行决策图替代冗余LLM调用，突破传统压缩Prompt或换小模型的降本范式，有清晰非平凡增量。"
+      },
+      "rigor": {
+        "score": 11,
+        "max": 15,
+        "reason": "主实验覆盖HumanEval/MBPP/AIME/Terminal-Bench/MiniWoB++五基准且基线公平，消融完整并诚实报告AIME成本上升28.34%等负面结果，但预印本仅2引用且部分节省无法完全归因于GDR/CCS。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "官方开源代码+可审计的CCS证书机制+清晰的LLM做新决策/程序执行已决策动作的工程分离模式可直接复用，但仅适用于可确定动作密度高的窄场景，通用部署门槛高。"
+      }
+    },
+    "deductions": []
+  }
 }

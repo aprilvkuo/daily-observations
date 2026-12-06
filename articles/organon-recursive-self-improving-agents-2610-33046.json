@@ -33,5 +33,45 @@
     "Modular Evolution",
     "Meta-Agent"
   ],
-  "title": "Organon：用 DeepSeek Harness 让搜索策略在运行中自我改写"
+  "title": "Organon：用 DeepSeek Harness 让搜索策略在运行中自我改写",
+  "recommendation": {
+    "total": 57,
+    "max": 100,
+    "tier": "选择性浏览",
+    "objective_score": 20,
+    "rubric_score": 37,
+    "breakdown": {
+      "reproducibility": {
+        "score": 8,
+        "max": 20,
+        "reason": "官方开源代码(+8)"
+      },
+      "credibility": {
+        "score": 10,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；含held-out/OOD或榜单验证(+4)"
+      },
+      "community": {
+        "score": 2,
+        "max": 10,
+        "reason": "2个独立平台交叉(+2)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "将搜索策略本身作为可热替换对象，通过五个 Provider 插槽实现运行时策略自改写，而非仅改进模型权重或提示词"
+      },
+      "rigor": {
+        "score": 10,
+        "max": 15,
+        "reason": "虽有开源代码与 held-out 验证，但缺少允许修改与禁止修改的隔离消融，无法排除编排/提示词/算力差异带来的因果归因"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "任务适配器加求解器加评估器加优化器加版本化策略插槽的架构模式清晰可复用，动态插件约束与回退机制具有工程参考价值"
+      }
+    },
+    "deductions": []
+  }
 }

@@ -23,5 +23,45 @@
     "Modular Evolution",
     "Meta-Agent"
   ],
-  "title": "GEAR 解读：像搭积木一样组织可替换的 RSI 搜索策略"
+  "title": "GEAR 解读：像搭积木一样组织可替换的 RSI 搜索策略",
+  "recommendation": {
+    "total": 49,
+    "max": 100,
+    "tier": "谨慎参考",
+    "objective_score": 14,
+    "rubric_score": 35,
+    "breakdown": {
+      "reproducibility": {
+        "score": 8,
+        "max": 20,
+        "reason": "官方开源代码(+8)"
+      },
+      "credibility": {
+        "score": 6,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)"
+      },
+      "community": {
+        "score": 0,
+        "max": 10,
+        "reason": "单源低热度"
+      },
+      "novelty": {
+        "score": 14,
+        "max": 20,
+        "reason": "提出GEAR/Hitch/Rear职责分离与可替换策略钩子架构，属工程架构创新而非新机制，增量明确但非范式突破。"
+      },
+      "rigor": {
+        "score": 10,
+        "max": 15,
+        "reason": "主实验展示多任务提升但无消融、无算力披露、无独立第三方复现，且跨不同底座模型组的增益不可直接比较。"
+      },
+      "practicality": {
+        "score": 11,
+        "max": 15,
+        "reason": "开源代码与Solver/Optimizer/Evaluator分离模式可复用，但自动任务生成闭环未完成，适用范围受限。"
+      }
+    },
+    "deductions": []
+  }
 }

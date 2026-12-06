@@ -56,4 +56,18 @@ class ArticleTests(unittest.TestCase):
             self.assertIn('测试正文',items[0].findtext('description'))
             self.assertEqual(json.loads((out/'data/index.json').read_text())['reports'],[])
 
+    def test_recommendation_metadata_validation(self):
+        valid = dict(article(), recommendation={'total': 82, 'max': 100, 'tier': '值得精读'})
+        self.assertEqual(content.validate_article(valid), valid)
+        for bad in [
+            '82',
+            {'total': -1},
+            {'total': 101},
+            {'total': '82'},
+            {'total': True},
+            {},
+        ]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                content.validate_article(dict(article(), recommendation=bad))
+
 if __name__=='__main__':unittest.main()

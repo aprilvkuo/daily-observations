@@ -26,5 +26,45 @@
     "Workflow Routing",
     "Trajectory Feedback"
   ],
-  "title": "RSIFlow 解读：让优化器先诊断瓶颈，再选择改进工作流"
+  "title": "RSIFlow 解读：让优化器先诊断瓶颈，再选择改进工作流",
+  "recommendation": {
+    "total": 67,
+    "max": 100,
+    "tier": "选择性浏览",
+    "objective_score": 29,
+    "rubric_score": 38,
+    "breakdown": {
+      "reproducibility": {
+        "score": 11,
+        "max": 20,
+        "reason": "官方开源代码(+8)；公开Benchmark评测(+3)"
+      },
+      "credibility": {
+        "score": 12,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；含held-out/OOD或榜单验证(+4)；早期引用(3)(+2)"
+      },
+      "community": {
+        "score": 6,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "提出瓶颈诊断+工作流路由的元代理机制，将'何时调用哪种优化器'本身作为可进化对象，属实质性方法改进而非简单组合。"
+      },
+      "rigor": {
+        "score": 11,
+        "max": 15,
+        "reason": "12个benchmark×backbone单元中11个领先、相对最强基线平均+3.11%且含消融，但缺少算力/Token成本披露与完整消融细节。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "Optimizer Router架构模式与'先诊断后派单'思路可直接复用进RSI系统，但诊断质量依赖轨迹反馈且新增工作流带来额外Token成本。"
+      }
+    },
+    "deductions": []
+  }
 }

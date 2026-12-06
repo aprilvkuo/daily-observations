@@ -25,5 +25,45 @@
     "Checkpoint Re-Anchoring",
     "Memory / Reflection"
   ],
-  "title": "ScienceFlow 解读：AI 科研要保存可执行状态，而非聊天摘要"
+  "title": "ScienceFlow 解读：AI 科研要保存可执行状态，而非聊天摘要",
+  "recommendation": {
+    "total": 44,
+    "max": 100,
+    "tier": "谨慎参考",
+    "objective_score": 7,
+    "rubric_score": 37,
+    "breakdown": {
+      "reproducibility": {
+        "score": 0,
+        "max": 20,
+        "reason": "暂无开源代码与公开复现信号"
+      },
+      "credibility": {
+        "score": 7,
+        "max": 20,
+        "reason": "预印本/待同行评审(+3)；已有外部引用(15)(+4)"
+      },
+      "community": {
+        "score": 0,
+        "max": 10,
+        "reason": "单源低热度"
+      },
+      "novelty": {
+        "score": 16,
+        "max": 20,
+        "reason": "提出'可执行状态'范式，将研究状态绑定代码、工件、验证证据与资源开销，以ESTRA机制实现历史节点重锚定，突破文本记忆局限"
+      },
+      "rigor": {
+        "score": 10,
+        "max": 15,
+        "reason": "MLE-bench 70.22%对比成立但对照模型不一致，且无开源代码、单基准、缺少完整消融"
+      },
+      "practicality": {
+        "score": 11,
+        "max": 15,
+        "reason": "状态管理直接决定有效实验预算的结论可复用，但无代码且通用Agent框架落地门槛高"
+      }
+    },
+    "deductions": []
+  }
 }

@@ -47,5 +47,45 @@
     "RLVR / GRPO",
     "Verifiable Reward"
   ],
-  "title": "A-RSI 解读：AI 什么时候应该换题？从任务刷新到可验证自我改进"
+  "title": "A-RSI 解读：AI 什么时候应该换题？从任务刷新到可验证自我改进",
+  "recommendation": {
+    "total": 61,
+    "max": 100,
+    "tier": "选择性浏览",
+    "objective_score": 26,
+    "rubric_score": 35,
+    "breakdown": {
+      "reproducibility": {
+        "score": 11,
+        "max": 20,
+        "reason": "官方开源代码(+8)；公开Benchmark评测(+3)"
+      },
+      "credibility": {
+        "score": 6,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)"
+      },
+      "community": {
+        "score": 9,
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；社区关注(stars=0,upvotes=71)(+3)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 14,
+        "max": 20,
+        "reason": "提出训练日志驱动的换题检测器（U_w/a_w），将'何时换题'从'出什么题'中独立出来，但自适应时机未证明优于固定周期"
+      },
+      "rigor": {
+        "score": 10,
+        "max": 15,
+        "reason": "主实验含5策略对比与8种选题策略的负面结果，但自适应时机缺少固定三窗口+同选题+同预算的直接对照"
+      },
+      "practicality": {
+        "score": 11,
+        "max": 15,
+        "reason": "换题检测器与程序化答案生成是可复用组件，但阈值未跨场景验证且论文非完整黑盒框架"
+      }
+    },
+    "deductions": []
+  }
 }

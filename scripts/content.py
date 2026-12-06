@@ -34,6 +34,97 @@ def validate_metadata(a):
         if key in paper:
             url=urlparse(paper[key])
             if url.scheme not in ('http','https') or not url.netloc or any(c.isspace() for c in paper[key]): raise ValueError('Invalid paper URL')
+    if 'recommendation' in a:
+        rec=a['recommendation']
+        if not isinstance(rec,dict): raise ValueError('recommendation must be an object')
+        total=rec.get('total')
+        if not isinstance(total,int) or isinstance(total,bool) or not (0<=total<=100):
+            raise ValueError('Invalid recommendation.total')
+
+def score_level(total):
+    if total>=85: return 'score-high'
+    if total>=70: return 'score-mid'
+    return 'score-low'
+
+def score_tier_label(total, tier=''):
+    if tier: return str(tier)
+    if total>=85: return '强烈推荐（必读）'
+    if total>=70: return '值得精读'
+    if total>=55: return '选择性浏览'
+    return '谨慎参考'
+
+def paper_scorecard(a):
+    rec=a.get('recommendation')
+    if not isinstance(rec,dict): return ''
+    total=rec.get('total')
+    if not isinstance(total,int) or isinstance(total,bool) or not (0<=total<=100): return ''
+    if '推荐评分：' in (a.get('markdown') or '')[:800]: return ''
+    escape=html.escape
+    max_score=rec.get('max',100)
+    tier=score_tier_label(total, rec.get('tier',''))
+    level=score_level(total)
+    obj_score=rec.get('objective_score')
+    rub_score=rec.get('rubric_score')
+    sub_parts=[]
+    if isinstance(obj_score,int) and not isinstance(obj_score,bool):
+        sub_parts.append(f'客观证据 {obj_score}/50')
+    if isinstance(rub_score,int) and not isinstance(rub_score,bool):
+        sub_parts.append(f'内容量表 {rub_score}/50')
+    sub_html=f'<span class="scorecard-split">{" · ".join(sub_parts)}</span>' if sub_parts else ''
+
+    breakdown=rec.get('breakdown') if isinstance(rec.get('breakdown'),dict) else {}
+    dim_defs=[
+        ('reproducibility','可复现与工程落地','客观'),
+        ('credibility','同行评审与实证可信','客观'),
+        ('community','多源交叉与社区信号','客观'),
+        ('novelty','核心创新性','内容'),
+        ('rigor','实验严谨度','内容'),
+        ('practicality','实用与长期启发','内容'),
+    ]
+    dim_items=[]
+    for key,label,kind in dim_defs:
+        item=breakdown.get(key)
+        if not isinstance(item,dict): continue
+        sc=item.get('score',0); mx=item.get('max',1)
+        try:
+            sc_num=int(sc); mx_num=int(mx)
+        except (TypeError,ValueError):
+            sc_num,mx_num=0,1
+        pct=max(0,min(100,round(sc_num/mx_num*100))) if mx_num>0 else 0
+        reason=str(item.get('reason') or '—').strip()
+        dim_items.append(
+            f'<div class="score-dim">'
+            f'<div class="score-dim-head"><span class="score-dim-name"><span class="score-dim-kind">{kind}</span>{escape(label)}</span>'
+            f'<span class="score-dim-val">{sc_num} / {mx_num}</span></div>'
+            f'<div class="score-bar" role="progressbar" aria-label="{escape(label)}" aria-valuenow="{sc_num}" aria-valuemin="0" aria-valuemax="{mx_num}">'
+            f'<span style="width:{pct}%"></span></div>'
+            f'<p class="score-dim-reason">{escape(reason)}</p>'
+            f'</div>'
+        )
+    dims_html=f'<div class="scorecard-dims">{"".join(dim_items)}</div>' if dim_items else ''
+
+    deductions=[str(d).strip() for d in (rec.get('deductions') or []) if str(d).strip()]
+    ded_html=(
+        f'<div class="scorecard-deductions" role="note">'
+        f'<strong>扣分 / 封顶说明：</strong>{escape("；".join(deductions))}</div>'
+    ) if deductions else ''
+
+    return (
+        f'<section class="paper-scorecard {level}" aria-label="推荐评分">'
+        f'<div class="scorecard-head">'
+        f'<div class="scorecard-total-wrap">'
+        f'<span class="eyebrow">RECOMMENDATION SCORE</span>'
+        f'<div class="scorecard-score-row">'
+        f'<strong class="scorecard-total">{total}<small> / {max_score}</small></strong>'
+        f'<span class="scorecard-tier {level}">{escape(tier)}</span>'
+        f'</div>'
+        f'</div>'
+        f'{sub_html}'
+        f'</div>'
+        f'{dims_html}'
+        f'{ded_html}'
+        f'</section>'
+    )
 
 def paper_metadata(a):
     if not is_paper(a): return ''
@@ -96,7 +187,7 @@ def build_articles(root,out,base,shell,markdown):
         date_label='解读日期' if is_paper(a) else '发布于'
         tags=''.join('<span class="tag">'+html.escape(t)+'</span>' for t in a.get('tags',[]))
         summary='<p class="article-summary">'+html.escape(a['summary'])+'</p>' if a.get('summary') else ''
-        body=f'<main class="article reading"><a class="eyebrow" href="../{collection}.html">← {kind}</a><h1>{html.escape(a["title"])}</h1><div class="meta">{date_label} {a["date"]} · {category} · {kind}</div>{summary}<div class="tags">{tags}</div>{paper_metadata(a)}<div class="downloads"><a href="{slug}.md">Markdown ↓</a><a href="{slug}.json">JSON ↓</a></div><div class="reading-layout">{render_toc(outline)}<article>{rendered}</article></div><a class="back-top" href="#main-content">返回顶部 ↑</a></main><script src="../assets/reading.js" defer></script>'
+        body=f'<main class="article reading"><a class="eyebrow" href="../{collection}.html">← {kind}</a><h1>{html.escape(a["title"])}</h1><div class="meta">{date_label} {a["date"]} · {category} · {kind}</div>{summary}<div class="tags">{tags}</div>{paper_metadata(a)}{paper_scorecard(a)}<div class="downloads"><a href="{slug}.md">Markdown ↓</a><a href="{slug}.json">JSON ↓</a></div><div class="reading-layout">{render_toc(outline)}<article>{rendered}</article></div><a class="back-top" href="#main-content">返回顶部 ↑</a></main><script src="../assets/reading.js" defer></script>'
         (out/'articles'/(slug+'.html')).write_text(shell(a['title'],body,base,'../'))
         for ext in ('md','json'):shutil.copy(root/'articles'/(slug+'.'+ext),out/'articles'/(slug+'.'+ext))
     (out/'data/articles.json').write_text(json.dumps([{k:v for k,v in a.items() if k!='markdown'} for a in articles],ensure_ascii=False,indent=2)+'\n')

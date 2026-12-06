@@ -42,5 +42,45 @@
     "Verifiable Reward",
     "RL Training"
   ],
-  "title": "Skill Self-Play：用技能库作为骨架，让 LLM 自进化同时兼顾「多样性」与「可验证性」"
+  "title": "Skill Self-Play：用技能库作为骨架，让 LLM 自进化同时兼顾「多样性」与「可验证性」",
+  "recommendation": {
+    "total": 61,
+    "max": 100,
+    "tier": "选择性浏览",
+    "objective_score": 27,
+    "rubric_score": 34,
+    "breakdown": {
+      "reproducibility": {
+        "score": 8,
+        "max": 20,
+        "reason": "官方开源代码(+8)"
+      },
+      "credibility": {
+        "score": 10,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；已有外部引用(15)(+4)"
+      },
+      "community": {
+        "score": 9,
+        "max": 10,
+        "reason": "5个独立平台交叉(+4)；社区关注(stars=161,upvotes=43)(+3)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "以可进化技能库为中介调和多样性-可验证性两难，Proposer/Solver/Controller三组件构成非平凡方法增量，但本质仍属自进化范式内的改进而非新范式。"
+      },
+      "rigor": {
+        "score": 9,
+        "max": 15,
+        "reason": "主实验在API-Bank/BFCL/ZebraLogic上自报大幅提升，但仅单一Qwen3-4B-Ins backbone、缺消融与算力披露、无引导SP基线实现口径未明。"
+      },
+      "practicality": {
+        "score": 10,
+        "max": 15,
+        "reason": "技能库作为结构化记忆接口与frontier curriculum设计可借鉴，但skill induction黑箱、跨任务迁移未验证且需大量算力，落地门槛较高。"
+      }
+    },
+    "deductions": []
+  }
 }

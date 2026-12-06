@@ -76,4 +76,28 @@ assert.deepEqual(groups[0].items.map((p) => p.slug), ['skill-sp']);
 assert.deepEqual(groups[1].items.map((p) => p.slug), ['other']);
 
 assert.equal(papers[0].slug, 'older', 'Filtering must not mutate input order');
-console.log('Paper search, two-tier taxonomy, method tags, grouping, date ordering and input stability verified');
+
+// Score-based sorting and same-date score tie-breaking
+const scored = [
+  { slug: 'd1-low', date: '2026-12-06', score: 60, search: 'a', domain: 'rsi', sub: 'model', evidence: 'B', methods: [], tags: [] },
+  { slug: 'd1-high', date: '2026-12-06', score: 85, search: 'b', domain: 'rsi', sub: 'model', evidence: 'A', methods: [], tags: [] },
+  { slug: 'd0-top', date: '2026-12-01', score: 92, search: 'c', domain: 'rsi', sub: 'harness', evidence: 'A', methods: [], tags: [] },
+  { slug: 'd2-none', date: '2026-12-07', score: null, search: 'd', domain: 'rsi', sub: 'harness', evidence: 'C', methods: [], tags: [] },
+  { slug: 'd0-tie', date: '2026-12-05', score: 85, search: 'e', domain: 'rsi', sub: 'harness', evidence: 'A', methods: [], tags: [] },
+];
+// Default desc: newest date first, same date higher score first
+assert.deepEqual(
+  filterPapers(scored, { order: 'desc' }).map((p) => p.slug),
+  ['d2-none', 'd1-high', 'd1-low', 'd0-tie', 'd0-top'],
+);
+// score_desc: highest score first, same score newest date first, unscored last
+assert.deepEqual(
+  filterPapers(scored, { order: 'score_desc' }).map((p) => p.slug),
+  ['d0-top', 'd1-high', 'd0-tie', 'd1-low', 'd2-none'],
+);
+// asc: earliest date first
+assert.deepEqual(
+  filterPapers(scored, { order: 'asc' }).map((p) => p.slug),
+  ['d0-top', 'd0-tie', 'd1-high', 'd1-low', 'd2-none'],
+);
+console.log('Paper search, two-tier taxonomy, method tags, grouping, score & date ordering, and input stability verified');

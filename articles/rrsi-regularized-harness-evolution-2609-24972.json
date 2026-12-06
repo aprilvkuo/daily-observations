@@ -26,5 +26,45 @@
     "Evolutionary Search",
     "Code Evolution"
   ],
-  "title": "RRSI 解读：Harness 越会针对题目优化，越需要正则化"
+  "title": "RRSI 解读：Harness 越会针对题目优化，越需要正则化",
+  "recommendation": {
+    "total": 79,
+    "max": 100,
+    "tier": "值得精读",
+    "objective_score": 41,
+    "rubric_score": 38,
+    "breakdown": {
+      "reproducibility": {
+        "score": 15,
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×3(+4)；公开Benchmark评测(+3)"
+      },
+      "credibility": {
+        "score": 16,
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；含held-out/OOD或榜单验证(+4)；高外部引用(65)(+6)"
+      },
+      "community": {
+        "score": 10,
+        "max": 10,
+        "reason": "5个独立平台交叉(+4)；强社区关注(stars=1861,upvotes=164)(+4)；机构/项目页完整(+2)"
+      },
+      "novelty": {
+        "score": 15,
+        "max": 20,
+        "reason": "将训练正则化思想引入Harness自我改进，提出稀疏预算+进化历史+Pruner机制组合，针对修改自由与过拟合的核心矛盾，属关键瓶颈实质性改进。"
+      },
+      "rigor": {
+        "score": 11,
+        "max": 15,
+        "reason": "双模型双基准+OOD验证+官方开源代码可复核，但消融实验与额外预算成本对比不够透明，Critic主观判断替代验证器的问题未充分解决。"
+      },
+      "practicality": {
+        "score": 12,
+        "max": 15,
+        "reason": "官方开源代码+清晰Proposer/Selector架构+可借鉴的已证伪方案清单模式，但额外组件消耗预算、落地门槛中等。"
+      }
+    },
+    "deductions": []
+  }
 }

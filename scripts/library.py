@@ -5,9 +5,9 @@ import re
 from urllib.parse import quote
 
 try:
-    from scripts.content import CATEGORIES, article_cards, is_paper
+    from scripts.content import CATEGORIES, article_cards, is_paper, score_level, score_tier_label
 except ModuleNotFoundError:
-    from content import CATEGORIES, article_cards, is_paper
+    from content import CATEGORIES, article_cards, is_paper, score_level, score_tier_label
 
 
 DOMAINS = (
@@ -117,6 +117,15 @@ def paper_methods(tags):
     return methods
 
 
+def paper_score(article):
+    rec = article.get('recommendation')
+    if isinstance(rec, dict):
+        total = rec.get('total')
+        if isinstance(total, int) and not isinstance(total, bool) and 0 <= total <= 100:
+            return total, score_tier_label(total, rec.get('tier', ''))
+    return None, ''
+
+
 def sub_info(domain, sub):
     for sid, short, label, desc in SUB_TAXONOMY.get(domain, ()):
         if sid == sub:
@@ -154,6 +163,7 @@ def paper_cards(articles, interactive=False):
         evidence = paper_evidence(tags)
         track = paper_track(tags)
         methods = paper_methods(tags)
+        score, tier = paper_score(a)
         domain_label = DOMAIN_LABELS.get(domain, '')
         sub_short, sub_label, _ = sub_info(domain, sub) if sub else ('', '', '')
 
@@ -179,6 +189,11 @@ def paper_cards(articles, interactive=False):
             badge_parts.append(
                 f'<span class="paper-badge badge-ev badge-ev-{evidence.lower()}">证据 {html.escape(evidence)}</span>'
             )
+        if score is not None:
+            lvl = score_level(score)
+            badge_parts.append(
+                f'<span class="paper-badge badge-score {lvl}" title="{html.escape(tier, quote=True)}">{score} 分</span>'
+            )
         badges_html = f'<div class="paper-badges">{"".join(badge_parts)}</div>' if badge_parts else ''
 
         if interactive:
@@ -193,12 +208,15 @@ def paper_cards(articles, interactive=False):
             )
 
         source = ('arXiv:' + p['arxiv_id']) if p.get('arxiv_id') else '论文解读'
+        score_attr = '' if score is None else str(score)
         cards.append(
             f'<li class="paper-card"'
             f' data-search="{html.escape(search.casefold(), quote=True)}"'
             f' data-domain="{html.escape(domain, quote=True)}"'
             f' data-sub="{html.escape(sub, quote=True)}"'
             f' data-evidence="{html.escape(evidence, quote=True)}"'
+            f' data-score="{score_attr}"'
+            f' data-tier="{html.escape(tier, quote=True)}"'
             f' data-methods="{html.escape(json.dumps(methods, ensure_ascii=False), quote=True)}"'
             f' data-tags="{html.escape(json.dumps(tags, ensure_ascii=False), quote=True)}"'
             f' data-track="{html.escape(track, quote=True)}"'
@@ -338,10 +356,11 @@ def render_library_controls(papers):
         '<input id="paper-search" type="search" placeholder="搜索标题、摘要、作者、arXiv 或方法…" autocomplete="off"></label>'
         '<div class="toolbar-controls">'
         f'<div id="paper-evidence-tabs" class="segmented" role="group" aria-label="证据等级">{"".join(ev_btns)}</div>'
-        '<div id="paper-sort" class="segmented" role="group" aria-label="解读日期排序">'
-        '<button type="button" class="seg-btn is-active" data-sort="desc" aria-pressed="true">最新</button>'
-        '<button type="button" class="seg-btn" data-sort="asc" aria-pressed="false">最早</button>'
-        '</div>'
+        '<select id="paper-sort" class="sort-select" aria-label="排序方式">'
+        '<option value="desc" selected>最新在前</option>'
+        '<option value="score_desc">推荐分高→低</option>'
+        '<option value="asc">最早在前</option>'
+        '</select>'
         '<div id="paper-view" class="segmented" role="group" aria-label="视图模式">'
         '<button type="button" class="seg-btn is-active" data-view="grouped" aria-pressed="true">分组</button>'
         '<button type="button" class="seg-btn" data-view="flat" aria-pressed="false">平铺</button>'
@@ -358,8 +377,11 @@ def render_library_controls(papers):
 def build_library(out, base, reports, articles, shell, topics):
     papers = [a for a in articles if is_paper(a)]
     studies = [a for a in articles if not is_paper(a)]
-    # Both initial HTML and JS sort by the visible reading date, with slug as tie break.
-    papers.sort(key=lambda a: (a['date'], a['slug']), reverse=True)
+    # Both initial HTML and JS default to latest reading date desc, then score desc, then slug desc.
+    papers.sort(
+        key=lambda a: (a['date'], paper_score(a)[0] if paper_score(a)[0] is not None else -1, a['slug']),
+        reverse=True,
+    )
 
     controls = render_library_controls(papers) if papers else ''
     taxonomy_json = json.dumps(taxonomy_payload(), ensure_ascii=False).replace('</', '<\\/')
