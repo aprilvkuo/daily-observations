@@ -305,6 +305,47 @@ def _absolutize_rss_links(rendered_html, item_url):
     return re.sub(r'\b(href|src)="([^"]*)"', repl, rendered_html)
 
 
+def _rss_meta_bar(parts):
+    return (
+        '<p style="padding:10px 12px;border:1px solid rgba(128,128,128,.28);'
+        'border-radius:6px;background:rgba(128,128,128,.08);font-size:13px;line-height:1.6">'
+        + ' · '.join(parts)
+        + '</p>'
+    )
+
+
+def _prepare_rss_html(rendered_html, item_url):
+    prepared = _absolutize_rss_links(rendered_html, item_url)
+    escaped_url = html.escape(item_url, quote=True)
+
+    def _mermaid_block(match):
+        code = match.group(1)
+        return (
+            '<figure style="margin:12px 0;padding:10px 12px;'
+            'border:1px solid rgba(128,128,128,.28);border-radius:6px;'
+            'background:rgba(128,128,128,.06)">'
+            '<figcaption style="font-size:12px;opacity:.75;margin-bottom:6px">'
+            f'流程图（Mermaid 源码 · <a href="{escaped_url}">在网页查看渲染图表 ↗</a>）'
+            '</figcaption>'
+            f'<pre style="margin:0;overflow-x:auto"><code>{code}</code></pre>'
+            '</figure>'
+        )
+
+    return re.sub(r'<pre class="mermaid">([\s\S]*?)</pre>', _mermaid_block, prepared)
+
+
+def rss_report_description(report, base, url):
+    parts = [
+        f'{html.escape(report["date"])} · 北京时间 {html.escape(report["generated_at"][11:16])} 完整日报'
+    ]
+    topic_titles = [p['title'] for p in sections(report['markdown'])]
+    if topic_titles:
+        parts.append('栏目：' + html.escape(' / '.join(topic_titles)))
+    parts.append(f'<a href="{html.escape(url, quote=True)}">在网页阅读完整日报 ↗</a>')
+    rendered, _ = render_reading(report['markdown'])
+    return _rss_meta_bar(parts) + '\n' + _prepare_rss_html(rendered, url)
+
+
 def rss_paper_title(article):
     score, _ = paper_score(article)
     venue = paper_venue(article.get('tags', []))
@@ -343,14 +384,8 @@ def rss_paper_description(article, base, url):
         f'<a href="{html.escape(url, quote=True)}">在网页查看 6 维评分卡与动态图谱 ↗</a>'
         f'（<a href="{html.escape(graph_url, quote=True)}">论文图谱</a>）'
     )
-    meta_bar = (
-        '<p style="padding:10px 12px;border:1px solid rgba(128,128,128,.28);'
-        'border-radius:6px;background:rgba(128,128,128,.08);font-size:13px;line-height:1.6">'
-        + ' · '.join(parts)
-        + '</p>'
-    )
     rendered, _ = render_reading(article['markdown'])
-    return meta_bar + '\n' + _absolutize_rss_links(rendered, url)
+    return _rss_meta_bar(parts) + '\n' + _prepare_rss_html(rendered, url)
 
 
 def rss_study_description(article, base, url):
@@ -358,14 +393,8 @@ def rss_study_description(article, base, url):
     if article.get('summary'):
         parts.append(html.escape(article['summary']))
     parts.append(f'<a href="{html.escape(url, quote=True)}">在网页阅读完整专栏 ↗</a>')
-    meta_bar = (
-        '<p style="padding:10px 12px;border:1px solid rgba(128,128,128,.28);'
-        'border-radius:6px;background:rgba(128,128,128,.08);font-size:13px;line-height:1.6">'
-        + ' · '.join(parts)
-        + '</p>'
-    )
     rendered, _ = render_reading(article['markdown'])
-    return meta_bar + '\n' + _absolutize_rss_links(rendered, url)
+    return _rss_meta_bar(parts) + '\n' + _prepare_rss_html(rendered, url)
 
 
 def _rss_sort_key(entry):
@@ -454,7 +483,7 @@ def build_feeds(out, base, reports, articles):
                 rec = entry['record']
                 if entry['kind'] == 'report':
                     title = rec['title']
-                    desc = '<pre style="white-space:pre-wrap">' + html.escape(rec['markdown']) + '</pre>'
+                    desc = rss_report_description(rec, base, url)
                 elif entry['kind'] == 'paper':
                     title = rss_paper_title(rec)
                     desc = rss_paper_description(rec, base, url)

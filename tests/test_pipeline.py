@@ -53,7 +53,14 @@ class PipelineTests(unittest.TestCase):
             out=root/'dist'
             feed=ET.parse(out/'feed.xml')
             self.assertEqual(len(feed.findall('./channel/item')),2)
-            self.assertIn(report()['markdown'],html.unescape(feed.findtext('./channel/item/description')))
+            first_desc=feed.findtext('./channel/item/description')
+            self.assertNotIn('<pre style="white-space:pre-wrap">',first_desc)
+            self.assertNotIn('# 完整日报',first_desc)
+            self.assertIn('<h2 id="完整日报">完整日报</h2>',first_desc)
+            self.assertIn('正文 &amp; 历史',first_desc)
+            self.assertIn('&lt;script&gt;alert(1)&lt;/script&gt;',first_desc)
+            self.assertNotIn('<script>alert(1)',first_desc)
+            self.assertIn('在网页阅读完整日报 ↗',first_desc)
             self.assertIn('https://example.org/investment-report/reports/2026-10-25.html',feed.findtext('./channel/item/link'))
             page=(out/'reports/2026-10-25.html').read_text()
             self.assertNotIn('<script>alert',page)
@@ -209,6 +216,10 @@ class PipelineTests(unittest.TestCase):
             # feed-daily.xml only contains reports
             daily_items = ET.parse(out / 'feed-daily.xml').findall('./channel/item')
             self.assertEqual([it.findtext('link') for it in daily_items], [f'{base}/reports/2026-10-25.html'])
+            daily_desc = daily_items[0].findtext('description')
+            self.assertNotIn('<pre style="white-space:pre-wrap">', daily_desc)
+            self.assertIn('在网页阅读完整日报 ↗', daily_desc)
+            self.assertIn('<h2 id="完整日报">完整日报</h2>', daily_desc)
 
             # feed-papers.xml only contains papers with formatted title prefixes and rich meta header
             paper_items = ET.parse(out / 'feed-papers.xml').findall('./channel/item')
@@ -359,5 +370,90 @@ class PipelineTests(unittest.TestCase):
                     self.assertIn(href, text, f'{rel_page} missing {href}')
                     resolved = ((out / rel_page).parent / f'{prefix}{feed_file}').resolve()
                     self.assertTrue(resolved.exists(), f'{rel_page} -> {resolved}')
+
+    def test_daily_and_all_feeds_render_semantic_html_and_clean_mermaid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rich_daily = report('2026-10-26')
+            rich_daily['title'] = '每日观察｜2026-10-26'
+            rich_daily['generated_at'] = '2026-10-26T08:00:00+08:00'
+            rich_daily['markdown'] = (
+                '# 每日观察｜2026-10-26\n\n'
+                '## 今日总览\n\n'
+                '### 重点事件\n'
+                '包含 **加粗**、*斜体*、`行内代码` 与 [外部链接](https://example.com/news) '
+                '及 [站内论文](../articles/roadmap-2026-rsi.html)。\n\n'
+                '- 列表项一\n'
+                '- 列表项二\n\n'
+                '> 引用判断：保持独立核验。\n\n'
+                '| 指标 | 数值 |\n'
+                '| --- | --- |\n'
+                '| BTC | $41,000 |\n\n'
+                '```python\nprint("ok")\n```\n\n'
+                '<script>bad()</script>\n'
+            )
+            pipeline.ingest(root, rich_daily)
+            content_mod.ingest_article(
+                root,
+                {
+                    'schema_version': 1,
+                    'slug': 'roadmap-2026-rsi',
+                    'category': 'rsi',
+                    'content_type': 'research',
+                    'date': '2026-10-25',
+                    'generated_at': '2026-10-25T12:00:00+08:00',
+                    'title': '2026 RSI 年度演进专栏',
+                    'summary': '年度路线图',
+                    'tags': ['roadmap'],
+                    'markdown': '## 演进图\n```mermaid\nflowchart TD\n  A["H1"] --> B["H2"]\n```\n',
+                    'source': {'producer': 'fixture'},
+                },
+            )
+            base = 'https://brief.egguo.com'
+            pipeline.build(root, base)
+            out = root / 'dist'
+
+            for fname in ('feed.xml', 'feed-daily.xml', 'feed-papers.xml', 'feed-studies.xml'):
+                xml_root = ET.fromstring((out / fname).read_bytes())
+                self.assertEqual(xml_root.tag, 'rss')
+                self.assertEqual(xml_root.attrib.get('version'), '2.0')
+                for item in xml_root.findall('./channel/item'):
+                    desc = item.findtext('description') or ''
+                    self.assertNotIn('<pre style="white-space:pre-wrap">', desc, fname)
+                    self.assertNotIn('<pre class="mermaid">', desc, fname)
+
+            daily_descs = [
+                ET.parse(out / 'feed-daily.xml').findtext('./channel/item/description'),
+                ET.parse(out / 'feed.xml').findtext('./channel/item/description'),
+            ]
+            for desc in daily_descs:
+                self.assertNotIn('<pre style="white-space:pre-wrap">', desc)
+                self.assertNotIn('## 今日总览', desc)
+                self.assertNotIn('### 重点事件', desc)
+                self.assertNotIn('<script>bad()', desc)
+                for token in (
+                    '在网页阅读完整日报 ↗',
+                    f'href="{base}/reports/2026-10-26.html"',
+                    '<h2 id="今日总览">今日总览</h2>',
+                    '<h3 id="重点事件">重点事件</h3>',
+                    '<p>',
+                    '<strong>加粗</strong>',
+                    '<em>斜体</em>',
+                    '<code>行内代码</code>',
+                    '<a href="https://example.com/news">外部链接</a>',
+                    f'<a href="{base}/articles/roadmap-2026-rsi.html">站内论文</a>',
+                    '<ul>',
+                    '<li>列表项一</li>',
+                    '<blockquote>',
+                    '<table>',
+                    '<td>$41,000</td>',
+                    '&lt;script&gt;bad()&lt;/script&gt;',
+                ):
+                    self.assertIn(token, desc)
+
+            study_desc = ET.parse(out / 'feed-studies.xml').findtext('./channel/item/description')
+            self.assertIn('流程图（Mermaid 源码', study_desc)
+            self.assertIn(f'{base}/articles/roadmap-2026-rsi.html', study_desc)
+            self.assertIn('flowchart TD', study_desc)
 
 if __name__=='__main__': unittest.main()
