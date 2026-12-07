@@ -3,6 +3,7 @@
   "slug": "roadmap-2026-foundation-models",
   "content_type": "research",
   "category": "technology",
+  "series": "年度专栏",
   "date": "2026-12-06",
   "generated_at": "2026-12-06T15:02:00+08:00",
   "title": "2026 基础模型、推理与对齐年度路线图：超稀疏 KV 革命、可控推理与奖励建模重构",

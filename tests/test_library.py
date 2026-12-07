@@ -110,6 +110,23 @@ class LibraryTests(unittest.TestCase):
             index=(root/'dist'/'index.html').read_text()
             self.assertNotIn('study-nav',index)
 
+    def test_series_tag_and_daily_topic_nav(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            content.ingest_article(root,dict(article(),series='年度专栏'))
+            content.ingest_article(root,dict(article(),slug='no-series',title='无系列'))
+            with self.assertRaises(ValueError):content.validate_article(dict(article(),series=''))
+            pipeline.ingest(root,report());pipeline.build(root,'https://example.org/site')
+            out=root/'dist';studies=(out/'studies.html').read_text()
+            self.assertEqual(studies.count('class="tag tag-series"'),1)
+            self.assertIn('<span class="tag tag-series">年度专栏</span>',studies)
+            daily=(out/'daily.html').read_text()
+            nav=daily[daily.index('aria-label="日报栏目"'):]
+            self.assertLess(daily.index('aria-label="日报栏目"'),daily.index('class="report-card"'))
+            for slug in pipeline.TOPICS:
+                self.assertIn(f'href="topics/{slug}.html"',nav)
+                self.assertTrue((out/'topics'/(slug+'.html')).exists())
+
     def test_collections_are_separate_and_old_routes_and_feed_survive(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);content.ingest_article(root,paper());content.ingest_article(root,article())

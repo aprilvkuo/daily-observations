@@ -928,6 +928,7 @@ button.badge-venue.is-active {
 }
 .tag-venue { text-decoration: none; }
 .tag-venue:hover { border-color: #b45309; }
+.tag-series { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); color: var(--accent); }
 :root[data-theme='dark'] .tag-venue:hover { border-color: #fbbf24; }
 .badge-ev-a {
   border-color: color-mix(in srgb, var(--success) 45%, var(--border));

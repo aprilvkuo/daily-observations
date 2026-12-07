@@ -3,6 +3,7 @@
   "slug": "roadmap-2026-agent",
   "content_type": "research",
   "category": "rsi",
+  "series": "年度专栏",
   "date": "2026-12-06",
   "generated_at": "2026-12-06T15:03:00+08:00",
   "title": "2026 Agent 与 Harness 工程年度路线图：从“重脚手架堆叠”到“极简原语、文件记忆与执行契约”",

@@ -23,6 +23,7 @@ def validate_metadata(a):
     if a.get('content_type','research') not in ('paper','research'): raise ValueError('Unknown content_type')
     tags=a.get('tags',[])
     if not isinstance(tags,list) or len(tags)>20 or any(not isinstance(t,str) or not t.strip() or len(t)>60 for t in tags): raise ValueError('Invalid tags')
+    if 'series' in a and (not isinstance(a['series'],str) or not a['series'].strip() or len(a['series'])>30): raise ValueError('Invalid series')
     paper=a.get('paper',{})
     if not isinstance(paper,dict): raise ValueError('paper must be an object')
     for key in ('arxiv_id','title','abstract','published','url','pdf_url','code_url'):
@@ -187,8 +188,11 @@ def load_articles(root):
         result.append(a)
     return sorted(result,key=lambda a:(a['generated_at'],a['slug']),reverse=True)
 
+def series_tag(a):
+    return f'<span class="tags"><span class="tag tag-series">{html.escape(a["series"])}</span></span>' if a.get('series') else ''
+
 def article_cards(articles,relative=''):
-    return ''.join(f'<a class="report-card" href="{relative}articles/{a["slug"]}.html"><span class="date">{a["date"]}</span><span><strong>{html.escape(a["title"])}</strong><small>{CATEGORIES[a["category"]]} · {html.escape(a.get("summary",""))}</small></span><span class="arrow">↗</span></a>' for a in articles)
+    return ''.join(f'<a class="report-card" href="{relative}articles/{a["slug"]}.html"><span class="date">{a["date"]}</span><span><strong>{html.escape(a["title"])}</strong><small>{CATEGORIES[a["category"]]} · {html.escape(a.get("summary",""))}</small>{series_tag(a)}</span><span class="arrow">↗</span></a>' for a in articles)
 
 def build_articles(root,out,base,shell,markdown):
     articles=load_articles(root);(out/'articles').mkdir(exist_ok=True)
