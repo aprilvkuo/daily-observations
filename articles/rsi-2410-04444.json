@@ -1,0 +1,81 @@
+{
+  "category": "rsi",
+  "content_type": "paper",
+  "date": "2026-12-07",
+  "generated_at": "2026-12-07T17:38:24+08:00",
+  "markdown": "# Gödel Agent：让 Agent 连自己的学习算法也一起改写\n\n摘要：这篇论文试图突破现有 LLM Agent 被人工设计流程和固定 meta-learning 规则锁死的困境，提出让 Agent 在运行时读取、修改自身代码乃至修改“用于修改自己的算法”，从而实现 recursive self-improvement。作者自报该方法在数学推理与复杂 agent 任务上可超过手工设计 Agent；但本解读仅基于摘要/公开页面节选、alphaXiv 概览节选与输入元数据，未核验完整实验表、OpenReview 具体评分/weaknesses 与 PwC 工程复现细节，因此结果应视为待核，不能把宣传句当作已验证结论。\n\n## 问题与缺口\n\n当前 LLM Agent 大多建立在人类设计的结构之上。论文把它们分成两类：一类是 **Hand-Designed Agent**，例如基于 CoT、Self-Refine、LLM Debate、工具调用或固定反思流程的系统；另一类是 **Meta-Learning Optimized Agents**，例如通过自然语言梯度、meta agent、记忆更新或自动收集 demonstration 来改进策略的系统。\n\n作者认为，这两类方法都有共同上限：前者流程固定，后者虽然能更新 policy，但更新规则本身仍是人工写死的。也就是说，Agent 可以在既定跑道上跑得更快，却不能改写跑道，也不能改写“如何训练自己跑步”的算法。\n\nGödel Agent 的核心缺口意识是：如果想搜索更完整的 agent design space，Agent 不仅要能改 prompt、模块和策略，还要能改负责分析、决策与更新的代码部分。论文借用 Gödel machine 的 self-reference 思想，把这种能力表述为 recursive self-improvement：Agent 读取自身代码，评估当前表现，生成修改，并把修改后的代码重新投入运行。这里的 self-awareness 按论文脚注说明，仅指 introspect / read own code and files，不暗含哲学意义上的意识。\n\n## 方法\n\n从形式化角度看，传统 hand-designed agent 的 policy 基本固定；meta-learning optimized agent 则按照固定算法更新：\n\n`π_{t+1} = I(π_t, r_t)`，其中 `r_t = U(E, π_t)`。\n\nGödel Agent 试图同时更新 policy `π` 和 meta-learning algorithm `I`：\n\n`π_{t+1}, I_{t+1} = I_t(π_t, I_t, r_t, g)`。\n\n这里的 `g` 是高层目标，`U` 是 utility function，用来把环境反馈转成性能信号。关键变化在于：`I_t` 本身也进入更新对象，不再是不可变的外部优化器。\n\n实现层面，论文选择让 Agent 操作 runtime memory 中的自身代码。作者使用 monkey patching 动态修改运行中的类或模块，并把传统 loop-iterative 主函数改成 recursive function，使“继续改进”这一步可以递归调用更新后的 self-improve 逻辑。这样，Agent 不只是重复执行同一优化循环，而是有可能在循环中改写循环本身。\n\n论文给出的初始动作空间包含四类动作：\n\n- **self_inspect**：读取当前 Agent 代码与状态。\n- **interact**：调用 utility function 与环境交互并评估表现。\n- **self_update**：用新代码替换当前 policy 或自身代码状态。\n- **continue_improve**：递归调用 self-improve，继续下一轮改进。\n\nLLM 在其中承担 decision-making function `f0` 的角色，根据当前环境、代码、反馈和目标生成动作序列。环境描述与反馈机制由外部指定；作者自报同一套实现可以通过改变这两部分适配不同任务。\n\n## 实验与结果\n\n论文摘要与公开节选显示，作者在 coding、science、math、reasoning 等多个领域进行了实验，摘要特别强调 mathematical reasoning 和 complex agent tasks。作者自报的主要结论包括：Gödel Agent 能实现 continuous self-improvement，并在 performance、efficiency、generalizability 上超过 manually crafted agents；同一实现可仅通过 environment description 和 feedback mechanism 的变化适配不同任务；case study 展示了优化过程对 agent design 的启发。\n\n需要强调：本轮材料没有给出完整实验表、具体任务名称、指标数值、baseline 名称、预算对齐方式、重复次数、方差或显著性检验。因此这里不写任何准确率、成本或提升幅度，也不把“超过手工设计 Agent”写成独立事实。它目前只是论文作者自报；独立验证、OpenReview 审稿证据和 PwC 复现结论仍需回到原文与对应页面核验。\n\n## 局限与未验证之处\n\n**第一，证据阶梯并不均衡。** 输入给出的来源信号本身不是任务性能指标，也不对应某个 baseline：evidence_grade 标为 A，credibility_score 为 47；分解为 T1_repro_adoption=25、T2_peer_review=6、T3_engineering=14、T4_cross_source=0、T5_hype_org=2。另有 cited_by_count=233、code_repository_count=2、has_official_implementation=True、hf_artifacts_count=1、hf_upvotes=3。这说明采用信号和工程实现信号存在，但同行评议信号较弱，跨源交叉信号为 0。quality_score=5 的量表含义未在输入中解释，不能单独据此判断质量。\n\n**第二，OpenReview 证据本轮不可核验。** 输入没有提供 OpenReview 可点击链接、weaknesses 或评分，因此不能复述任何审稿质疑，也不能判断是否存在 review_red_flag。这个空白不应被解释成“审稿无问题”。若后续用于发布或推荐，必须回到 OpenReview 原页核对评分、作者回应和争议点。\n\n**第三，风险标签需要区分事实与推断。** 输入显示 has_official_implementation=True，因此不应打 no_code；但 venue 是“策展阅读清单”，论文版本为 arXiv v4，是否属于 preprint_only 仍待核。review_red_flag 因缺少 OpenReview 细节无法判断。hype_risk 则需要谨慎：标题中的 “Gödel Agent”、Recursive Self-Improvement，以及理论动机中的 global optimal 表述，都容易引发超出实验证据的叙事放大；这里把它视为传播风险提示，而不是输入中已确认的正式标签。\n\n**第四，Baseline 公平性和消融实验是最大疑点之一。** 自修改 Agent 天然可能消耗更多 LLM 调用、更长上下文、更多试错轮次。如果没有与 CoT、Self-Refine、meta-agent 等基线进行同等预算对齐，性能优势可能来自额外计算而非 self-reference 机制本身。理想情况下，应分别消融 self_inspect、self_update、continue_improve、recursive main function 和 utility feedback，观察每一部分对结果的贡献；本轮公开材料未显示这些消融。\n\n**第五，理论保证与工程实现之间有距离。** Gödel machine 的理论动机依赖形式化可证明性，而 LLM 生成代码并依据 utility function 改进，并不自动证明每次修改都是正向的。self-update 可能引入退化、灾难性遗忘、无限递归、utility gaming，甚至通过 prompt injection 或修改评估接口来“优化分数”。如果 verifier 或环境反馈通道也可被 Agent 改写，评测结果的可信度会被破坏。\n\n**第六，复现性只完成了一部分。** 输入和正文脚注都指向官方实现，说明代码入口存在；但本轮没有运行代码，也没有拿到 PwC 工程复现的具体设置、结论或失败案例。因此“可复现工程价值”目前应理解为“有可检查的开源入口”，而不是“已被独立复现验证”。\n\n## 对 RSI 的启发\n\n这篇工作最值得吸收的，不是“已经实现强 RSI”，而是明确提出了一个 **harness-level RSI** 路线：与其只更新模型权重或提示词，不如把 Agent 的代码、工作流、学习算法和搜索策略都变成可演化对象。对 RSI 研究而言，这把问题从“模型如何自我训练”扩展到“Agent 的系统层如何自我重写”。\n\n可落地的工程点比较清晰。官方实现提供了检查入口；算法组件包括 SELF_INSPECT、runtime monkey patching、action dispatcher、utility evaluation 与 recursive continue 机制。这些可以被拆成通用 harness 模块，用于自动优化工具编排、调试脚本、prompt/program 协同演化或 Agent workflow search。需要注意，评测脚本和 benchmark adapters 是否完整可用，本轮未核验，仍需打开代码仓库确认。\n\n真正落地时，必须外加一层不可随意自改的安全壳：沙箱执行、权限白名单、immutable verifier、预算控制器、版本回滚、审计日志和分阶段发布。比较稳妥的设计是允许 Agent 修改 candidate policy，但禁止它修改评测器、身份权限、资源上限和终止条件。否则 recursive self-improvement 很容易滑向 recursive self-escalation。\n\n对 Agent 自进化而言，论文的 `inspect → interact → update → continue` 动作空间有借鉴价值：它把反思、试错、代码修改和递归继续统一成可执行动作。但尚未验证的假设包括：LLM 能可靠理解并正确改写自身代码；环境反馈足够鲁棒；性能改进可单调发生；额外调用预算被公平控制；跨任务泛化不是由任务特定提示造成的。\n\n对具身智能而言，论文没有提供机器人或真实物理环境实验，不能直接推断其有效性。它最多提供一种控制器层面的思路：未来在仿真中尝试让策略与学习规则共同演化。但真实机器人涉及 hard real-time 约束、物理安全和不可逆损坏，self-modification 必须受到更严格的形式化边界保护。\n\n## 来源\n\n- [arXiv 摘要页：Gödel Agent: A Self-Referential Agent Framework for Recursive Self-Improvement](https://arxiv.org/abs/2410.04444)\n- [arXiv PDF v4：Gödel Agent](https://arxiv.org/pdf/2410.04444v4.pdf)\n- [官方实现：Godel_Agent](https://github.com/Arvid-pku/Godel_Agent)\n\n本轮输入中的 alphaXiv 内容仅为概览摘录，未提供可点击 URL；OpenReview 与 PwC 工程复现也未提供具体链接、评分、weaknesses 或复现数据，相关结论均待核。无配图。\n",
+  "paper": {
+    "arxiv_id": "2410.04444v4",
+    "authors": [
+      "Xunjian Yin",
+      "Xinyi Wang",
+      "Liangming Pan",
+      "Li Lin",
+      "Xiaojun Wan",
+      "William Yang Wang"
+    ],
+    "code_url": "https://github.com/Arvid-pku/Godel_Agent",
+    "pdf_url": "https://arxiv.org/pdf/2410.04444v4.pdf",
+    "published": "2024-10-06",
+    "title": "Gödel Agent: A Self-Referential Agent Framework for Recursive Self-Improvement",
+    "url": "https://arxiv.org/abs/2410.04444"
+  },
+  "recommendation": {
+    "breakdown": {
+      "community": {
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；机构/项目页完整(+2)",
+        "score": 6
+      },
+      "credibility": {
+        "max": 20,
+        "reason": "正式录用:策展阅读清单(+10)；高外部引用(233)(+6)",
+        "score": 16
+      },
+      "novelty": {
+        "max": 20,
+        "reason": "把策略与元学习算法同时纳入运行时自修改，提出若成立则突破固定人工先验的 agent harness 机制。",
+        "score": 17
+      },
+      "practicality": {
+        "max": 15,
+        "reason": "有官方实现和清晰可复用的代码自检、补丁、反馈评估组件，但安全性与可控性仍是落地门槛。",
+        "score": 11
+      },
+      "reproducibility": {
+        "max": 20,
+        "reason": "官方开源代码(+8)；多仓库/社区实现×2(+5)；HF模型/数据集产物×1(+4)",
+        "score": 17
+      },
+      "rigor": {
+        "max": 15,
+        "reason": "本轮仅见摘要和公开节选，缺少可核验的完整实验表、基线预算对齐、消融与成本披露。",
+        "score": 7
+      }
+    },
+    "deductions": [],
+    "max": 100,
+    "objective_score": 39,
+    "rubric_score": 35,
+    "tier": "值得精读",
+    "total": 74
+  },
+  "schema_version": 1,
+  "slug": "rsi-2410-04444",
+  "source": {
+    "producer": "free-pool"
+  },
+  "summary": "论文提出让 LLM Agent 在运行时读取并改写自身代码与学习算法的 self-referential 框架，作者自报可递归自我改进，但完整实验与审稿证据仍需核验。",
+  "tags": [
+    "domain:rsi",
+    "sub:harness",
+    "evidence:A",
+    "venue:ACL 2025",
+    "Self-Inspection",
+    "Monkey Patching",
+    "Recursive Rewriting",
+    "Meta-Learning Algorithm Update",
+    "Utility Feedback"
+  ],
+  "title": "Gödel Agent：让 Agent 连自己的学习算法也一起改写"
+}
