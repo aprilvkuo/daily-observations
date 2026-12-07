@@ -123,6 +123,10 @@ class LibraryTests(unittest.TestCase):
             self.assertNotIn('rsi-research-notes.html',papers)
             self.assertIn('rsi-research-notes.html',studies)
             self.assertNotIn('attention-notes.html',studies)
+            research=(out/'research.html').read_text()
+            self.assertIn('rsi-research-notes.html',research)
+            self.assertNotIn('attention-notes.html',research)
+            self.assertIn('篇相关论文解读',research)
             for name in ['paper-domain-tabs', 'paper-sub-tabs', 'paper-search',
                          'paper-evidence-tabs', 'paper-venue', 'paper-sort', 'paper-view',
                          'paper-method-tags', 'paper-groups', 'paper-results', 'paper-status',

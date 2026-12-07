@@ -281,8 +281,10 @@ def build(root, base):
                     canonical=f'{relative}reports/{r["date"]}.html'
                     entries.append(f'<section><div class="section-head"><h2>{r["date"]}</h2><a href="{canonical}#{slug}">阅读本期完整日报 ↗</a></div><article>{markdown(part["markdown"],canonical)}</article></section>')
             category={'finance':'finance','technology':'technology','ai-rsi':'rsi','actions':'notes'}.get(slug)
-            standalone=article_cards([a for a in articles if a['category']==category],relative) if category else ''
-            if standalone: entries.append('<section><h2>独立文章与专题笔记</h2>'+standalone+'</section>')
+            standalone=article_cards([a for a in articles if a['category']==category and not is_paper(a)],relative) if category else ''
+            paper_count=sum(1 for a in articles if a['category']==category and is_paper(a)) if category else 0
+            paper_link=f'<p><a class="text-link" href="{relative}papers.html">{paper_count} 篇相关论文解读，按赛道与方法在「论文解读」浏览 ↗</a></p>' if paper_count else ''
+            if standalone or paper_link: entries.append('<section><h2>独立文章与专题笔记</h2>'+standalone+paper_link+'</section>')
             content=''.join(entries) or f'<div class="empty"><h2>本栏目尚无内容</h2><p>日报提供此栏目后会自动归档。</p><a href="{relative}daily.html">阅读已有完整日报 ↗</a></div>'
             body=f'<main><section class="hero compact"><span class="eyebrow">DAILY / {slug.upper()}</span><h1>{title}</h1><p>来自统一日报的原文栏目，随每日发布自动更新。独立文章与专题笔记在有内容时一并展示。</p></section>{content}</main>'
             route.write_text(shell(title,body,base,relative))
