@@ -450,6 +450,9 @@ p { overflow-wrap: anywhere; }
   overflow-wrap: anywhere;
 }
 .topic-links a:hover { border-color: var(--accent); color: var(--accent); }
+.study-group { margin-bottom: 64px; scroll-margin-top: 92px; }
+.study-group:last-child { margin-bottom: 0; }
+.study-group .section-head { margin-bottom: 14px; padding-bottom: 0; border-bottom: 0; }
 
 .quiet-empty, .empty {
   padding: 44px 28px;
@@ -1776,6 +1779,7 @@ tbody tr:hover { background: var(--bg-subtle); }
   .collection-link p { display: inline; margin: 0; }
   .collection-link small { display: block; margin-top: 8px; }
   .section-head h2 { font-size: 20px; }
+  .study-group { margin-bottom: 48px; }
   .latest-report { padding: 26px; }
   .latest-report h2 { font-size: 23px; }
   .paper-grid { grid-template-columns: 1fr; gap: 12px; }

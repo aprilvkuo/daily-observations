@@ -92,6 +92,24 @@ class LibraryTests(unittest.TestCase):
             self.assertEqual(len(entries),1)
             self.assertEqual(entries[0].findtext('guid'),'https://example.org/site/articles/attention-notes.html')
 
+    def test_studies_page_groups_by_category_in_fixed_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            tech=dict(article(),slug='tech-older',category='technology',date='2026-10-20',generated_at='2026-10-20T10:00:00+08:00',title='科技旧文')
+            tech2=dict(article(),slug='tech-newer',category='technology',date='2026-11-02',generated_at='2026-11-02T10:00:00+08:00',title='科技新文')
+            for a in (article(),tech,tech2):content.ingest_article(root,a)
+            pipeline.ingest(root,report());pipeline.build(root,'https://example.org/site')
+            studies=(root/'dist'/'studies.html').read_text()
+            rsi=studies.index('id="study-rsi-title"');techh=studies.index('id="study-technology-title"')
+            self.assertLess(rsi,techh)
+            self.assertNotIn('study-finance',studies);self.assertNotIn('study-notes',studies)
+            self.assertIn('href="#study-rsi"',studies);self.assertIn('href="#study-technology"',studies)
+            self.assertLess(rsi,studies.index('rsi-research-notes.html'))
+            self.assertLess(techh,studies.index('tech-newer.html'))
+            self.assertLess(studies.index('tech-newer.html'),studies.index('tech-older.html'))
+            index=(root/'dist'/'index.html').read_text()
+            self.assertNotIn('study-nav',index)
+
     def test_collections_are_separate_and_old_routes_and_feed_survive(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);content.ingest_article(root,paper());content.ingest_article(root,article())

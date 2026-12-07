@@ -427,6 +427,34 @@ def render_library_controls(papers):
     )
 
 
+def render_study_sections(studies, empty_html):
+    """Hero tail + one section per category in CATEGORIES order; empty categories are skipped."""
+    groups = []
+    for key, label in CATEGORIES.items():
+        items = sorted(
+            (a for a in studies if a.get('category') == key),
+            key=lambda a: (a['date'], a.get('generated_at', ''), a['slug']),
+            reverse=True,
+        )
+        if items:
+            groups.append((key, label, items))
+    if not groups:
+        return '</section><section>' + empty_html + '</section>'
+    nav = ''
+    if len(groups) > 1:
+        nav = '<nav class="topic-links study-nav" aria-label="栏目导航">' + ''.join(
+            f'<a href="#study-{key}">{html.escape(label)} · {len(items)}</a>' for key, label, items in groups
+        ) + '</nav>'
+    sections = ''.join(
+        f'<section class="study-group" id="study-{key}" aria-labelledby="study-{key}-title">'
+        f'<div class="section-head"><div><span class="eyebrow">{key.upper()} · {len(items)} 篇</span>'
+        f'<h2 id="study-{key}-title">{html.escape(label)}</h2></div></div>'
+        + article_cards(items) + '</section>'
+        for key, label, items in groups
+    )
+    return nav + '</section>' + sections
+
+
 def build_library(out, base, reports, articles, shell, topics):
     papers = [a for a in articles if is_paper(a)]
     studies = [a for a in articles if not is_paper(a)]
@@ -523,7 +551,7 @@ def build_library(out, base, reports, articles, shell, topics):
     body = (
         '<main><section class="hero compact"><span class="eyebrow">RESEARCH / THE LONG VIEW</span>'
         '<h1>专题研究</h1><p>围绕金融、科技与 AI 展开持续思考，留下推理过程，也留下待验证的问题。</p>'
-        '</section><section>' + (article_cards(studies) or empty_studies) + '</section></main>'
+        + render_study_sections(studies, empty_studies) + '</main>'
     )
     (out / 'studies.html').write_text(shell('专题研究', body, base))
 
