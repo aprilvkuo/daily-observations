@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "slug": "fish-speech-realtime-tts-agent",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T01:06:57+08:00",
+  "board": "products",
+  "track": "AI 语音与实时交互",
+  "stage": "scale",
+  "score": 87,
+  "coords": {
+    "maturity": 75,
+    "research": 62
+  },
+  "title": "Fish Speech 从开源 TTS 到语音 Agent 实时转录的全链路布局",
+  "short_label": "全链路语音Agent",
+  "summary": "Fish Audio 以 LLaMA + VALL-E 架构的开源 TTS 模型积累 34K Stars，近期推出 Transcribe Stream 2 实现语音 Agent 场景下的实时转录与早期轮次检测，打通语音交互闭环。",
+  "signals": "GitHub 34,078 Stars / 2,979 Forks；Fish Audio Transcribe Stream 2 登上 Product Hunt（2026-12-02）",
+  "sources": [
+    {
+      "name": "GitHub Search (Voice & Audio AI)",
+      "url": "https://github.com/fishaudio/fish-speech",
+      "title": "fishaudio/fish-speech: SOTA Open Source TTS"
+    },
+    {
+      "name": "Product Hunt",
+      "url": "https://www.producthunt.com/products/fish-speech",
+      "title": "Fish Audio Transcribe Stream 2"
+    }
+  ],
+  "product_insight": {
+    "highlight": "从单一 TTS 引擎进化为「听-说」双向语音 Agent 基础设施：Transcribe Stream 2 支持流式 STT 与早期轮次检测，让 AI 能在用户尚未说完时预判意图并准备回复。",
+    "opportunity": "产品经理可借鉴其「TTS + 实时 STT + 轮次预测」三件套架构，构建电话客服、语音助手等全双工交互产品；早期轮次检测是降低对话延迟的关键差异化能力。"
+  },
+  "scientist_insight": {
+    "wall": "流式场景下 TTS 首包延迟与 STT 准确率存在天然矛盾——过早截断用户输入会丢失语义，过晚响应则破坏对话节奏；轮次检测模型在多人、嘈杂环境下鲁棒性不足。",
+    "idea": "研究将轮次预测与语言模型推理并行化：在检测用户即将结束发言的同时预生成候选回复草稿，实现「边听边想」的认知并行架构，进一步压缩端到端响应时间。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "ai/architecture"
+  ],
+  "detail": {
+    "why_now": "语音 Agent 正从文本聊天机器人的附庸升级为独立交互范式，市场对低延迟全双工语音的需求激增；Fish Audio 基于 LLaMA 的 TTS 架构在质量上已接近商业闭源方案，开源生态使其成为 Agent 开发者的首选基座。",
+    "architecture_or_setup": "技术栈覆盖 VALL-E/VITS 系 TTS、基于 CTranslate2 加速的流式 STT、以及轻量级轮次检测模型；Transcribe Stream 2 将转录与端点检测整合为单一推理管线，减少工程集成复杂度。",
+    "bottleneck_and_next": "当前在超低延迟（<300ms）场景下音质仍有压缩痕迹；下一步可探索流式声码器与增量解码策略，或将轮次检测升级为多模态融合（加入韵律特征），提升嘈杂环境下的判断准确率。"
+  }
+}

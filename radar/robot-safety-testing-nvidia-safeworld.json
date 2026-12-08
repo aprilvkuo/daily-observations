@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "slug": "robot-safety-testing-nvidia-safeworld",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:37:57+08:00",
+  "board": "products",
+  "track": "具身智能与硬件 AI",
+  "stage": "early",
+  "score": 83,
+  "coords": {
+    "maturity": 40,
+    "research": 72
+  },
+  "title": "SafeWorld 联手 NVIDIA: 机器人安全测试标准化能否成为具身智能的'碰撞测试'",
+  "short_label": "机器人安全评测",
+  "summary": "SafeWorld 与 NVIDIA 合作构建机器人安全测试工作流与基准，为自主决策机器人的安全策略提供可量化验证框架， analogous to crash testing for autonomous vehicles。",
+  "signals": "The Robot Report 报道 SafeWorld-NVIDIA 合作；NVIDIA GTC Washington DC 发布安全认证机器人芯片与人形机器人开放模型",
+  "sources": [
+    {
+      "name": "The Robot Report",
+      "url": "https://www.therobotreport.com/safeworld-collaborates-with-nvidia-to-further-safety-testing-for-robotics",
+      "title": "SafeWorld collaborates with NVIDIA to further safety testing for robotics"
+    },
+    {
+      "name": "NVIDIA Blog",
+      "url": "https://blogs.nvidia.com/blog/gtc-washington-dc-rev-lebaredian",
+      "title": "NVIDIA’s Rev Lebaredian: America’s Factory Comeback Pairs Humans With Machines"
+    }
+  ],
+  "product_insight": {
+    "highlight": "将安全验证做成独立评测服务层，机器人厂商无需自建测试环境即可获得标准化安全评级，加速产品上市合规流程。",
+    "opportunity": "产品经理可借鉴自动驾驶安全评估框架，为服务机器人/人形机器人设计分级安全认证体系，将评测结果作为进入工厂/医院等敏感场景的准入凭证。"
+  },
+  "scientist_insight": {
+    "wall": "机器人行为空间远大于自动驾驶，安全边界难以穷举定义；对抗性场景生成和罕见故障模式的覆盖仍是开放问题。",
+    "idea": "研究基于世界模型的反事实安全推理：在仿真中生成数百万边缘场景，用形式化验证方法证明策略在特定约束下的安全性，而非仅依赖统计评测。"
+  },
+  "paper_tags": [
+    "agent/eval",
+    "embodied/control",
+    "ai/alignment"
+  ],
+  "detail": {
+    "why_now": "人形机器人进入工厂和公共空间的进程加速，监管机构和终端客户对安全性的要求从'最好有'变为'必须有'；NVIDIA 同时推出安全芯片和开放模型，生态协同效应显现。",
+    "architecture_or_setup": "SafeWorld 提供测试工作流引擎定义场景-执行-评估闭环；NVIDIA 提供仿真算力和硬件在环测试平台；双方共建覆盖物理交互/决策失误/感知退化的多维基准。",
+    "bottleneck_and_next": "瓶颈在于行业缺乏统一安全标准和监管框架；下一步需推动 ISO/ANSI 等标准组织采纳类似基准，并将安全评测嵌入 CI/CD 管线实现持续验证。"
+  }
+}

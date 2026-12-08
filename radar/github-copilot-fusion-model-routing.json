@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "github-copilot-fusion-model-routing",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:36:57+08:00",
+  "board": "products",
+  "track": "Coding 与软件工程",
+  "stage": "scale",
+  "score": 90,
+  "coords": {
+    "maturity": 82,
+    "research": 75
+  },
+  "title": "GitHub Copilot Fusion: 逐轮动态选模型，编程Agent成本降至三分之一",
+  "short_label": "智能路由编程",
+  "summary": "Copilot Fusion在每轮对话中动态选择最优模型、工作流和推理深度，在Artificial Analysis编程Agent榜单排名第一的同时将成本压至竞品三分之一，证明了「不是所有问题都需要最强模型」。",
+  "signals": "GitHub官方博客发布，登顶Artificial Analysis Coding Agent Index排名第一，以三分之一成本实现最优性能",
+  "sources": [
+    {
+      "name": "GitHub Blog AI & ML",
+      "url": "https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost",
+      "title": "Copilot Fusion: #1 among coding agents, at one-third the cost"
+    }
+  ],
+  "product_insight": {
+    "highlight": "把「模型路由」从静态配置升级为逐轮动态决策——根据每步任务的复杂度自动匹配模型能力与推理深度，既保证质量又极致压缩成本，是AI产品降本增效的范式创新。",
+    "opportunity": "产品经理应重新审视产品的模型调用策略：对多步骤Agent任务实施分级路由，简单步骤用轻量模型、关键决策用重型模型，可在不牺牲体验的前提下大幅降低推理成本。"
+  },
+  "scientist_insight": {
+    "wall": "逐轮路由的决策本身需要准确评估当前步骤复杂度，而「判断难度」与「解决问题」同等困难；错误路由导致的级联失败在长链任务中风险放大。",
+    "idea": "研究基于任务元特征（代码类型、上下文长度、历史成功率）的轻量级路由预测器；探索多模型并行推理+置信度融合的策略，降低单点误判风险。"
+  },
+  "paper_tags": [
+    "ai/reasoning",
+    "agent/harness"
+  ],
+  "detail": {
+    "why_now": "大模型市场已进入「多模型并存」阶段，不同模型在编程任务上各有优势且成本差异巨大；同时Agent任务的长链特性使得逐轮优化成为可能——不再需要为整个会话选择单一模型。",
+    "architecture_or_setup": "Fusion架构核心是一个元决策层：接收当前编程步骤的上下文特征，预测最优模型组合（基础模型+推理深度+工作流模板），再将任务分派给对应模型执行；排名数据显示该策略在代码生成、调试、重构等多类任务上均优于固定模型方案。",
+    "bottleneck_and_next": "路由决策的延迟和元模型自身的训练数据偏差是主要瓶颈。下一步方向包括：在线学习适应用户代码风格、跨语言编程任务的迁移路由策略、以及路由决策的可解释性。"
+  }
+}

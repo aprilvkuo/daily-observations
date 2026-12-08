@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "agentic-inference-capacity-growth-4x",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:14:57+08:00",
+  "board": "challenges",
+  "track": "关键能力与评测拐点",
+  "stage": "proto",
+  "score": 78,
+  "coords": {
+    "maturity": 35,
+    "research": 76
+  },
+  "title": "Epoch AI：Agent推理容量年增4.6倍，是算力增速的1.8倍",
+  "short_label": "推理容量超线性增长",
+  "summary": "Epoch AI的Inference Performance Index与芯片销售数据显示，面向Agent场景的推理容量在一年内增长4.6倍，远超同期8-bit算力2.6倍的增速。这意味着Agent应用的算力瓶颈正在被专用推理基础设施快速消解。",
+  "signals": "Epoch AI 2026-11-18发布数据洞察，基于Inference Performance Index和芯片销售数据的交叉分析",
+  "sources": [
+    {
+      "name": "Epoch AI",
+      "url": "https://epoch.ai/data-insights/agentic-inference-capacity-growth",
+      "title": "Agentic inference capacity grew 4.6× in a year, versus 2.6× for compute capacity"
+    }
+  ],
+  "product_insight": {
+    "highlight": "推理容量增速跑赢通用算力意味着市场正在为Agent场景构建专用推理管线——长上下文、多轮调用、工具链编排的成本曲线将加速下降。",
+    "opportunity": "产品经理应重新测算Agent应用的单位经济模型：当推理成本以4.6倍/年的速度下降时，今天看似不可行的多步Agent工作流可能在6-12个月内变得商业可行。"
+  },
+  "scientist_insight": {
+    "wall": "推理容量的统计口径和Agent场景的定义边界尚不清晰——是芯片层面的FLOPS增长还是端到端任务吞吐提升？两者对应用开发者的意义截然不同。",
+    "idea": "建立从芯片算力到Agent任务完成率的端到端效率指标，追踪每美元推理成本能完成多少复杂度的Agent任务，为算法优化提供明确的目标函数。"
+  },
+  "paper_tags": [
+    "ai/architecture",
+    "agent/harness"
+  ],
+  "detail": {
+    "why_now": "2025-2026年专用AI推理芯片和推理优化技术（如投机解码、KV-cache压缩）的爆发式进步，使得Agent场景所需的长链推理成本首次出现超线性下降拐点。这直接改变了多步Agent应用的经济可行性计算。",
+    "architecture_or_setup": "Epoch AI通过Inference Performance Index追踪推理性能趋势，结合芯片销售数据交叉验证。4.6倍的年增速暗示推理优化（而非单纯堆算力）是主要驱动力，包括专用硬件架构和软件层面的推理效率创新。",
+    "bottleneck_and_next": "瓶颈在于推理容量增长尚未均匀惠及所有Agent场景——复杂多模态Agent和超长上下文任务的推理成本仍远高于简单问答。下一步需要关注推理优化技术在不同Agent复杂度层级上的差异化落地节奏。"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "openfilm-coding-to-video-agent",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T01:00:57+08:00",
+  "board": "products",
+  "track": "AI 图像与视频创作",
+  "stage": "early",
+  "score": 83,
+  "coords": {
+    "maturity": 38,
+    "research": 60
+  },
+  "title": "Openfilm: 把任意编程 Agent 变成视频生成 Agent，10K Star 验证范式迁移",
+  "short_label": "代码即视频",
+  "summary": "Openfilm 将 Claude Code、Codex 等编程 Agent 的能力域从代码扩展到视频创作——Agent 用代码描述视觉场景并实时渲染，配合可视化编辑器让用户直接修改 Agent 生成的任何元素，实现「说一句话出视频」的新交互。",
+  "signals": "GitHub 10559 stars / 1064 forks，TypeScript 开发，话题标签覆盖 ai-video、claude-code、codex、coding-agents、html。",
+  "sources": [
+    {
+      "name": "GitHub Search",
+      "url": "https://github.com/openfilm/openfilm",
+      "title": "openfilm/openfilm: The open source AI video agent: turns any coding agent into a video agent, with editors to change anything it makes."
+    }
+  ],
+  "product_insight": {
+    "highlight": "核心巧思是「用编程 Agent 当视频引擎」而非训练专用视频模型——Agent 生成 HTML/Canvas 代码描述画面，编辑器再将其可视化，绕过了视频生成模型的算力与可控性瓶颈。",
+    "opportunity": "任何需要「AI 生成 + 人工精调」的创意工具都可借鉴此架构：让 LLM Agent 输出结构化中间表示（代码/JSON），再用领域编辑器做所见即所得修改，比端到端生成模型更可控、更易迭代。"
+  },
+  "scientist_insight": {
+    "wall": "编程 Agent 生成的视觉表现力受限于 HTML/CSS/Canvas 的渲染能力边界——复杂动画、粒子效果、3D 场景等仍难以通过代码精确描述，且生成结果的可复现性依赖模型对创意意图的理解深度。",
+    "idea": "探索「代码 + 扩散模型」混合管线：Agent 用代码控制结构与布局，局部调用视频生成模型填充纹理与动态效果，兼得可编程性与视觉表现力。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "detail": {
+    "why_now": "编程 Agent（Claude Code、Codex）在 2026 年已具备强大的多文件代码生成能力，而 HTML/Canvas/WebGL 作为视觉中间表示足够成熟。Openfilm 的核心洞察是：不需要重新训练视频模型，只需让现有编程 Agent「换个输出格式」就能做视频。",
+    "architecture_or_setup": "用户输入自然语言描述，Agent（如 Claude Code）生成 HTML/CSS/JS 代码定义视频场景与动画；Openfilm 提供实时预览编辑器，用户可拖拽、修改 Agent 生成的任何视觉元素；最终导出为可播放视频。",
+    "bottleneck_and_next": "当前瓶颈在于复杂视觉效果的代码表达力不足，以及 Agent 对创意意图的理解仍偏机械。下一步需要引入多模态反馈循环——让 Agent 看到渲染结果后自主迭代优化，而非一次性生成。"
+  }
+}

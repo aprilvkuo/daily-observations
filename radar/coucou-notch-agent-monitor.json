@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "coucou-notch-agent-monitor",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T01:04:57+08:00",
+  "board": "products",
+  "track": "Coding 与软件工程",
+  "stage": "early",
+  "score": 86,
+  "coords": {
+    "maturity": 45,
+    "research": 52
+  },
+  "title": "Coucou: 把 AI 编程 Agent 监控塞进 Mac 刘海和 iPhone 锁屏",
+  "short_label": "Agent 伴侣监控",
+  "summary": "基于会话记忆与轻量 Agent 编排，将 Claude Code、Codex、Cursor 等多路编程 Agent 的运行状态压缩到刘海微件与锁屏审批流中，让开发者在离开终端时仍能实时掌控代码生成进度并远程批准操作。",
+  "signals": "GitHub 7621 stars / 1266 forks，Swift 开发，话题覆盖 Claude Code、Codex、Cursor、Gemini CLI、Antigravity 等主流编程 Agent。",
+  "sources": [
+    {
+      "name": "GitHub Search",
+      "url": "https://github.com/Louis-CFM/coucou",
+      "title": "Louis-CFM/coucou: A tiny friend in your Mac's notch and on your iPhone that keeps an eye on your AI coding agents: Claude Code, Codex, Cursor, Gemini CLI, Antigravity and more. Approve from the notch or your Lock Screen. Remembers your Clau"
+    }
+  ],
+  "product_insight": {
+    "highlight": "把「人盯终端」的编程 Agent 交互范式翻转为「Agent 找人审批」，利用系统级 UI 位（刘海/锁屏）做零摩擦介入点，同时用 Mochis 小 Agent 在后台自主推进仓库任务。",
+    "opportunity": "任何需要多 Agent 并行且涉及人工审批的 AI 工作流都可复用此模式：移动端轻量监控 + 桌面端深度操控的分层交互架构，适合嵌入 CI/CD 审批、安全审计等场景。"
+  },
+  "scientist_insight": {
+    "wall": "多 Agent 并行时的上下文隔离与冲突解决仍是难题——不同 Agent 同时修改同一仓库时，会话记忆如何合并、回滚和去重尚无成熟方案。",
+    "idea": "研究跨 Agent 的共享工作记忆与冲突消解协议，让 Mochis 类小 Agent 能在主 Agent 休眠时自主完成 lint/测试/文档等辅助任务而不引入副作用。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "agent/memory"
+  ],
+  "detail": {
+    "why_now": "Claude Code、Codex、Cursor 等编程 Agent 在 2025-2026 年爆发式增长，但它们的交互界面仍锁定在终端或 IDE 内。开发者离开电脑后 Agent 就「失联」，这一痛点随着 Agent 自主性增强而愈发尖锐——Agent 越能干，人越需要远程审批通道。",
+    "architecture_or_setup": "Coucou 用 Swift 构建 macOS 刘海微件与 iOS 锁屏扩展，通过监听本地 Agent 进程输出实现状态同步；会话记忆层持久化 Claude 对话上下文；Mochis 作为轻量自主 Agent 可在后台执行仓库级任务并主动上报结果。",
+    "bottleneck_and_next": "当前仅覆盖 macOS/iOS 生态，且审批粒度较粗（approve/reject）。下一步需要更细粒度的操作级权限控制、跨平台支持，以及让 Mochis 具备多仓库协同能力。"
+  }
+}

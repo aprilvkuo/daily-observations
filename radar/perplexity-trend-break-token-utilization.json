@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "perplexity-trend-break-token-utilization",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:22:57+08:00",
+  "board": "challenges",
+  "track": "关键能力与评测拐点",
+  "stage": "proto",
+  "score": 84,
+  "coords": {
+    "maturity": 22,
+    "research": 91
+  },
+  "title": "METR拆解Perplexity趋势断裂：模型真正差距在Token利用效率",
+  "short_label": "Token利用率拐点",
+  "summary": "OpenAI的perplexity数据出现显著趋势断裂，但ECI和MCI等Agent能力指标却未同步下降。METR提出关键假说：不同模型在有效利用多输出Token方面的能力差异巨大，这才是驱动benchmark进步的真实引擎。",
+  "signals": "METR Blog 2026-12-05发布，涉及OpenAI perplexity数据与Epoch AI的ECI/MCI指标对比分析",
+  "sources": [
+    {
+      "name": "METR Blog",
+      "url": "https://metr.org/notes/2026-12-05-possible-explanation-for-trend-break-discrepancies",
+      "title": "OpenAI perplexity shows a trend break, but we don’t see this in agentic capability measures like ECI and MCI. We present a possible reconciliation: models differ in their ability to utilize multiple output tokens."
+    }
+  ],
+  "product_insight": {
+    "highlight": "当perplexity不再能预测Agent任务表现时，产品经理需要重新定义'模型质量'的可观测指标——Token利用效率可能才是真正的产品体验分水岭。",
+    "opportunity": "构建面向具体任务的Token效率评测体系，帮助团队在选型时区分'语言流畅但行动低效'与'真正能完成复杂工作流'的模型差异。"
+  },
+  "scientist_insight": {
+    "wall": "当前评测体系缺乏对'Token有效性'的细粒度度量——模型生成大量Token但不转化为有效行动的能力盲区尚未被系统性量化。",
+    "idea": "设计能分离'语言建模能力'与'决策推理能力'的双轴评测框架，用信息论方法衡量每个输出Token对任务完成的信息增益量。"
+  },
+  "paper_tags": [
+    "ai/reasoning",
+    "agent/eval"
+  ],
+  "detail": {
+    "why_now": "2026年前沿模型在perplexity上出现趋势断裂，但Agent能力指标持续上升，这一矛盾暴露了现有评测范式的根本盲区。随着模型从'语言生成'转向'任务执行'，理解Token利用效率成为释放Agent应用潜力的关键前提。",
+    "architecture_or_setup": "METR对比了OpenAI的perplexity曲线与Epoch AI的ECI/MCI指数，发现两者走势背离。核心假说是模型在将预测能力转化为多步推理输出时的效率存在代际差异，这种差异在传统语言指标中不可见。",
+    "bottleneck_and_next": "瓶颈在于缺乏统一的Token效率度量标准。下一步需要建立能同时捕捉语言质量与行动有效性的复合评测体系，否则Agent应用选型将持续依赖粗粒度的benchmark排名。"
+  }
+}

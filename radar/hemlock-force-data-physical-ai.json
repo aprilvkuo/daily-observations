@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "slug": "hemlock-force-data-physical-ai",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:41:57+08:00",
+  "board": "products",
+  "track": "具身智能与硬件 AI",
+  "stage": "proto",
+  "score": 84,
+  "coords": {
+    "maturity": 25,
+    "research": 82
+  },
+  "title": "Hemlock: YC 新项目用规模化力觉数据填补物理 AI 训练的关键缺口",
+  "short_label": "Hemlock力觉数据",
+  "summary": "Hemlock 专注大规模采集六维力/力矩数据用于训练物理 AI 模型，瞄准具身智能最稀缺的触觉-力觉信号层，为机器人精细操作提供数据燃料。",
+  "signals": "YC Fall 2026 Robotics 批次，单人创始团队，标签 Hard Tech / Hardware / Robotics",
+  "sources": [
+    {
+      "name": "YC Robotics",
+      "url": "https://hemlock.inc/",
+      "title": "Hemlock (Fall 2026): Force data collected at scale for training physical AI models"
+    }
+  ],
+  "product_insight": {
+    "highlight": "将力觉数据采集做成独立数据服务层，类似 Scale AI 在标注领域的角色；机器人公司无需自建力传感硬件阵列即可获取高质量训练数据。",
+    "opportunity": "产品经理可关注'力觉数据即服务'商业模式：按任务类型/物体材质/操作复杂度分层定价，为 VLA 和触觉策略训练提供标准化数据集订阅。"
+  },
+  "scientist_insight": {
+    "wall": "力觉数据的采集设备标定复杂、噪声特性因硬件而异，跨传感器泛化和数据对齐是核心难题；现有数据集几乎不含力维度信息。",
+    "idea": "研究力觉-视觉-语言三模态联合表征学习，探索力信号作为辅助监督信号提升视觉操作策略的接触推理能力，而非仅依赖位置轨迹。"
+  },
+  "paper_tags": [
+    "embodied/vla",
+    "rsi/data",
+    "embodied/control"
+  ],
+  "detail": {
+    "why_now": "VLA 模型在视觉理解上已接近瓶颈，业界共识是下一波灵巧性突破需要力/触觉信号；同时六维力传感器成本下降和边缘采集方案成熟使规模化成为可能。",
+    "architecture_or_setup": "核心产品为标准化力觉数据采集硬件套件加云端数据管线；采集端覆盖抓取/插装/按压等典型操作，输出带时间戳的六轴力序列与对应视觉帧。",
+    "bottleneck_and_next": "瓶颈在于数据规模尚小且场景覆盖有限；下一步需建立众包采集网络或与合作机器人公司形成数据飞轮，同时开发力觉预训练模型验证数据价值。"
+  }
+}

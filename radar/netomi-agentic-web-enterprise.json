@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "netomi-agentic-web-enterprise",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:42:57+08:00",
+  "board": "products",
+  "track": "垂直行业 AI 应用",
+  "stage": "scale",
+  "score": 82,
+  "coords": {
+    "maturity": 80,
+    "research": 45
+  },
+  "title": "Netomi用OpenAI前沿模型打造Agentic Web，为每位客户实时定制品牌数字体验",
+  "short_label": "Agentic Web企业化",
+  "summary": "Netomi的Agentic Digital Experience Studio基于OpenAI前沿模型，在客户浏览品牌网站时实时塑造个性化数字世界，将Agentic Web从概念落地为企业级客户服务产品。",
+  "signals": "OpenAI官方案户案例发布；属于企业级Agentic Web商业化落地",
+  "sources": [
+    {
+      "name": "OpenAI News",
+      "url": "https://openai.com/business/customer-stories/netomi-2026",
+      "title": "Netomi unlocks the agentic web for the enterprise"
+    }
+  ],
+  "product_insight": {
+    "highlight": "不是简单地用AI替代客服对话，而是让Agent在用户浏览网页的全过程中实时调整页面内容和交互方式，将被动响应升级为主动体验塑造，开创了Web即服务界面的新品类。",
+    "opportunity": "产品经理可借鉴此思路将Agentic能力嵌入现有数字产品——不是另建聊天窗口，而是在用户原有操作路径中无缝注入AI驱动的个性化调整，适用于电商、SaaS门户、内容平台等场景。"
+  },
+  "scientist_insight": {
+    "wall": "实时根据用户行为动态调整网页内容需要极低的推理延迟和极高的上下文理解准确度，同时要避免过度个性化导致的过滤气泡和品牌信息失真问题。",
+    "idea": "研究轻量级在线适应算法让模型在不重新训练的情况下快速适应用户偏好；探索多目标优化框架在个性化体验与品牌一致性之间找到帕累托最优解。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "detail": {
+    "why_now": "OpenAI前沿模型的多模态理解和生成能力达到生产级水准，加上企业对个性化数字体验的需求从营销概念升级为转化率刚需，使得Agentic Web的企业化落地有了技术和商业双重驱动力。",
+    "architecture_or_setup": "架构上以OpenAI模型为智能核心，Netomi平台提供品牌知识库接入、用户行为追踪和实时内容编排能力；Agent在用户会话过程中持续观察行为信号并动态生成个性化页面元素和交互建议。",
+    "bottleneck_and_next": "当前挑战在于如何量化Agentic Web体验的ROI以及处理高并发场景下的延迟问题；下一步可探索边缘部署降低响应时间，并建立标准化的A/B测试框架衡量AI驱动体验优化的实际业务效果。"
+  }
+}

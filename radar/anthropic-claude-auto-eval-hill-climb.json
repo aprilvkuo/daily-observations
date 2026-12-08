@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "anthropic-claude-auto-eval-hill-climb",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:18:57+08:00",
+  "board": "challenges",
+  "track": "关键能力与评测拐点",
+  "stage": "early",
+  "score": 80,
+  "coords": {
+    "maturity": 52,
+    "research": 48
+  },
+  "title": "Anthropic发布Claude Code原生Auto Eval工具：hill-climb式自动迭代评测",
+  "short_label": "一方评测工具链",
+  "summary": "Anthropic为Claude Code推出build_eval和hill-climb命令，将评测构建从手工活变成自动化流程。一方评测工具的发布意味着'评测驱动开发'从社区最佳实践升级为基础设施，直接影响所有AI应用的交付质量门槛。",
+  "signals": "Hamel Husain（AI evals领域核心布道者）专文分析，认为Anthropic一方工具将影响行业评测方法论",
+  "sources": [
+    {
+      "name": "Hamel Husain",
+      "url": "https://hamel.dev/blog/posts/claude-auto-evals",
+      "title": "Claude’s new auto eval tool"
+    }
+  ],
+  "product_insight": {
+    "highlight": "hill-climb命令的核心理念是：不是一次性写好评测就完事，而是让评测本身也参与迭代优化。这种'评测的评测'思路解决了grader质量不可控的行业痛点。",
+    "opportunity": "产品经理应将eval-first嵌入CI/CD流程，用Anthropic的工具链模式为自家AI产品设计自动化的质量回归体系，尤其在模型切换或prompt调整时实现无损迭代。"
+  },
+  "scientist_insight": {
+    "wall": "一方评测工具天然绑定特定模型家族，跨模型可比性和grader的泛化鲁棒性仍是开放问题。当被评测的应用本身在快速演化时，静态评测集会迅速过时。",
+    "idea": "研究eval的自动演化机制——让评测标准随应用需求和用户反馈同步更新，而非依赖人工维护。这可能是实现真正'持续评测'的关键算法突破。"
+  },
+  "paper_tags": [
+    "agent/eval",
+    "agent/harness"
+  ],
+  "detail": {
+    "why_now": "AI应用从demo走向生产的核心卡点是质量保障——没有可靠的评测就无法安全迭代。Anthropic作为一方厂商推出原生工具，说明评测基础设施已从'锦上添花'变为平台竞争的必争之地。",
+    "architecture_or_setup": "build_eval命令帮助开发者快速构建评测集和grader，hill-climb命令则自动在评测指标上迭代优化应用表现。两者组合形成'构建-评测-改进'的闭环工作流，深度集成在Claude Code插件体系中。",
+    "bottleneck_and_next": "当前工具仍依赖人工定义评测维度和成功标准。下一步需要探索全自动的评测发现机制——系统能否从用户反馈和失败案例中自动识别出应该评测什么、如何评测。"
+  }
+}

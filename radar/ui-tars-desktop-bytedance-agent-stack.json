@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "slug": "ui-tars-desktop-bytedance-agent-stack",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:48:57+08:00",
+  "board": "products",
+  "track": "浏览器与终端 Agent",
+  "stage": "scale",
+  "score": 86,
+  "coords": {
+    "maturity": 72,
+    "research": 68
+  },
+  "title": "字节跳动UI-TARS Desktop: 开源多模态Agent全栈，打通浏览器与桌面操控",
+  "short_label": "UI-TARS Agent栈",
+  "summary": "字节跳动开源的多模态AI Agent技术栈，将自研UI-TARS视觉模型与Agent基础设施连接，实现跨浏览器和桌面的统一操控能力，GitHub获39600+ Star。",
+  "signals": "GitHub 39610 Stars / 4076 Forks；字节跳动官方开源项目",
+  "sources": [
+    {
+      "name": "GitHub Search (Browser & GUI Agents)",
+      "url": "https://github.com/bytedance/UI-TARS-desktop",
+      "title": "bytedance/UI-TARS-desktop: The Open-Source Multimodal AI Agent Stack: Connecting Cutting-Edge AI Models and Agent Infra"
+    }
+  ],
+  "product_insight": {
+    "highlight": "将视觉模型与Agent编排层解耦为独立模块，开发者可替换底层模型而保留上层工具链，这种架构让企业能快速接入自有模型同时复用成熟的桌面操控基础设施。",
+    "opportunity": "产品经理可基于此栈构建企业内部RPA升级方案，用多模态Agent替代传统规则式自动化，覆盖跨系统数据搬运、审批流程等高频场景，降低维护成本。"
+  },
+  "scientist_insight": {
+    "wall": "桌面环境的应用程序界面差异巨大，从浏览器到原生应用的操作范式不统一，视觉模型需要在极短时间内理解陌生UI的交互语义，这对模型的零样本泛化提出极高要求。",
+    "idea": "研究跨应用的UI语义迁移学习，让模型在浏览器上学会的交互模式能自动适配到桌面应用；探索操作记忆机制，对重复出现的界面元素建立持久化表征以加速后续操作。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "ai/architecture",
+    "agent/memory"
+  ],
+  "detail": {
+    "why_now": "多模态大模型的视觉理解能力在2025-2026年快速成熟，加上字节内部业务场景的打磨验证，使得开源一套生产级Agent基础设施成为可能；同时社区对Computer-Use的需求爆发提供了强大动力。",
+    "architecture_or_setup": "技术栈分为三层：底层UI-TARS视觉模型负责屏幕理解与元素定位，中间层Agent编排引擎处理任务规划与工具调用，上层提供桌面端应用封装；支持browser-use和computer-use双模式切换。",
+    "bottleneck_and_next": "当前在复杂多窗口协同操作和需要精确像素级交互的场景下仍有不足；下一步可引入空间推理增强模块提升坐标定位精度，并增加操作回滚机制提高容错性。"
+  }
+}

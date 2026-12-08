@@ -571,24 +571,24 @@ def build_radar(root, out, base, shell):
   </div>
   <div class="radar-layers">
     <div class="radar-layer-col">
-      <strong>01 AI 应用发射台</strong>
-      <span>YC AI/GenAI · HF Spaces &amp; Models · Show HN · GitHub Trending · Replicate · Product Hunt</span>
+      <strong>01 AI 应用与开源发射台</strong>
+      <span>YC AI/GenAI/垂直赛道 · HF Spaces &amp; Models · Show HN · GitHub 专题与 Releases · Replicate · fal.ai · ElevenLabs · Product Hunt</span>
     </div>
     <div class="radar-layer-col">
-      <strong>02 全球 AI 应用媒体</strong>
-      <span>TechCrunch AI · The Decoder · MarkTechPost · Ben's Bites · MIT Tech Review · 量子位 · 极客公园</span>
+      <strong>02 顶级实验室与科研前沿</strong>
+      <span>OpenAI · Anthropic · DeepMind · Qwen · Hugging Face · Sakana AI · Nature ML/Biotech · bioRxiv · NVIDIA</span>
     </div>
     <div class="radar-layer-col">
-      <strong>03 顶级 VC 落地案例</strong>
-      <span>YC RFS &amp; Blog · a16z · Sequoia · Menlo Ventures</span>
+      <strong>03 全球垂直与行业媒体</strong>
+      <span>TechCrunch AI · The Decoder · MarkTechPost · IEEE Robotics · Robot Report · MIT Tech Review · 量子位 · 极客公园 · 少数派</span>
     </div>
     <div class="radar-layer-col">
-      <strong>04 一线工程与 Evals</strong>
-      <span>Latent Space · Every · Hamel Husain · Eugene Yan · Chip Huyen · One Useful Thing</span>
+      <strong>04 顶级 VC 与编程工具链</strong>
+      <span>YC RFS &amp; Blog · a16z · Sequoia · Menlo · Greylock · Replit · Sourcegraph · GitHub AI · Aider</span>
     </div>
     <div class="radar-layer-col">
-      <strong>05 公开前沿拐点</strong>
-      <span>smol.ai · TLDR AI · ARC Prize · SWE-bench · OSWorld · Terminal-Bench</span>
+      <strong>05 一线工程、Evals 与拐点</strong>
+      <span>Latent Space · Simon Willison · Hamel Husain · Eugene Yan · Chip Huyen · Epoch AI · METR · ARC/SWE/OSWorld/Terminal-Bench</span>
     </div>
   </div>
 </section>

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "slug": "wondertx-extrapolative-ai-first-in-class-drugs",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:33:57+08:00",
+  "board": "products",
+  "track": "AI 科研与生命科学",
+  "stage": "proto",
+  "score": 83,
+  "coords": {
+    "maturity": 28,
+    "research": 85
+  },
+  "title": "WonderTx用外推式AI突破First-in-Class药物设计的范式边界",
+  "short_label": "WonderTx制药",
+  "summary": "不同于在已知靶点空间内插优化，WonderTx的'外推式AI'旨在生成全新作用机制的先导化合物，从根源上挑战传统me-too药物开发路径，瞄准First-in-Class分子。",
+  "signals": "YC Summer 2026批次；3人团队；标签涵盖AI-powered Drug Discovery与Generative AI",
+  "sources": [
+    {
+      "name": "YC Biotech",
+      "url": "https://wondertx.ai/",
+      "title": "WonderTx (Summer 2026): Extrapolative AI to unlock First-in-Class drugs"
+    }
+  ],
+  "product_insight": {
+    "highlight": "将生成式AI的定位从'优化已知'拉升到'创造未知'，产品叙事直接对标药企最稀缺的First-in-Class资产，天然具备高估值锚点与BD谈判杠杆。",
+    "opportunity": "产品经理可借鉴其'外推vs内插'的价值分层叙事，在AI制药管线中明确标注每个项目的创新层级，用差异化定位获取资本市场与产业合作的双重溢价。"
+  },
+  "scientist_insight": {
+    "wall": "外推式生成的全新骨架缺乏足够的实验反馈闭环验证，训练数据中不存在真正'First-in-Class'的阳性样本，模型如何学会跳出已知分布是核心算法挑战。",
+    "idea": "探索基于对比学习与分布外泛化的分子生成框架，利用物理模拟作为无标签监督信号引导模型向化学空间边缘探索，同时构建主动学习循环加速实验验证迭代。"
+  },
+  "paper_tags": [
+    "rsi/model",
+    "rsi/data",
+    "ai/reasoning"
+  ],
+  "detail": {
+    "why_now": "AlphaFold系列解决了结构预测问题后，药物发现的瓶颈已从'靶点能否成药'转移到'分子能否创新'；同时扩散模型与流匹配在3D分子生成上的成熟为骨架级外推提供了技术可行性。",
+    "architecture_or_setup": "推测采用条件生成模型以靶点口袋结构为约束，通过外推采样策略(如温度调控或潜空间边缘探索)生成训练分布之外的全新分子骨架，再经可药性过滤器与合成可达性评估进行初筛。",
+    "bottleneck_and_next": "核心瓶颈在于'外推'的质量评估——如何在不依赖已知药物相似性的前提下判断新骨架的真实成药潜力；下一步需建立基于第一性原理的虚拟筛选流程与湿实验快速验证通道。"
+  }
+}

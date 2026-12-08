@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "slug": "cua-computer-use-agent-sandbox",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:46:57+08:00",
+  "board": "products",
+  "track": "浏览器与终端 Agent",
+  "stage": "early",
+  "score": 85,
+  "coords": {
+    "maturity": 42,
+    "research": 75
+  },
+  "title": "trycua/cua: Rust构建的Computer-Use基础设施，跨OS沙盒+训练评测一体化",
+  "short_label": "CUA沙盒基建",
+  "summary": "用Rust打造的Computer-Use 2.0开源基础设施，提供跨操作系统沙盒环境、驱动层抽象和配套基准测试，将Agent训练、评测与数据生成整合为统一平台，GitHub获35100+ Star。",
+  "signals": "GitHub 35101 Stars / 2629 Forks；Rust语言实现；topics涵盖computer-use-agent",
+  "sources": [
+    {
+      "name": "GitHub Search (Browser & GUI Agents)",
+      "url": "https://github.com/trycua/cua",
+      "title": "trycua/cua: Scale computer-use 2.0 with open-source drivers, cross-OS sandboxes, and benchmarks for training, evaluation, and data generation."
+    }
+  ],
+  "product_insight": {
+    "highlight": "跨OS沙盒让Agent在隔离环境中安全执行任意桌面操作，解决了Computer-Use产品化最大的信任问题——用户不再担心Agent误操作系统文件，降低了企业部署的心理门槛。",
+    "opportunity": "产品经理可将沙盒能力包装为Agent安全执行层，为SaaS产品提供受控的自动化能力；同时利用其评测基准快速验证自家Agent在不同OS上的兼容性和成功率。"
+  },
+  "scientist_insight": {
+    "wall": "跨平台操作语义的统一抽象仍是难题，macOS/Windows/Linux的窗口管理、快捷键、文件系统差异需要大量适配工作；沙盒内操作的真实感与生产环境的差距也影响训练数据质量。",
+    "idea": "构建操作系统无关的操作原语层，将底层API差异封装为统一动作空间；研究域适应技术让在沙盒中训练的Agent策略能无缝迁移到真实用户环境，缩小sim-to-real gap。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "rsi/data",
+    "agent/eval"
+  ],
+  "detail": {
+    "why_now": "Computer-Use概念从论文走向产品需要可靠的基础设施支撑，而Rust的高性能和安全特性恰好适合构建沙盒环境；同时社区对Agent安全执行的需求随着实际部署案例增多而急剧上升。",
+    "architecture_or_setup": "核心架构包含三层：Rust实现的跨平台驱动层统一不同OS的输入输出接口，沙盒引擎提供隔离的执行环境和快照回滚能力，评测框架支持标准化任务定义和自动化评分流水线。",
+    "bottleneck_and_next": "当前沙盒环境与真实桌面在图形渲染细节上仍有差异，可能影响视觉模型的判断；下一步可引入高保真虚拟显示和更丰富的应用生态模拟，提升训练数据的真实性。"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "cherry-studio-ai-workspace",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:24:57+08:00",
+  "board": "products",
+  "track": "浏览器与终端 Agent",
+  "stage": "scale",
+  "score": 86,
+  "coords": {
+    "maturity": 72,
+    "research": 45
+  },
+  "title": "Cherry Studio: 54K Stars 的桌面端多模型 Agent 工作台与生产力中枢",
+  "short_label": "Cherry 工作台",
+  "summary": "将多个大模型、Agent 技能与工作流编排整合进统一桌面客户端，用户可在本地环境中调度不同模型完成对话、文档处理与自动化任务，成为个人 AI 操控终端。",
+  "signals": "GitHub 54243 stars / 5346 forks，话题覆盖 agent-workspace、agentic-workspace、ai-models",
+  "sources": [
+    {
+      "name": "GitHub Search (Browser & GUI Agents)",
+      "url": "https://github.com/CherryHQ/cherry-studio",
+      "title": "CherryHQ/cherry-studio: Your AI workspace for models, agents, and productivity."
+    }
+  ],
+  "product_insight": {
+    "highlight": "以桌面客户端形态聚合多模型接入与 Agent 技能编排，降低用户在多个 AI 服务间切换的认知负担，同时本地运行保障数据隐私，形成个人级 AI 操作系统雏形。",
+    "opportunity": "产品经理可借鉴其多模型路由与技能插件架构，针对垂直场景（如法务合同审查、医疗报告解读）构建预置技能包的行业版 AI 工作台，以桌面端为入口降低企业部署门槛。"
+  },
+  "scientist_insight": {
+    "wall": "多模型调度缺乏统一的 Agent 技能描述标准，不同模型的输出格式与能力边界差异大，跨模型协作时的上下文传递与信息损耗尚无系统性解决方案。",
+    "idea": "设计标准化的 Agent 技能协议层，包含能力声明、输入输出 Schema 与置信度接口，研究多模型协作时的最优路由策略与上下文压缩算法，使异构模型能在统一框架下高效协同。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "agent/memory"
+  ],
+  "detail": {
+    "why_now": "2025-2026 年开源模型数量爆发式增长，用户面临模型选择困难与多平台切换痛点；同时桌面端 Electron/Tauri 技术栈成熟，使得在本地构建高性能 AI 聚合客户端成为现实，Cherry Studio 恰好卡位这一需求窗口。",
+    "architecture_or_setup": "产品采用 TypeScript 构建的桌面应用架构，核心层为模型适配器统一接入多个 LLM API，上层实现 Agent 技能编排引擎与工作流 DSL，用户可通过可视化界面配置多步骤自动化任务并本地持久化运行记录。",
+    "bottleneck_and_next": "当前瓶颈在于 Agent 技能的生态丰富度与跨平台一致性；下一步可开放技能市场引入社区贡献，同时探索端侧小模型与云端大模型的混合推理架构，在离线场景下仍保持可用能力。"
+  }
+}

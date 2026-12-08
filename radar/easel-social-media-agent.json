@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "easel-social-media-agent",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T01:08:57+08:00",
+  "board": "products",
+  "track": "垂直行业 AI 应用",
+  "stage": "early",
+  "score": 83,
+  "coords": {
+    "maturity": 45,
+    "research": 62
+  },
+  "title": "浙大开源 Easel: 跨小红书/抖音/B 站的闭环自进化社媒营销 Agent",
+  "short_label": "Easel 社媒Agent",
+  "summary": "浙大 REAL 实验室开源的社交媒体智能体 Easel，能自动发现热点趋势、创作内容并一键发布至小红书/抖音/知乎/B站等平台，还能学习分析哪些内容真正有效，形成内容营销的闭环自进化系统。",
+  "signals": "GitHub 5281 stars / 869 forks，Python 项目，话题覆盖 content-automation、content-generation。",
+  "sources": [
+    {
+      "name": "GitHub Search",
+      "url": "https://github.com/ZJU-REAL/Easel",
+      "title": "ZJU-REAL/Easel: An open-source AI agent for social media — discover trends, create content, publish everywhere, and learn what works across Xiaohongshu, Douyin, Zhihu, Bilibili, and more.一个开源的 AI 社交媒体智能体——发现热点趋势、创作内容、一键发布至各大平台，并学习分析哪些内容真正有效"
+    }
+  ],
+  "product_insight": {
+    "highlight": "区别于单点内容生成工具，Easel 构建了'趋势发现-内容创作-多平台分发-效果学习'的完整闭环，Agent 能从发布后的数据反馈中持续优化内容策略，实现营销效果的自迭代。",
+    "opportunity": "产品经理可借鉴此闭环架构切入跨境电商多平台运营、本地生活商家内容营销等场景：核心在于将平台 API 对接 + 内容生成 + 效果归因打包为一站式 Agent 产品，而非仅提供文案生成能力。"
+  },
+  "scientist_insight": {
+    "wall": "跨平台内容适配与效果归因是核心技术卡点：不同平台的推荐算法差异大，且发布后数据回流存在延迟和噪声，Agent 难以快速准确地建立内容特征与传播效果的因果模型。",
+    "idea": "研究跨平台内容迁移学习框架，利用多模态模型理解不同平台的用户偏好差异；同时探索基于因果推断的内容效果归因方法，替代当前简单的相关性分析来提升策略优化精度。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "detail": {
+    "why_now": "多模态大模型在内容理解与生成上的突破使得高质量自动化创作成为可能，同时小红书/抖音等平台的内容生态进入存量竞争阶段，商家对降本增效的 AI 工具需求强烈；开源社区对 Agent 架构的热情也为快速迭代提供了基础设施。",
+    "architecture_or_setup": "系统采用感知-决策-执行-学习四阶段架构：趋势发现模块实时爬取并分析热点话题，内容创作模块基于多模态模型生成适配各平台的图文/视频素材，分发模块通过平台 API 实现一键发布，学习模块回收传播数据并反馈至策略层优化后续创作方向。",
+    "bottleneck_and_next": "当前瓶颈在于平台 API 稳定性与反爬策略的对抗，以及内容同质化风险；下一步可向个性化用户画像驱动的精准内容策略演进，同时引入 A/B 测试框架实现更科学的效果验证与策略迭代。"
+  }
+}

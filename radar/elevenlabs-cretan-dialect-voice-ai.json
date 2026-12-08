@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "elevenlabs-cretan-dialect-voice-ai",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:53:57+08:00",
+  "board": "products",
+  "track": "AI 语音与实时交互",
+  "stage": "scale",
+  "score": 86,
+  "coords": {
+    "maturity": 70,
+    "research": 72
+  },
+  "title": "ElevenLabs 联合录制克里特语: 方言级语音 AI 的数据攻坚范式",
+  "short_label": "ElevenLabs方言扩展",
+  "summary": "ElevenLabs 与 Athena Research Center 合作录制 100 小时克里特语语音数据，让语音 AI 对方言也能达到标准语水平的生成质量，揭示了低资源语言语音模型的核心瓶颈仍在数据而非架构。",
+  "signals": "ElevenLabs 官方博客发布；与 Athena Research Center 联合数据采集项目",
+  "sources": [
+    {
+      "name": "ElevenLabs Blog",
+      "url": "https://elevenlabs.io/blog/cretan-language",
+      "title": "Making AI fluent in Cretan"
+    }
+  ],
+  "product_insight": {
+    "highlight": "方言覆盖是语音 AI 走向真正普惠的分水岭——谁先让小众语言/方言的 TTS 质量达标，谁就能在本地化市场建立不可替代的壁垒。",
+    "opportunity": "产品经理可识别自身市场中被忽视的语言变体（如粤语、闽南语、印度各邦语言），以定向数据采购+微调模式快速构建方言级语音产品护城河。"
+  },
+  "scientist_insight": {
+    "wall": "100 小时数据对于克里特语这类极低资源语言仍属稀缺，且方言内部变体丰富、标注一致性难以保证，模型容易过拟合到有限说话人。",
+    "idea": "研究跨语言迁移与零样本 TTS 在方言场景的泛化能力——能否用标准希腊语预训练+极少量克里特语适配实现可用质量，大幅降低数据采集成本。"
+  },
+  "paper_tags": [
+    "rsi/data",
+    "ai/architecture"
+  ],
+  "detail": {
+    "why_now": "语音合成模型架构已趋成熟（VITS、Flow Matching 等），但全球 7000+ 语言中绝大多数缺乏训练数据；数据采集成本下降与社区协作模式使方言级扩展首次具备商业可行性。",
+    "architecture_or_setup": "ElevenLabs 采用定向采集+标注流程：与 Athena Research Center 合作录制 100 小时克里特语，用于微调其 TTS 基座模型，使其达到标准希腊语的生成质量水平。",
+    "bottleneck_and_next": "瓶颈在于每新增一种方言都需大量人工采集；下一步可探索合成数据增强、跨语言预训练迁移、以及众包语音采集平台化来摊薄边际成本。"
+  }
+}

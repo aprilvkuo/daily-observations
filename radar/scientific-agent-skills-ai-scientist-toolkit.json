@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "slug": "scientific-agent-skills-ai-scientist-toolkit",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:35:57+08:00",
+  "board": "products",
+  "track": "AI 科研与生命科学",
+  "stage": "scale",
+  "score": 91,
+  "coords": {
+    "maturity": 72,
+    "research": 68
+  },
+  "title": "Scientific Agent Skills: 5.9万Star的AI科学家技能库正在重新定义科研Agent",
+  "short_label": "科研Agent技能库",
+  "summary": "将177个经验证的科学技能与100+专业数据库封装为Agent插件，让通用LLM瞬间具备生物信息学、化学信息学与药物发现的专业推理能力，覆盖全球超25万科学家。",
+  "signals": "GitHub 59,966 Stars / 5,225 Forks；声称被250,000+科学家使用；兼容Cursor、Claude Code、Codex等主流Agent框架",
+  "sources": [
+    {
+      "name": "GitHub Search (AI Science & Bio)",
+      "url": "https://github.com/K-Dense-AI/scientific-agent-skills",
+      "title": "K-Dense-AI/scientific-agent-skills: Turn any AI agent into an AI Scientist. The #1 Agent Skills library for science, used by 250,000+ scientists worldwide. 177 ready-to-use validated skills plus 100+ scientific databases covering biology, c"
+    }
+  ],
+  "product_insight": {
+    "highlight": "把散落在各实验室的领域知识标准化为可组合的Agent技能模块，用户无需微调模型即可通过Prompt编排完成跨学科科研任务，极大降低了AI辅助研究的接入门槛。",
+    "opportunity": "产品经理可参考其'技能市场'模式，将垂直领域的专业工作流封装为即插即用的Agent插件生态，构建科研工具领域的App Store式分发平台。"
+  },
+  "scientist_insight": {
+    "wall": "177个技能的验证覆盖度仍有限，跨学科组合推理时缺乏统一的置信度评估框架，且底层LLM对专业化学符号与生物序列的tokenization仍存在信息损失。",
+    "idea": "研究技能间的自动编排与冲突消解算法，引入形式化验证方法确保多步推理链路的科学严谨性，同时探索领域专用tokenizer减少专业符号的编码失真。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "rsi/harness",
+    "ai/reasoning"
+  ],
+  "detail": {
+    "why_now": "通用Agent框架(Cursor/Claude Code)已具备成熟的工具调用与多步规划能力，但缺乏领域深度；科学数据库的API化与标准化为技能封装提供了基础设施，两者交汇催生了这一'专业中间层'产品形态。",
+    "architecture_or_setup": "采用技能注册表架构：每个skill封装特定科学任务的输入输出规范、调用的数据库接口与验证逻辑；Agent通过规划器选择技能组合并编排执行顺序，结果经内置校验模块过滤后返回用户。",
+    "bottleneck_and_next": "当前瓶颈在于技能的泛化性——新靶点或新实验体系可能需要大量手动适配；下一步应探索技能的自动发现与迁移机制，让Agent能从少量示例中归纳出新技能并自我扩展能力边界。"
+  }
+}

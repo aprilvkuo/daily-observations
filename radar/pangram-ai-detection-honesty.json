@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "pangram-ai-detection-honesty",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T01:06:57+08:00",
+  "board": "products",
+  "track": "垂直行业 AI 应用",
+  "stage": "scale",
+  "score": 79,
+  "coords": {
+    "maturity": 68,
+    "research": 58
+  },
+  "title": "Pangram CEO 坦承 AI 检测并非万无一失：高风险行业进入置信度分级时代",
+  "short_label": "Pangram 检测",
+  "summary": "AI 文本检测公司 Pangram 的 CEO 公开承认其检测工具并非'万无一失'，在生成模型快速迭代的背景下，坦诚检测能力边界反而成为建立行业信任的差异化策略。",
+  "signals": "TechCrunch AI 报道，Pangram CEO Max Spero 公开表态不应将 AI 检测工具视为绝对可靠。",
+  "sources": [
+    {
+      "name": "TechCrunch AI",
+      "url": "https://techcrunch.com/2026/12/06/pangram-ceo-says-we-should-not-pretend-its-ai-detector-is-infallible",
+      "title": "Pangram CEO says we should ‘not pretend’ its AI detector is ‘infallible’"
+    }
+  ],
+  "product_insight": {
+    "highlight": "在 AI 检测领域主动暴露不确定性而非夸大能力，这种'诚实 AI'策略反而降低了用户的误判风险与法律纠纷隐患，为教育/学术/新闻等高风险场景的产品设计提供了信任建设新范式。",
+    "opportunity": "产品经理在设计 AI 辅助决策产品时，应将置信度透明化作为核心交互原则：与其追求看似完美的自动化判断，不如设计人机协作的分级确认机制，让用户在关键决策点保留最终判断权。"
+  },
+  "scientist_insight": {
+    "wall": "AI 生成文本与人类文本的边界持续模糊化，当前检测模型在短文本、多语言混合、以及经过人工编辑的 AI 内容上误判率显著上升，缺乏鲁棒的跨模型泛化能力。",
+    "idea": "研究基于生成过程指纹而非输出统计特征的检测方法，通过在模型推理阶段嵌入不可见水印实现溯源；同时探索检测器与生成器的对抗共进化框架，建立动态更新的评测基准来追踪检测能力的真实边界。"
+  },
+  "paper_tags": [
+    "ai/alignment",
+    "ai/reasoning"
+  ],
+  "detail": {
+    "why_now": "随着 GPT-4o、Claude 等模型生成质量持续提升，AI 文本与人类写作的统计差异急剧缩小，传统检测方法的准确率持续下降；同时教育机构和企业对 AI 内容治理的需求激增，使得'检测到底能做什么'成为必须正视的行业级问题。",
+    "architecture_or_setup": "Pangram 的检测产品基于深度学习分类器对输入文本进行 AI/人类二分类判断，其 CEO 的公开表态意味着产品可能正在从单一检测结果向置信度分级 + 多维度分析报告演进，强调辅助决策而非替代决策的产品定位。",
+    "bottleneck_and_next": "核心瓶颈是检测与生成之间的'军备竞赛'困境：每次生成模型升级都会导致检测准确率下降；下一步行业可能转向水印溯源、使用过程审计等更可靠的验证机制，检测产品需要从'判断是否 AI 生成'转型为'提供内容来源可信度评估'。"
+  }
+}

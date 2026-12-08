@@ -239,6 +239,38 @@ class RadarTests(unittest.TestCase):
             all_titles = [it.findtext('title') for it in items]
             self.assertFalse(any('雷达条目-00' in t for t in all_titles))
 
+    def test_large_catalog_72_items_builds_with_40_rss_cap_and_full_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            start = date_cls(2026, 9, 20)
+            for i in range(72):
+                day = (start + timedelta(days=i % 60)).isoformat()
+                tr = radar_mod.TRACKS[i % len(radar_mod.TRACKS)]
+                board = 'challenges' if (i % 5 == 4) else 'products'
+                radar_mod.ingest_radar(
+                    root,
+                    sample_radar(
+                        slug=f'scale-item-{i:02d}',
+                        date=day,
+                        generated_at=f'{day}T{(8 + i % 12):02d}:00:00+08:00',
+                        board=board,
+                        track=tr,
+                        score=74 + (i % 21),
+                        coords={'maturity': 15 + (i * 11) % 75, 'research': 20 + (i * 13) % 72},
+                        title=f'大规模雷达条目-{i:02d}',
+                        short_label=f'条目{i:02d}',
+                    ),
+                )
+            pipeline_mod.build(root, 'https://daily.egguo.com')
+            radar_json = json.loads((root / 'dist/data/radar.json').read_text(encoding='utf-8'))
+            self.assertEqual(len(radar_json), 72)
+            rss_items = ET.parse(root / 'dist/feed-radar.xml').findall('./channel/item')
+            self.assertEqual(len(rss_items), 40)
+            html_text = (root / 'dist/radar.html').read_text(encoding='utf-8')
+            self.assertIn('id="radar-hero-count">72<', html_text)
+            for tr in radar_mod.TRACKS:
+                self.assertIn(tr, html_text)
+
     def test_dispatch_publish_radar_validation_only_and_batch_ingest(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

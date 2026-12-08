@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "logo-design-skill-agent",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:23:57+08:00",
+  "board": "products",
+  "track": "AI 图像与视频创作",
+  "stage": "early",
+  "score": 80,
+  "coords": {
+    "maturity": 45,
+    "research": 58
+  },
+  "title": "Logo Design Skill: 给AI Agent装上专业品牌设计能力，SVG直出8800星",
+  "short_label": "Agent Logo设计",
+  "summary": "将专业Logo设计原则、流程与1400+参考库封装为Claude/Gemini/Codex等AI Agent的可调用技能，让通用编程助手直接输出符合品牌设计规范的高质量SVG矢量Logo，重新定义设计师与AI的协作边界。",
+  "signals": "GitHub 8884 stars / 673 forks，topics包含agent-skills、branding、claude-skills",
+  "sources": [
+    {
+      "name": "GitHub Search",
+      "url": "https://github.com/kaankiziltug/logo-design-skill",
+      "title": "kaankiziltug/logo-design-skill: A comprehensive logo-design skill for Claude, Gemini CLI, Codex and other AI agents: principles, process, SVG craft, testing tools and a 1,400+ logo reference library."
+    }
+  ],
+  "product_insight": {
+    "highlight": "不是又一个Logo生成器，而是将设计知识编码为Agent技能包：包含设计原则、创作流程、SVG工艺规范与测试工具链，让AI Agent在对话中直接交付可商用的矢量Logo文件。",
+    "opportunity": "设计工具和品牌SaaS可将此类技能集成到现有产品中，让用户在已有工作流内完成Logo设计；创业团队可据此构建'AI品牌设计师'产品，以远低于传统设计工作室的成本服务中小企业主。"
+  },
+  "scientist_insight": {
+    "wall": "当前方案依赖提示工程与参考库检索而非端到端视觉生成模型，SVG输出的美学质量上限受限于LLM对视觉设计的理解深度，复杂图形创意仍难超越专业设计师。",
+    "idea": "将视觉设计偏好训练为可微分的美学奖励模型，与LLM的SVG代码生成能力联合优化；或探索扩散模型直接输出参数化SVG的路径，绕过文本中介的信息损失。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "detail": {
+    "why_now": "AI Agent生态快速扩张（Claude/Gemini/Codex等），开发者需要为Agent注入垂直领域专业能力；设计领域的知识结构化与SVG代码生成的可行性同时成熟，使得'Agent技能包'成为传递专业能力的新型产品形态。",
+    "architecture_or_setup": "以HTML为载体封装设计原则、创作流程、SVG工艺规范与测试工具，配套1400+Logo参考库作为few-shot示例；通过标准化的skill接口适配Claude、Gemini CLI、Codex等主流Agent平台，实现跨模型复用。",
+    "bottleneck_and_next": "瓶颈在于LLM生成SVG的空间推理能力有限，复杂几何构图与视觉层次感仍需人工调整；下一步可引入视觉反馈循环，让Agent在生成后'看到'自己的输出并进行迭代优化。"
+  }
+}

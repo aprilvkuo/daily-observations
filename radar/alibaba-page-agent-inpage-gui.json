@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "alibaba-page-agent-inpage-gui",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:26:57+08:00",
+  "board": "products",
+  "track": "浏览器与终端 Agent",
+  "stage": "early",
+  "score": 89,
+  "coords": {
+    "maturity": 52,
+    "research": 74
+  },
+  "title": "阿里巴巴 page-agent: 用自然语言在网页内直接操控 GUI 的 JavaScript Agent",
+  "short_label": "page-agent 页内操控",
+  "summary": "基于大模型视觉理解与 DOM 语义解析，将自然语言指令实时映射为页面元素操作序列，让任意网页无需后端改造即可被 AI 代理接管，实现零侵入式浏览器自动化。",
+  "signals": "GitHub 29797 stars / 2660 forks，TypeScript 实现，话题覆盖 agent、browser-automation",
+  "sources": [
+    {
+      "name": "GitHub Search (Browser & GUI Agents)",
+      "url": "https://github.com/alibaba/page-agent",
+      "title": "alibaba/page-agent: JavaScript in-page GUI agent. Control web interfaces with natural language."
+    }
+  ],
+  "product_insight": {
+    "highlight": "以 JavaScript 注入方式运行在页面内部，绕开传统 Selenium/Playwright 的外部驱动模式，用户在任何网页上直接用自然语言下达操作意图即可获得响应式交互体验。",
+    "opportunity": "产品经理可将此能力嵌入企业 SaaS 产品，为存量 Web 应用零改造叠加 AI 操控层，快速实现智能填表、批量审批、跨页面数据聚合等场景化 Agent 体验。"
+  },
+  "scientist_insight": {
+    "wall": "复杂 SPA 页面的动态 DOM 变更与 Shadow DOM 嵌套导致元素定位不稳定，多步操作链中错误累积率高，缺乏跨站泛化的 GUI 理解评测基准。",
+    "idea": "训练页面级视觉-语义联合嵌入模型，将 DOM 树、截图与可访问性树三路信号融合为统一表征，提升对未见页面的零样本操控泛化能力，并构建多步操作链的细粒度过程奖励模型。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "detail": {
+    "why_now": "多模态大模型的视觉理解与指令遵循能力在 2025-2026 年达到可用阈值，加上浏览器端 JavaScript 运行时对 Web API 的完整访问权限，使得纯前端注入式 Agent 成为可行的技术路径，无需额外部署服务端或驱动层。",
+    "architecture_or_setup": "核心架构为 TypeScript 编写的页内 SDK，通过监听用户自然语言输入，调用多模态模型解析页面截图与 DOM 结构，生成操作计划后以 JavaScript API 直接执行点击、输入、滚动等动作，形成感知-规划-执行的闭环。",
+    "bottleneck_and_next": "当前瓶颈在于跨站点泛化性与长链操作的容错能力；下一步可引入操作回滚机制与自校验循环，同时探索将 Agent 能力下沉为浏览器扩展标准协议，实现跨浏览器的统一页内操控层。"
+  }
+}

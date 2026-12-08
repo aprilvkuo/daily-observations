@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "slug": "molmoweb-2-rl-trained-web-agent",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:50:57+08:00",
+  "board": "products",
+  "track": "浏览器与终端 Agent",
+  "stage": "early",
+  "score": 88,
+  "coords": {
+    "maturity": 30,
+    "research": 90
+  },
+  "title": "Ai2 MolmoWeb 2: 用强化学习训练开源视觉网页Agent，27B模型WebVoyager达94.2%",
+  "short_label": "MolmoWeb RL Agent",
+  "summary": "基于Qwen3.5构建的视觉网页Agent家族，通过强化学习让模型直接看屏幕截图完成网页操作任务，27B版本在WebVoyager上达到94.2%、Online-Mind2Web达75.3%，开源可复现。",
+  "signals": "MarkTechPost报道；Ai2官方发布；提供4B/9B/27B三档模型规模",
+  "sources": [
+    {
+      "name": "MarkTechPost",
+      "url": "https://www.marktechpost.com/2026/12/02/ai2-molmoweb-2-open-visual-web-agent",
+      "title": "Ai2 Releases MolmoWeb 2: Open Visual Web Agents Trained With Reinforcement Learning RL"
+    }
+  ],
+  "product_insight": {
+    "highlight": "纯视觉输入+RL训练路线让Agent无需DOM解析即可操控网页，天然兼容任何前端框架与动态渲染页面，产品形态上更接近人类浏览器的操作方式。",
+    "opportunity": "产品经理可基于开源权重做垂直场景微调（如电商比价、表单填写），用4B模型做端侧轻量部署，27B做云端高精度任务，形成分层服务矩阵。"
+  },
+  "scientist_insight": {
+    "wall": "RL训练需要大量网页交互轨迹数据与可靠奖励信号，真实网站的动态变化和反爬机制导致数据分布漂移，跨站泛化仍是核心卡点。",
+    "idea": "探索课程式强化学习从简单单页操作逐步过渡到多步跨站任务；引入自我对弈机制让Agent在沙盒中自动生成训练轨迹，降低对人类标注的依赖。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning",
+    "rsi/verifier"
+  ],
+  "detail": {
+    "why_now": "Qwen3.5系列开源基座模型能力跃升，加上RL训练范式在视觉任务上的成熟（如DeepSeek-R1验证了推理链强化学习），使得纯视觉网页Agent的可行性和性能同时达到临界点。",
+    "architecture_or_setup": "采用多尺寸视觉语言模型架构，输入为屏幕截图而非DOM树，输出为鼠标/键盘操作指令；通过RL在WebVoyager等基准上迭代优化操作策略，支持端到端从截图到动作的闭环。",
+    "bottleneck_and_next": "当前瓶颈在于长链多步任务的错误累积和跨站点泛化能力不足；下一步可引入层次化规划模块将复杂任务分解为子目标，并结合在线自适应机制应对网站界面变化。"
+  }
+}

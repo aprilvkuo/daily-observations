@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "claude-code-terminal-agentic-coding",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:40:57+08:00",
+  "board": "products",
+  "track": "Coding 与软件工程",
+  "stage": "scale",
+  "score": 92,
+  "coords": {
+    "maturity": 85,
+    "research": 60
+  },
+  "title": "Claude Code: 终端里的全栈编程Agent，158K Star验证的范式",
+  "short_label": "终端编程Agent",
+  "summary": "基于大模型对代码仓库的全局理解与多步推理能力，Claude Code将编程交互从IDE补全升级为终端内自然语言驱动的全流程开发体验——执行、解释、Git操作一气呵成。",
+  "signals": "GitHub 158,507 Stars / 25,222 Forks，TypeScript 实现，开源生态标杆级项目",
+  "sources": [
+    {
+      "name": "GitHub Search (Coding Agents)",
+      "url": "https://github.com/anthropics/claude-code",
+      "title": "anthropics/claude-code: Claude Code is an agentic coding tool that lives in your terminal, understands your codebase, and helps you code faster by executing routine tasks, explaining complex code, and handling git workflows - all through na"
+    }
+  ],
+  "product_insight": {
+    "highlight": "把编程Agent嵌入终端而非IDE，零UI成本获得代码仓库级上下文理解与多步任务执行能力，开发者用自然语言即可完成从理解到修改到提交的完整闭环。",
+    "opportunity": "产品经理可围绕「终端即IDE」理念切入垂直场景：为数据工程、DevOps、安全审计等领域构建专用终端Agent Skill，复用同一交互范式降低用户学习成本。"
+  },
+  "scientist_insight": {
+    "wall": "超长代码仓库的全局上下文窗口仍受限，跨文件依赖推理和多模块协同修改的准确率在大型项目中显著下降，评测基准难以覆盖真实工程复杂度。",
+    "idea": "研究增量式仓库索引与检索增强推理的结合，让模型在不加载全量代码的情况下仍能保持跨模块一致性推理；探索编程专用世界模型预测修改影响范围。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "detail": {
+    "why_now": "长上下文窗口模型的成熟（128K+）加上工具调用能力的标准化，使得终端内多步编程Agent首次具备理解完整代码仓库并自主执行复杂任务的能力，成本与延迟同时跨过可用阈值。",
+    "architecture_or_setup": "核心架构为「LLM + 终端工具链」：模型负责意图理解与代码生成，通过文件系统读取、Shell执行、Git操作等工具实现闭环；TypeScript实现保证跨平台一致性，开源策略驱动社区快速迭代Skill生态。",
+    "bottleneck_and_next": "当前瓶颈在于复杂重构任务的成功率和自主性边界——Agent何时该主动行动、何时该请求确认仍是开放问题。下一步方向是多Agent协作编程与更细粒度的权限控制机制。"
+  }
+}

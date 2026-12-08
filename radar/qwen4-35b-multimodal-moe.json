@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "qwen4-35b-multimodal-moe",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:31:57+08:00",
+  "board": "products",
+  "track": "AI 图像与视频创作",
+  "stage": "scale",
+  "score": 90,
+  "coords": {
+    "maturity": 72,
+    "research": 85
+  },
+  "title": "Qwen4-35B-A3B: MoE架构多模态模型引爆图像理解热潮",
+  "short_label": "Qwen4多模态MoE",
+  "summary": "通义千问团队以稀疏MoE架构将35B参数压缩至仅激活3B，在image-text-to-text任务上实现高效图文理解与生成，HuggingFace趋势榜6800+赞、15万+下载量验证了其作为多模态基座的强大吸引力。",
+  "signals": "HuggingFace Trending 6801 likes / 155467 downloads / trendingScore=5806.0，pipeline_tag为image-text-to-text",
+  "sources": [
+    {
+      "name": "HF Models Trending",
+      "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "title": "HF Model · Qwen/Qwen4-35B-A3B (image-text-to-text)"
+    }
+  ],
+  "product_insight": {
+    "highlight": "MoE稀疏激活让35B级多模态模型在推理成本上接近3B小模型，开发者可用极低算力部署图文理解与生成能力，大幅降低多模态产品门槛。",
+    "opportunity": "产品经理可基于此模型构建轻量级图文问答、电商商品图自动标注、多语言视觉搜索等场景，利用其低成本推理优势实现大规模在线服务。"
+  },
+  "scientist_insight": {
+    "wall": "MoE路由在跨模态任务中的专家分配策略尚不透明，图像token与文本token的负载均衡和细粒度对齐仍是开放问题，影响生成一致性。",
+    "idea": "探索视觉感知的动态路由机制，让不同图像区域自适应激活最相关的专家子网络，同时研究多模态MoE的知识蒸馏路径以进一步压缩推理开销。"
+  },
+  "paper_tags": [
+    "ai/architecture",
+    "rsi/model"
+  ],
+  "detail": {
+    "why_now": "大模型推理成本压力持续增大，MoE架构通过稀疏激活实现参数规模与计算成本的解耦；Qwen4系列在图文多模态基准上的突破证明该路线可同时兼顾能力与效率，恰逢社区对低成本多模态基座的旺盛需求。",
+    "architecture_or_setup": "采用qwen4_moe架构，总参数35B但每次推理仅激活约3B参数（A3B命名来源），支持safetensors格式分发，pipeline覆盖image-text-to-text全链路，具备eval-results可复现评测。",
+    "bottleneck_and_next": "MoE模型在多模态生成任务中的幻觉率与一致性仍高于同规模稠密模型；下一步需在路由稳定性、视觉细粒度理解以及更长上下文的多图推理能力上突破。"
+  }
+}

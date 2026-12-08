@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "minimax-speech-tech-report",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T01:04:57+08:00",
+  "board": "products",
+  "track": "AI 语音与实时交互",
+  "stage": "early",
+  "score": 82,
+  "coords": {
+    "maturity": 45,
+    "research": 80
+  },
+  "title": "MiniMax Speech Tech Report: 大模型厂商公开语音技术路线，HuggingFace 110 Likes",
+  "short_label": "MiniMax语音报告",
+  "summary": "MiniMax 发布语音技术报告并在 HuggingFace Spaces 展示（110 Likes），系统披露其大规模语音模型的训练策略与架构选型，为行业提供从 LLM 到语音的跨模态扩展参考。",
+  "signals": "HuggingFace Spaces 110 Likes / trendingScore=1.0（2025-05-13）",
+  "sources": [
+    {
+      "name": "HF Spaces Speech Trending",
+      "url": "https://huggingface.co/spaces/MiniMaxAI/MiniMax-Speech-Tech-Report",
+      "title": "MiniMaxAI/MiniMax-Speech-Tech-Report (MiniMaxAI/MiniMax-Speech-Tech-Report)"
+    }
+  ],
+  "product_insight": {
+    "highlight": "头部大模型公司公开语音技术细节，标志着语音能力正从独立赛道融入通用大模型平台；产品侧可期待「一个模型同时做文本对话+语音生成」的统一体验。",
+    "opportunity": "产品经理应关注语音能力内嵌于主模型的趋势——未来客服、教育、陪伴类产品无需拼接第三方 TTS，可直接调用基座模型的原生语音输出，大幅简化架构并降低多模态切换延迟。"
+  },
+  "scientist_insight": {
+    "wall": "将语音生成无缝嵌入 LLM 训练管线面临数据对齐难题：文本与语音的 token 化粒度不同，跨模态注意力机制在长序列下的计算开销仍显著；公开报告通常回避具体损失函数与数据配比细节。",
+    "idea": "探索离散语音 token 与文本 token 的统一 vocabulary 设计，使模型在同一自回归框架内完成文本理解与语音生成，避免级联误差累积；同时研究语音模态的高效压缩表征以降低训练成本。"
+  },
+  "paper_tags": [
+    "ai/architecture",
+    "rsi/model"
+  ],
+  "detail": {
+    "why_now": "大模型竞争进入多模态深水区，纯文本能力趋同后语音成为差异化战场；MiniMax 作为头部创业公司选择公开技术报告，既展示研发实力也吸引开发者生态，反映语音能力正从「加分项」变为「必选项」。",
+    "architecture_or_setup": "报告推测采用大规模预训练+语音微调的两阶段范式，可能涉及文本-语音联合预训练、流式/非流式双模式解码、以及针对中文场景的韵律建模优化；具体架构细节以官方报告为准。",
+    "bottleneck_and_next": "公开技术报告到可复现开源之间仍有鸿沟；下一步行业需要统一的多语言语音评测基准与可比较的消融实验，推动语音大模型从「各说各话」走向可量化竞争。"
+  }
+}

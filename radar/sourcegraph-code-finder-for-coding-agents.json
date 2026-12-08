@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "sourcegraph-code-finder-for-coding-agents",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:56:57+08:00",
+  "board": "products",
+  "track": "Coding 与软件工程",
+  "stage": "scale",
+  "score": 84,
+  "coords": {
+    "maturity": 72,
+    "research": 61
+  },
+  "title": "Sourcegraph Code Finder：给编程 Agent 装上专用代码检索引擎",
+  "short_label": "Agent代码检索层",
+  "summary": "Code Finder 为编程 Agent 构建独立搜索循环，用轻量检索模型替代 Agent 自身昂贵的逐文件探索，直接交付精确文件与行范围，大幅降低上下文成本并提升代码生成准确率。",
+  "signals": "Sourcegraph 官方博客发布（2026-07），定位编程 Agent 基础设施层，已服务其企业级代码搜索生态。",
+  "sources": [
+    {
+      "name": "Sourcegraph Blog",
+      "url": "https://sourcegraph.com/blog/code-finder-fast-code-search-for-agents",
+      "title": "Code Finder: fast, efficient code search for coding agents"
+    }
+  ],
+  "product_insight": {
+    "highlight": "把代码检索从 Agent 的'副作用'提升为独立产品层——Agent 不再自己翻文件，而是调用专用引擎拿到精准上下文，token 消耗和延迟同时下降，用户体验从'等半天'变成'秒级响应'。",
+    "opportunity": "产品经理可围绕'Agent 基础设施'思路切入：为垂直场景（如安全审计、数据工程）构建领域专用检索层，让通用编程 Agent 通过 API 调用获得行业精准上下文，形成平台+插件生态。"
+  },
+  "scientist_insight": {
+    "wall": "跨语言、跨仓库的语义代码检索仍受限于训练数据的语言覆盖和长距离依赖建模；大规模 monorepo 下索引更新延迟与检索召回率的平衡尚未有优雅解法。",
+    "idea": "探索将代码图谱（AST + 调用链 + 类型系统）与稠密向量检索融合的双通道架构，或训练专门针对'Agent 查询意图'优化的轻量检索模型，而非复用通用嵌入，可显著提升行级定位精度。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "detail": {
+    "why_now": "2025-2026 编程 Agent 爆发式增长，但 Agent 自主搜索代码库时 token 消耗巨大、延迟高，成为规模化落地的核心瓶颈。模型上下文窗口虽在扩大，成本却同步攀升，市场急需'精准喂料'而非'暴力灌入'的检索方案。Sourcegraph 凭借多年代码搜索积累顺势推出专用层。",
+    "architecture_or_setup": "Code Finder 运行独立搜索循环：接收 Agent 的高层意图查询，通过混合检索（关键词 + 语义嵌入 + 代码结构感知）定位最相关文件和行范围，再以结构化格式返回给调用方 Agent。整个流程对 Agent 透明，Agent 无需自行管理文件遍历逻辑。",
+    "bottleneck_and_next": "当前瓶颈在于跨仓库、跨微服务架构的全局依赖追踪仍不够精准，且索引实时性在高频提交场景下承压。下一步可引入增量索引与 Agent 反馈闭环——让 Agent 对检索结果的相关性打分回流训练，持续优化召回质量。"
+  }
+}

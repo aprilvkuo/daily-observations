@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "slug": "genesis-world-embodied-simulation",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:45:57+08:00",
+  "board": "products",
+  "track": "具身智能与硬件 AI",
+  "stage": "scale",
+  "score": 90,
+  "coords": {
+    "maturity": 52,
+    "research": 88
+  },
+  "title": "Genesis World: 30K Star 的通用机器人仿真平台正在统一具身智能训练底座",
+  "short_label": "Genesis仿真平台",
+  "summary": "Genesis 用统一物理引擎为通用机器人提供大规模并行仿真环境，让 VLA 与运动控制策略在虚拟世界中以千倍速度完成从感知到操作的闭环训练。",
+  "signals": "GitHub 30381 Stars / 2954 Forks，Python 生态，开源社区高活跃度",
+  "sources": [
+    {
+      "name": "GitHub Search (Embodied & Robotics AI)",
+      "url": "https://github.com/Genesis-Embodied-AI/genesis-world",
+      "title": "Genesis-Embodied-AI/genesis-world: Simulation platform for general-purpose robotics & embodied AI learning."
+    }
+  ],
+  "product_insight": {
+    "highlight": "将物理仿真做成基础设施层产品，开发者无需自建引擎即可在统一环境中训练多种形态机器人策略，大幅降低具身智能创业门槛。",
+    "opportunity": "围绕 Genesis 构建垂直场景的预训练策略市场或 Sim-to-Real 微调服务，类似 Hugging Face 之于 NLP 模型的生态位。"
+  },
+  "scientist_insight": {
+    "wall": "仿真物理保真度与真实世界接触力学之间仍有显著差距，复杂柔性物体和液体仿真的计算开销限制了策略迁移成功率。",
+    "idea": "引入可微分物理与神经渲染器联合训练，让视觉观测和动力学参数在同一个梯度流中端到端优化，缩小 Sim-to-Real Gap。"
+  },
+  "paper_tags": [
+    "embodied/world-model",
+    "embodied/control",
+    "rsi/harness"
+  ],
+  "detail": {
+    "why_now": "大模型时代对机器人训练数据的需求爆炸式增长，真实数据采集成本极高；同时 GPU 并行计算和可微分物理引擎成熟，使得大规模仿真训练在工程上可行且经济。",
+    "architecture_or_setup": "底层为统一多体动力学引擎，支持刚体/柔体/流体耦合；上层提供标准化 Gym 接口，兼容 PPO/SAC 等 RL 算法及模仿学习管线，支持万级并行环境实例。",
+    "bottleneck_and_next": "当前瓶颈在于资产库丰富度和接触物理精度；下一步需要社区共建大规模场景资产，并引入域随机化与真实数据混合训练策略。"
+  }
+}

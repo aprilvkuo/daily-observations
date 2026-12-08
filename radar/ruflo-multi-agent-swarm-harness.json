@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "ruflo-multi-agent-swarm-harness",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:34:57+08:00",
+  "board": "products",
+  "track": "Coding 与软件工程",
+  "stage": "proto",
+  "score": 82,
+  "coords": {
+    "maturity": 35,
+    "research": 80
+  },
+  "title": "Ruflo: 多Agent蜂群编排框架，自适应记忆驱动协作编程工作流",
+  "short_label": "蜂群Agent编排",
+  "summary": "Ruflo作为多Agent蜂群调度框架，通过自适应记忆、联邦学习和向量RAG集成，让多个编程Agent组成智能蜂群协同完成复杂开发任务，原生对接Claude Code与Codex生态。",
+  "signals": "GitHub Trending项目，单日+222 Stars增长，定位「The original agent harness」抢占多Agent编排心智",
+  "sources": [
+    {
+      "name": "GitHub Trending TS",
+      "url": "https://github.com/ruvnet/ruflo",
+      "title": "ruvnet/ruflo: The original agent harness. Deploy intelligent multi-player swarms, coordinate autonomous workflows, and build conversational AI systems. Features adaptive memory, self-learning intelligence, federation, vector RAG integration"
+    }
+  ],
+  "product_insight": {
+    "highlight": "将单个编程Agent的能力天花板问题转化为「蜂群协作」问题——通过角色分工、记忆共享和自适应学习，让多个Agent像团队一样协同开发，突破单模型能力边界。",
+    "opportunity": "产品经理可探索「AI开发团队」产品形态：为不同任务类型（前端、后端、测试、文档）配置专用Agent角色，用蜂群框架编排协作流程，向用户交付「一个AI团队」而非「一个AI助手」。"
+  },
+  "scientist_insight": {
+    "wall": "多Agent协作中的共识达成与冲突解决仍是开放问题——当多个Agent对同一代码模块提出矛盾修改时，缺乏可靠的仲裁机制；自适应记忆的遗忘策略也尚未找到最优解。",
+    "idea": "研究基于博弈论的多Agent协商协议在编程场景的适配；探索层次化记忆架构——短期工作记忆用于即时协作，长期知识图谱用于跨任务经验积累与技能进化。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "agent/memory"
+  ],
+  "detail": {
+    "why_now": "单Agent编程工具已触及能力天花板（上下文限制、单一视角盲区），而底层模型的工具调用和推理能力已足够支撑多Agent分工协作；同时Claude Code/Codex的开放生态为蜂群编排提供了即插即用的执行节点。",
+    "architecture_or_setup": "Ruflo采用联邦式架构：每个Agent节点维护独立的自适应记忆和向量RAG索引，通过协调层进行任务分配与状态同步；支持多种Agent后端（Claude Code、Codex、Hermes等），形成异构蜂群；自学习机制使蜂群整体能力随使用持续提升。",
+    "bottleneck_and_next": "当前处于proto阶段，多Agent系统的调试和可观测性极差——出错时难以定位是哪个Agent的哪步决策导致问题。下一步需构建蜂群级 tracing 工具和形式化验证框架。"
+  }
+}

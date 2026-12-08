@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "claude-seo-multi-agent-marketing",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:17:57+08:00",
+  "board": "products",
+  "track": "垂直行业 AI 应用",
+  "stage": "scale",
+  "score": 90,
+  "coords": {
+    "maturity": 78,
+    "research": 52
+  },
+  "title": "Claude-SEO: 29 个子技能 + 20 个子 Agent 重构营销与 GEO 自动化审计",
+  "short_label": "Claude-SEO",
+  "summary": "基于 Claude Code 构建 29 个子技能与 20 个子 Agent，覆盖技术 SEO、E-E-A-T、GEO/AEO 等全链路，将营销优化从人工经验驱动变为多智能体并行诊断与自动报告生成的新范式。",
+  "signals": "GitHub 35150 stars / 4492 forks，Python 项目，话题覆盖 ai-seo、marketing-automation。",
+  "sources": [
+    {
+      "name": "GitHub Search (Browser & GUI Agents)",
+      "url": "https://github.com/AgriciDaniel/claude-seo",
+      "title": "AgriciDaniel/claude-seo: Universal SEO skill for Claude Code. 29 sub-skills + 20 sub-agents covering technical SEO, E-E-A-T, schema, GEO/AEO, agent readiness (Lighthouse Agentic Browsing, WebMCP, llms.txt), backlinks, local SEO, e-commerce,"
+    }
+  ],
+  "product_insight": {
+    "highlight": "将 SEO 专家经验拆解为可编排的子技能矩阵，每个 Agent 负责一个垂直诊断维度，最终聚合为 PDF/HTML/Excel 多维报告，实现营销审计的全自动化闭环。",
+    "opportunity": "产品经理可将此架构复制到法务合规审计、金融风控尽调等场景：将行业专家知识拆成子技能 + 编排层 + 结构化报告输出，快速构建垂直行业 AI 咨询产品。"
+  },
+  "scientist_insight": {
+    "wall": "多 Agent 协作时的上下文一致性与幻觉传播仍是核心卡点，20 个子 Agent 的结论交叉验证缺乏可靠的自动化评测基准。",
+    "idea": "研究面向垂直行业的 multi-agent debate 与 fact-checking 机制，引入领域知识图谱做推理约束，并建立 SEO/营销领域的端到端评测数据集来量化 Agent 输出质量。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "detail": {
+    "why_now": "Claude Code 等长上下文编程 Agent 的成熟使得复杂多步骤任务编排成为可能，同时 Lighthouse Agentic Browsing、WebMCP 等新协议为 AI Agent 直接操作真实 Web 环境提供了标准化接口，催生了可落地的营销自动化产品形态。",
+    "architecture_or_setup": "核心架构为 Skill-SubSkill-Agent 三层分解：顶层 Universal SEO Skill 定义全局工作流，29 个子技能覆盖技术 SEO、Schema、外链等维度，20 个子 Agent 并行执行诊断任务，11 个可选扩展接入实时数据源，最终聚合输出结构化报告。",
+    "bottleneck_and_next": "当前瓶颈在于各子 Agent 独立运行时的上下文割裂与结论冲突消解；下一步可向实时 SEO 监控 + 自动修复闭环演进，同时引入强化学习让 Agent 从历史优化效果中持续迭代策略。"
+  }
+}

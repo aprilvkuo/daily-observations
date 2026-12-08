@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "slug": "octant-llm-scientific-method-experiment-design",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:28:57+08:00",
+  "board": "products",
+  "track": "AI 科研与生命科学",
+  "stage": "early",
+  "score": 85,
+  "coords": {
+    "maturity": 48,
+    "research": 79
+  },
+  "title": "Octant押注LLM先掌握科学方法论再攻克生物学：实验设计AI的新路径",
+  "short_label": "Octant实验设计",
+  "summary": "Octant认为LLM无需完全理解细胞内部机制即可学会选择下一个最优实验，将AI辅助科研的路径从'建模生物系统'转向'建模科学推理过程本身'。",
+  "signals": "Latent Space播客专访(2026.12)；YC背景创业公司；CEO Sri Kosuri参与深度对谈",
+  "sources": [
+    {
+      "name": "Latent Space",
+      "url": "https://latent.space/p/why_llms_may_get_the_scientific_method_before_they_get_biology_sri_kosuri_octant",
+      "title": "Why LLMs May Get the Scientific Method Before They Get Biology — Sri Kosuri, Octant"
+    }
+  ],
+  "product_insight": {
+    "highlight": "将LLM定位为'实验设计协作者'而非'生物学模拟器'，产品切入点从替代科学家转向加速科学循环——每一轮假设-实验-分析的迭代中AI负责推荐下一步行动。",
+    "opportunity": "产品经理可借鉴'过程智能'定位：不追求AI对领域的完整理解，而是聚焦于优化科研工作流中最耗时的决策节点(如实验条件选择、数据异常判断)，以Copilot形态快速落地。"
+  },
+  "scientist_insight": {
+    "wall": "LLM对实验设计的推荐质量高度依赖训练数据中实验记录的结构化程度，而大量生物学实验以非结构化笔记形式存在；且'好的实验设计'本身缺乏可量化的奖励信号用于强化学习。",
+    "idea": "构建基于历史实验数据库的实验设计评测基准，利用贝叶斯优化与LLM推理的混合框架在不确定条件下做序贯决策，同时研究如何从失败的实验记录中学习'反面教材'模式。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning",
+    "rsi/verifier"
+  ],
+  "detail": {
+    "why_now": "LLM在代码生成与数学推理上展现出的'过程泛化'能力暗示其可能同样适用于实验设计这类结构化决策任务；同时自动化实验室(如Cloud BioBot)的兴起为AI推荐的实验方案提供了快速执行验证的基础设施。",
+    "architecture_or_setup": "核心架构推测为：LLM接收当前实验状态与历史数据作为上下文，输出下一步实验方案(条件/试剂/检测指标)；系统追踪每轮实验结果反馈给模型形成闭环学习，逐步积累领域特定的决策模式。",
+    "bottleneck_and_next": "瓶颈在于实验设计的搜索空间巨大且因果推断能力有限——LLM可能学到相关性模式而非真正的因果干预逻辑；下一步需融合因果推理框架与主动学习策略提升推荐的科学严谨性与实验效率。"
+  }
+}

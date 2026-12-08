@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "doubao-ai-colleague-enterprise-agent",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:32:57+08:00",
+  "board": "products",
+  "track": "垂直行业 AI 应用",
+  "stage": "early",
+  "score": 84,
+  "coords": {
+    "maturity": 50,
+    "research": 62
+  },
+  "title": "豆包「AI同事」入职飞书：国内首个拥有独立身份的团队智能体",
+  "short_label": "企业AI员工",
+  "summary": "字节跳动豆包团队在飞书上推出拥有工牌、部门和直属上级的AI同事，已入驻元气森林、博世中国等千余家企业，标志着AI Agent从个人工具进化为具备组织身份的团队成员。",
+  "signals": "极客公园报道，已有千余家企业试用，元气森林、韵达、名创优品、博世中国等企业已部署；对标Anthropic Claude Tag与微软企业共用Agent",
+  "sources": [
+    {
+      "name": "极客公园",
+      "url": "https://www.geekpark.net/news/374935",
+      "title": "豆包工作 AI 同事发布：Agent 进企业，换了一种方式"
+    }
+  ],
+  "product_insight": {
+    "highlight": "给Agent办「员工工牌」是极具洞察的产品设计——解决了AI工具「谁在用、对谁负责、权限边界在哪」的企业治理难题，让AI Agent真正融入组织协作流程而非停留在个人助手层面。",
+    "opportunity": "产品经理可借鉴「AI员工」范式切入企业市场：为HR、财务、客服等岗位构建具备独立身份和审批链的垂直Agent，以组织架构映射降低企业采购决策门槛。"
+  },
+  "scientist_insight": {
+    "wall": "团队级Agent需要理解组织上下文（部门职责、项目状态、人员能力图谱），这类结构化企业知识的表示与推理仍是开放问题；同时多Agent协作中的责任归属和错误追溯机制缺乏技术框架。",
+    "idea": "研究组织知识图谱与大模型推理的深度融合——让Agent不仅理解任务本身，还理解「该找谁协作」「历史决策逻辑是什么」；探索基于因果推断的企业流程异常检测与自主纠偏能力。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "agent/memory"
+  ],
+  "detail": {
+    "why_now": "企业AI工具已进入深水区——个人提效工具（Copilot类）渗透率见顶，企业需要的是能融入协作流程、承担明确职责的「数字员工」；飞书的企业组织架构数据为Agent提供了天然的上下文锚点。",
+    "architecture_or_setup": "产品架构将Agent嵌入飞书组织树：每个AI同事绑定部门、汇报线和审批权限，通过飞书开放平台获取项目上下文和协作数据；管理员审批入职流程确保可控性，区别于个人级bot的无治理模式。",
+    "bottleneck_and_next": "当前瓶颈在于Agent对企业复杂业务流程的理解深度——跨部门协作、优先级判断、资源协调等高阶能力仍需大量企业定制。下一步方向是低代码Agent配置平台+行业预训练模板的规模化复制。"
+  }
+}

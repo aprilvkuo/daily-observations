@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "gstack-agent-code-review-qa",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:38:57+08:00",
+  "board": "products",
+  "track": "Coding 与软件工程",
+  "stage": "early",
+  "score": 87,
+  "coords": {
+    "maturity": 55,
+    "research": 72
+  },
+  "title": "gstack: 为Agent生成代码加上QA防线，143K Star的信任层",
+  "short_label": "Agent代码信任层",
+  "summary": "在AI编程Agent爆发式增长的背景下，gstack用自动化审查、破坏性命令拦截和证据链PR机制，为Agent生成的代码构建可信交付流程，让团队敢把Agent产出直接合入主干。",
+  "signals": "GitHub 142,908 Stars / 21,268 Forks，标签覆盖 agent-skills、code-review、codex 等核心生态关键词",
+  "sources": [
+    {
+      "name": "GitHub Search (Coding Agents)",
+      "url": "https://github.com/garrytan/gstack",
+      "title": "garrytan/gstack: Ship agent-written code you can trust: review, QA, a destructive-command guard and PRs that carry their own evidence, for Claude Code and other coding agents."
+    }
+  ],
+  "product_insight": {
+    "highlight": "精准捕捉了「Agent写代码容易、让人信任难」这一核心痛点，用QA门禁+破坏性命令防护+PR自带证据三层机制，把Agent从「能用」推向「敢用」。",
+    "opportunity": "产品经理可借鉴「信任层」思路：任何AI生成内容的场景（文案、设计、数据分析）都可叠加审查与证据链机制，将用户焦虑转化为产品护城河。"
+  },
+  "scientist_insight": {
+    "wall": "自动代码审查的误判率仍是瓶颈——过于宽松则失去信任价值，过于严格则抵消Agent效率优势；破坏性命令的语义识别在边界情况下容易漏判或误杀。",
+    "idea": "研究基于代码变更影响分析的动态风险评分模型，结合执行沙箱反馈形成闭环验证；探索用形式化方法对Agent输出进行可证明安全的子集筛选。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "rsi/verifier"
+  ],
+  "detail": {
+    "why_now": "Claude Code、Codex等编程Agent的普及使「Agent产出代码如何进入生产流程」成为刚需问题；当生成不再是瓶颈时，审查与信任成为新的卡点，催生了专门的中间层产品。",
+    "architecture_or_setup": "gstack作为编程Agent的外挂Skill运行，在Agent提交代码前介入：自动触发测试套件、静态分析、安全扫描，并为每个PR生成包含变更摘要、测试结果和风险标注的证据包，形成可审计的交付链路。",
+    "bottleneck_and_next": "当前依赖规则引擎和固定测试用例，对新型Bug模式覆盖不足。下一步需引入基于历史缺陷学习的智能审查模型，以及跨项目的迁移学习能力。"
+  }
+}

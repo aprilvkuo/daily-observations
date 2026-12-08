@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "agentic-data-company-speech-training-data",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:47:57+08:00",
+  "board": "products",
+  "track": "AI 语音与实时交互",
+  "stage": "proto",
+  "score": 80,
+  "coords": {
+    "maturity": 35,
+    "research": 75
+  },
+  "title": "YC Fall 2026 Agentic Data Co.: 用 Agent 为语音模型造训练数据",
+  "short_label": "语音数据Agent工厂",
+  "summary": "YC 最新批次创业公司 The Agentic Data Co. 专注用 AI Agent 自动化生产语音模型所需的高质量训练数据，将数据瓶颈从人工采集转向 Agent 驱动的规模化合成。",
+  "signals": "Y Combinator Fall 2026 批次；标签含 Conversational AI / ML；团队 2 人",
+  "sources": [
+    {
+      "name": "YC OSS API",
+      "url": "https://theagenticdatacompany.com/",
+      "title": "The Agentic Data Co. (Fall 2026): Training data for speech models"
+    }
+  ],
+  "product_insight": {
+    "highlight": "语音 AI 的竞争本质正在从模型架构转向数据质量与多样性——用 Agent 自动化数据采集、标注、质检全流程，可能颠覆传统数据供应商的商业模式。",
+    "opportunity": "产品经理可关注'数据即服务'在语音领域的新形态：不卖模型而卖高质量、多场景、多口音的训练数据集，成为语音 AI 时代的'数据基础设施'。"
+  },
+  "scientist_insight": {
+    "wall": "合成语音数据的真实性与多样性仍是核心挑战——Agent 生成的数据可能存在分布偏差，且缺乏真实对话中的犹豫、打断、情感波动等自然现象。",
+    "idea": "研究 Agent-in-the-loop 的数据质量评估框架：用对抗网络检测合成分布与真实分布的差距，并设计主动学习策略让 Agent 优先采集模型最不确定的语音样本。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "rsi/data"
+  ],
+  "detail": {
+    "why_now": "语音大模型对训练数据的需求呈指数增长（Qwen-TTS 用数百万小时、ElevenLabs 为每种方言录制百小时），传统人工采集成本已不可持续，Agent 自动化数据生产成为必然选择。",
+    "architecture_or_setup": "该公司采用 AI Agent 驱动的数据生产管线：可能涵盖语音采集调度、自动标注、质量筛选、多样性保障等环节，用 Agent 编排替代纯人工数据运营团队。",
+    "bottleneck_and_next": "当前瓶颈是合成数据的'真实感天花板'与下游模型对数据质量的敏感度验证；下一步需建立合成员工-真人盲测对比评估体系，证明合成数据在下游任务上的等效性。"
+  }
+}

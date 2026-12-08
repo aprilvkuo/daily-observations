@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "slug": "psi0-humanoid-vla-universal-intelligence",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:58:57+08:00",
+  "board": "products",
+  "track": "具身智能与硬件 AI",
+  "stage": "proto",
+  "score": 92,
+  "coords": {
+    "maturity": 38,
+    "research": 88
+  },
+  "title": "Psi0: RSS'26 收录的人形机器人通用 VLA，迈向通用人形智能",
+  "short_label": "Psi0 人形VLA",
+  "summary": "Psi0 将视觉-语言-动作模型直接部署到人形机器人全身控制，用统一的 VLA 架构替代逐任务手工策略编程，让机器人从感知到执行的端到端泛化成为可能。",
+  "signals": "GitHub 2902 Stars / 109 Forks；RSS 2026 正式收录；Python 开源",
+  "sources": [
+    {
+      "name": "GitHub Search (Embodied & Robotics AI)",
+      "url": "https://github.com/physical-superintelligence-lab/Psi0",
+      "title": "physical-superintelligence-lab/Psi0: [RSS'26] Welcome to Psi-Zero, a Humanoid VLA towards Universal Humanoid Intelligence."
+    }
+  ],
+  "product_insight": {
+    "highlight": "用单一 VLA 模型覆盖多种人形操作任务，跳过逐场景策略工程，将机器人部署从项目制推向模型化、可复制的产品形态。",
+    "opportunity": "产品经理可围绕 Psi0 类开源 VLA 搭建垂直场景微调管线——餐饮配送、工厂巡检等——以数据壁垒而非硬件壁垒构建护城河。"
+  },
+  "scientist_insight": {
+    "wall": "人形全身控制的 VLA 仍受限于高维动作空间与稀缺的真机演示数据，sim-to-real gap 在复杂操作任务上依然显著。",
+    "idea": "引入层级化世界模型做短时预测辅助 VLA 决策，或探索跨形态预训练——从灵巧手到双足共享表征——提升零样本迁移能力。"
+  },
+  "paper_tags": [
+    "embodied/vla",
+    "embodied/control",
+    "ai/reasoning"
+  ],
+  "detail": {
+    "why_now": "大模型在视觉-语言理解上的突破使 VLA 范式成熟，同时人形机器人硬件成本下降与开源仿真环境完善，让端到端全身控制首次具备工程可行性。",
+    "architecture_or_setup": "Psi0 采用视觉编码器 + 语言条件化模块 + 动作解码器的统一架构，将多任务操作技能编码进单一策略网络，在 RSS'26 上展示了人形机器人的泛化操作能力。",
+    "bottleneck_and_next": "当前瓶颈在于真机数据采集成本极高且长序列任务成功率不足；下一步需结合自主数据扩增、触觉反馈融合与在线适应机制实现真正的通用性。"
+  }
+}

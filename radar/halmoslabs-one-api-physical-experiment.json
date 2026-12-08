@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "slug": "halmoslabs-one-api-physical-experiment",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:59:57+08:00",
+  "board": "products",
+  "track": "AI 科研与生命科学",
+  "stage": "proto",
+  "score": 85,
+  "coords": {
+    "maturity": 22,
+    "research": 60
+  },
+  "title": "Halmos Labs: 一个 API 调用任何物理实验，AI 驱动的实验自动化基础设施",
+  "short_label": "实验即API",
+  "summary": "Halmos Labs 将物理实验抽象为标准化 API 接口，让 AI Agent 可直接编排和调用真实实验室操作，打通从计算假设到湿实验验证的全链路，构建 AI 驱动的实验自动化基础设施层。",
+  "signals": "YC Fall 2026 Biotech 批次入选，3 人团队，标签覆盖 AI-powered Drug Discovery 与 Biotech Automation",
+  "sources": [
+    {
+      "name": "YC Biotech",
+      "url": "https://halmoslabs.com/",
+      "title": "Halmos Labs (Fall 2026): One API to any physical experiment"
+    }
+  ],
+  "product_insight": {
+    "highlight": "把物理实验封装为可编程 API 是关键产品巧思——AI Agent 不再止步于计算预测，而能直接调度真实实验流程，将「假设-验证」周期从数周压缩到数小时级别。",
+    "opportunity": "产品经理可围绕实验 API 层构建垂直应用：药物筛选平台、材料合成优化器、自动化质控流水线，以 API 编排能力为核心壁垒切入高价值研发场景。"
+  },
+  "scientist_insight": {
+    "wall": "真实物理实验的噪声、失败率和设备异构性远超数字环境，API 抽象层难以完全屏蔽硬件差异；实验数据标准化与反馈延迟仍是规模化的核心卡点。",
+    "idea": "构建实验结果的主动学习闭环——让 AI Agent 根据每轮实验结果动态调整下一轮参数设计，结合贝叶斯优化在有限实验次数内逼近最优解，大幅降低试错成本。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "rsi/data",
+    "ai/reasoning"
+  ],
+  "detail": {
+    "why_now": "自动化实验室硬件（如云端机器人实验平台）逐步成熟，加上大模型在任务规划与工具调用上的突破，使得「AI 编排真实实验」从概念走向可行。YC Biotech 赛道对 AI+Bio 的押注也反映了资本对该基础设施层的认可。",
+    "architecture_or_setup": "核心架构是将异构实验室设备抽象为标准化 API，上层由 AI Agent 负责实验设计、参数优化与结果解读；3 人团队即启动说明 API 层的技术杠杆极高，关键在于设备接入协议与实验编排逻辑的通用性设计。",
+    "bottleneck_and_next": "早期瓶颈在于可接入的实验类型有限、单次实验成本仍高。下一步需扩展设备生态覆盖、建立实验知识库实现跨项目迁移学习，并探索多 Agent 并行调度多个实验以提升通量。"
+  }
+}

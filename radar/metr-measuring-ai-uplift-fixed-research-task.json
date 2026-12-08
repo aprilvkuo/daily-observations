@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "metr-measuring-ai-uplift-fixed-research-task",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:16:57+08:00",
+  "board": "challenges",
+  "track": "关键能力与评测拐点",
+  "stage": "proto",
+  "score": 79,
+  "coords": {
+    "maturity": 28,
+    "research": 85
+  },
+  "title": "METR随机对照实验：Fable 5让研究员4小时产出追平Opus 4.6的8小时成果",
+  "short_label": "AI增效RCT实验",
+  "summary": "METR首次用随机对照试验测量AI对研究人员的真实增效：使用Fable 5的人+AI组合仅用约4小时就达到Opus 4.6八小时的优化效果。这是首个在固定任务上严格量化AI辅助人类生产力的实验设计，为AI工具ROI评估树立新范式。",
+  "signals": "METR Blog 2026-11-30发布，采用随机分配参与者到不同AI模型（Fable 5 vs Opus 4.6）的对照实验设计",
+  "sources": [
+    {
+      "name": "METR Blog",
+      "url": "https://metr.org/notes/2026-11-30-measuring-ai-uplift-on-a-fixed-research-task",
+      "title": "Measuring AI Uplift on a Fixed Research Task"
+    }
+  ],
+  "product_insight": {
+    "highlight": "实验设计的精妙之处在于控制了任务、时间和人类能力变量，仅改变AI模型——这让'AI到底帮了多少忙'从主观感受变成可复现的量化结论。",
+    "opportunity": "AI编程助手和科研工具的产品团队可以借鉴此RCT框架，建立严格的增效度量体系，用数据而非直觉来证明产品价值，这在企业销售中极具说服力。"
+  },
+  "scientist_insight": {
+    "wall": "单一固定任务的外推性存疑——研究人员的代码优化能力与AI的交互模式高度领域特异。且8小时实验窗口无法捕捉长期依赖效应和技能退化风险。",
+    "idea": "构建多任务、长周期的纵向增效追踪框架，同时研究'AI辅助下的技能保持'问题——当人类越来越依赖AI时，独立能力的演化轨迹会怎样变化。"
+  },
+  "paper_tags": [
+    "agent/eval",
+    "ai/reasoning"
+  ],
+  "detail": {
+    "why_now": "AI编程助手和Copilot类产品已大规模部署，但'用了AI到底快了多少'始终缺乏严格证据。METR的RCT设计填补了这一方法论空白，在模型能力快速迭代的当下尤为关键。",
+    "architecture_or_setup": "实验将参与者随机分配到使用Fable 5或Opus 4.6的组别，所有人在8小时内完成同一微调脚本优化任务。核心发现是混合模式（人+AI）下Fable 5组的效率约为Opus 4.6组的2倍，用约4小时即追平后者8小时的产出。",
+    "bottleneck_and_next": "瓶颈在于实验规模和任务多样性有限。下一步需要扩展到更多任务类型和更长的时间跨度，并引入盲评机制排除参与者期望偏差，建立AI增效的'临床试验'级证据标准。"
+  }
+}

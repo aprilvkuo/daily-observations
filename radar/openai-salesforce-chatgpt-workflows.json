@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "openai-salesforce-chatgpt-workflows",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:15:57+08:00",
+  "board": "products",
+  "track": "垂直行业 AI 应用",
+  "stage": "scale",
+  "score": 86,
+  "coords": {
+    "maturity": 82,
+    "research": 40
+  },
+  "title": "OpenAI × Salesforce 深度打通：企业 CRM 销售工作流原生进驻 ChatGPT",
+  "short_label": "Salesforce×OAI",
+  "summary": "OpenAI 与 Salesforce 扩展合作，将销售、营销和收入运营工作流直接嵌入 ChatGPT 与 dots，让企业用户通过对话式交互完成 CRM 操作，标志着通用大模型向企业垂直场景的深度渗透。",
+  "signals": "OpenAI 官方公告，Salesforce 合作伙伴关系扩展至 ChatGPT 及 dots 产品线。",
+  "sources": [
+    {
+      "name": "OpenAI News",
+      "url": "https://openai.com/index/expanding-our-salesforce-partnership",
+      "title": "OpenAI and Salesforce expand partnership to bring Salesforce workflows to ChatGPT and dots"
+    }
+  ],
+  "product_insight": {
+    "highlight": "将 Salesforce 复杂的企业级工作流抽象为 ChatGPT 插件接口，用户无需离开对话界面即可完成客户管理、营销自动化和收入预测操作，大幅降低 CRM 使用门槛。",
+    "opportunity": "产品经理应关注'大模型 + 行业 SaaS'的深度融合趋势：选择高频但操作复杂的企业软件，通过对话式 Agent 封装核心工作流，以插件形式接入主流 AI 助手平台获取分发红利。"
+  },
+  "scientist_insight": {
+    "wall": "企业级数据隐私与权限控制是核心挑战，大模型在调用 CRM API 时必须精确理解用户角色权限边界，当前 function calling 机制在复杂企业权限体系下仍有误操作风险。",
+    "idea": "研究面向企业场景的 permission-aware agent 框架，将 RBAC/ABAC 权限模型形式化嵌入 Agent 推理链路，并探索基于审计日志的自动化合规校验方法。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "detail": {
+    "why_now": "大模型的 function calling 与插件生态已趋成熟，企业级 SaaS 厂商亟需通过 AI 原生接口重新定义用户交互方式；同时 ChatGPT 的企业版用户增长为 B2B 场景提供了规模化分发渠道，双方合作具备强烈的市场驱动力。",
+    "architecture_or_setup": "技术路径为 Salesforce 将核心工作流封装为标准化插件接口，ChatGPT 通过 plugin/connector 机制调用这些接口；dots 作为轻量级 AI 助手可能承担移动端与嵌入式场景的分发角色，形成多端覆盖的企业 AI 工作流矩阵。",
+    "bottleneck_and_next": "瓶颈在于企业数据孤岛与跨系统编排的复杂性，单一插件难以覆盖端到端业务流程；下一步预计向 multi-vendor workflow orchestration 演进，允许 Agent 跨 Salesforce、SAP、HubSpot 等系统串联完整业务链路。"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "slug": "agenticseek-local-manus-alternative",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:44:57+08:00",
+  "board": "products",
+  "track": "浏览器与终端 Agent",
+  "stage": "proto",
+  "score": 80,
+  "coords": {
+    "maturity": 25,
+    "research": 62
+  },
+  "title": "agenticSeek: 完全本地运行的Manus替代方案，零API费用实现自主浏览与编码",
+  "short_label": "本地Agent替代",
+  "summary": "基于DeepSeek-R1等开源模型构建的全本地自主Agent，能独立思考、浏览网页和执行代码，无需任何云端API调用，仅需电费即可运行，GitHub获27700+ Star验证了本地化Agent的强烈需求。",
+  "signals": "GitHub 27723 Stars / 3125 Forks；Python实现；topics包含deepseek-r1、autonomous-agents",
+  "sources": [
+    {
+      "name": "GitHub Search (Browser & GUI Agents)",
+      "url": "https://github.com/Fosowl/agenticSeek",
+      "title": "Fosowl/agenticSeek: Fully Local Manus AI. No APIs, No $200 monthly bills. Enjoy an autonomous agent that thinks, browses the web, and code for the sole cost of electricity."
+    }
+  ],
+  "product_insight": {
+    "highlight": "将云端Agent能力完全本地化，用户数据不出设备即可享受自主Agent的便利，这对隐私敏感的企业用户和开发者群体具有天然吸引力，同时消除了按token计费的成本焦虑。",
+    "opportunity": "产品经理可瞄准对数据安全有严格要求的行业（金融、医疗、政府），提供预装本地Agent模型的工作站方案；或开发插件市场让用户在本地环境中扩展Agent能力而不触碰云端。"
+  },
+  "scientist_insight": {
+    "wall": "本地硬件算力有限，开源模型在复杂推理和长上下文任务上与顶级闭源模型仍有差距；纯本地部署时Agent的规划能力和错误恢复能力受限于模型规模。",
+    "idea": "研究混合推理架构让简单子任务在端侧小模型处理、复杂决策调用轻量云端模型；探索知识蒸馏技术将大模型的Agent规划能力压缩到适合本地运行的模型中。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning",
+    "rsi/model"
+  ],
+  "detail": {
+    "why_now": "DeepSeek-R1等开源推理模型的能力在2025年快速逼近闭源水平，加上本地硬件（如高显存GPU）价格下降，使得完全本地运行的自主Agent从概念验证走向社区广泛采用。",
+    "architecture_or_setup": "采用多Agent协作架构：规划Agent负责任务分解与调度，浏览Agent操控浏览器获取信息，编码Agent执行代码任务；底层接入DeepSeek-R1等开源模型作为推理引擎，全部在本地完成。",
+    "bottleneck_and_next": "当前在需要最新实时信息的任务和复杂多步推理场景下表现不如云端方案；下一步可通过RAG增强本地知识库、引入工具调用扩展能力边界，并优化推理效率降低硬件门槛。"
+  }
+}

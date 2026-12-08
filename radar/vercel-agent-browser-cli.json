@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "vercel-agent-browser-cli",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:20:57+08:00",
+  "board": "products",
+  "track": "浏览器与终端 Agent",
+  "stage": "early",
+  "score": 85,
+  "coords": {
+    "maturity": 50,
+    "research": 60
+  },
+  "title": "Vercel agent-browser: 55K Stars 的 Rust CLI，为 AI Agent 提供浏览器自动化原语",
+  "short_label": "agent-browser CLI",
+  "summary": "以 Rust 构建的命令行工具将浏览器自动化封装为 AI Agent 可调用的标准原语，开发者通过简单 CLI 指令即可让 LLM Agent 执行网页导航、元素交互与数据提取，大幅降低 Browser-Use 类应用的工程门槛。",
+  "signals": "GitHub 55867 stars / 3890 forks，Rust 实现，由 Vercel Labs 出品",
+  "sources": [
+    {
+      "name": "GitHub Search (Browser & GUI Agents)",
+      "url": "https://github.com/vercel-labs/agent-browser",
+      "title": "vercel-labs/agent-browser: Browser automation CLI for AI agents"
+    }
+  ],
+  "product_insight": {
+    "highlight": "将浏览器自动化的复杂性封装为极简 CLI 接口，AI Agent 只需通过标准输入输出即可控制浏览器，无需处理底层协议细节，使前端开发者也能快速构建 Browser-Use 产品。",
+    "opportunity": "产品经理可基于此 CLI 原语快速搭建面向特定场景的 Web Agent（如自动化测试、表单批量填写、网页数据采集），Vercel 生态的部署便利性使得从原型到上线的链路极短，适合 MVP 验证。"
+  },
+  "scientist_insight": {
+    "wall": "CLI 接口虽然降低了工程门槛，但将浏览器操作抽象为文本指令会丢失视觉上下文信息；Agent 在复杂交互页面（如拖拽、多级菜单）上的操作成功率仍有明显上限。",
+    "idea": "研究视觉-语言联合的动作空间设计，让 Agent 同时接收页面截图与结构化 DOM 信息作为输入，输出兼具语义描述与坐标定位的复合动作指令，提升在高交互复杂度页面上的操控精度与泛化性。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "detail": {
+    "why_now": "Browser-Use 类 AI Agent 在 2025-2026 年成为热门方向，但现有方案（如 Playwright、Puppeteer）的工程复杂度对多数开发者过高；Rust 的高性能与 Vercel Labs 的前端生态影响力使得这一 CLI 工具迅速获得社区认可，填补了 Agent 浏览器操控的轻量级工具缺口。",
+    "architecture_or_setup": "核心为 Rust 编写的 CLI 程序，内部封装 Chromium DevTools Protocol 实现浏览器控制，对外暴露简洁的命令行接口供 LLM Agent 通过函数调用或 shell 执行方式驱动，支持页面导航、元素点击、文本输入与内容提取等标准操作。",
+    "bottleneck_and_next": "当前瓶颈在于纯 CLI 交互模式对视觉密集型任务的适配不足；下一步可集成截图分析与视觉定位能力，同时探索作为 MCP Server 运行的模式，使其成为 Agent 框架的标准浏览器工具层。"
+  }
+}

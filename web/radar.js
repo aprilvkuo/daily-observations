@@ -32,6 +32,9 @@
     scale: '放量拐点'
   };
 
+  var PAGE_SIZE = 16;
+  var MINI_MAX_NODES = 24;
+
   var PAPER_DOMAINS = { rsi: true, agent: true, ai: true, embodied: true };
 
   var SVG_ICONS = {
@@ -105,17 +108,47 @@
     return Math.max(lo, Math.min(hi, val));
   }
 
+  function paginateRadarItems(items, visibleCount, showAll) {
+    var list = Array.isArray(items) ? items : [];
+    var total = list.length;
+    var cap = showAll ? total : Math.max(PAGE_SIZE, Number(visibleCount) || PAGE_SIZE);
+    var shown = list.slice(0, cap);
+    var remaining = Math.max(0, total - shown.length);
+    return {
+      items: shown,
+      shownCount: shown.length,
+      totalCount: total,
+      remaining: remaining,
+      hasMore: remaining > 0
+    };
+  }
+
+  function selectMiniQuadrantItems(items, selectedSlug, maxNodes) {
+    var list = Array.isArray(items) ? items : [];
+    var cap = maxNodes || MINI_MAX_NODES;
+    if (list.length <= cap) return list.slice();
+    var ranked = list.slice().sort(function (a, b) {
+      var aSel = selectedSlug && a.slug === selectedSlug ? 1 : 0;
+      var bSel = selectedSlug && b.slug === selectedSlug ? 1 : 0;
+      if (aSel !== bSel) return bSel - aSel;
+      var scoreDiff = (Number(b.score) || 0) - (Number(a.score) || 0);
+      if (scoreDiff !== 0) return scoreDiff;
+      return String(b.date || '').localeCompare(String(a.date || ''));
+    });
+    return ranked.slice(0, cap);
+  }
+
   /**
    * Dynamic non-overlapping SVG quadrant layout for arbitrary N nodes.
-   * Returns array of { item, cx, cy, labelX, labelY, anchor, showLabel, leader, box }.
+   * Returns array of { item, cx, cy, dotR, opacity, labelX, labelY, anchor, showLabel, leader, box }.
    */
   function layoutQuadrantNodes(items, opts) {
     var plot = opts.plot; // { left, top, width, height }
-    var dotR = opts.dotR || 5.5;
+    var baseDotR = opts.dotR || (items.length > 48 ? 4.8 : (items.length > 24 ? 5.4 : 6.4));
     var fontSize = opts.fontSize || 10.5;
     var padX = opts.padX || 18;
     var padY = opts.padY || 22;
-    var maxLabels = opts.maxLabels || 20;
+    var maxLabels = opts.maxLabels || 18;
     var skipOnCollision = !!opts.skipOnCollision;
     var selectedSlug = opts.selectedSlug || null;
     var activeSet = opts.activeSet || null;
@@ -126,26 +159,42 @@
     var minY = plot.top + padY;
     var maxY = plot.top + plot.height - padY;
 
-    // 1. Map normalized (maturity, research) in [0,100] -> (cx, cy)
+    var minScore = 100;
+    var maxScore = 0;
+    for (var sIdx = 0; sIdx < items.length; sIdx++) {
+      var sc = Number(items[sIdx].score) || 75;
+      if (sc < minScore) minScore = sc;
+      if (sc > maxScore) maxScore = sc;
+    }
+    var scoreSpan = Math.max(1, maxScore - minScore);
+
+    // 1. Map normalized (maturity, research) in [0,100] -> (cx, cy) with score-weighted visual hierarchy
     var nodes = items.map(function (it, idx) {
       var m = clamp(Number(it.coords && it.coords.maturity) || 50, 0, 100);
       var r = clamp(Number(it.coords && it.coords.research) || 50, 0, 100);
       var cx = minX + (m / 100) * (maxX - minX);
       var cy = maxY - (r / 100) * (maxY - minY);
+      var score = Number(it.score) || 75;
+      var norm = clamp((score - minScore) / scoreSpan, 0, 1);
+      var rScale = items.length > 24 ? (0.82 + norm * 0.34) : (0.92 + norm * 0.16);
+      var nodeOpacity = items.length > 24 ? (0.68 + norm * 0.32) : 1;
       return {
         item: it,
         idx: idx,
         cx: cx,
         cy: cy,
-        score: Number(it.score) || 0,
+        dotR: Math.round(baseDotR * rScale * 10) / 10,
+        nodeOpacity: Math.round(nodeOpacity * 100) / 100,
+        score: score,
         active: !activeSet || !!activeSet[it.slug],
         selected: selectedSlug === it.slug
       };
     });
 
     // 2. Deterministic repulsion so coincident or dense nodes separate cleanly
-    var minDist = dotR * 2.6 + 3;
-    for (var iter = 0; iter < 24; iter++) {
+    var minDist = items.length > 48 ? (baseDotR * 2.25 + 1.8) : (baseDotR * 2.6 + 3);
+    var repulseIters = items.length > 48 ? 30 : 24;
+    for (var iter = 0; iter < repulseIters; iter++) {
       var moved = false;
       for (var i = 0; i < nodes.length; i++) {
         for (var j = i + 1; j < nodes.length; j++) {
@@ -189,15 +238,15 @@
     var labelCount = 0;
     var labelH = Math.ceil(fontSize * 1.32);
 
-    var r1 = dotR + 6;
-    var r2 = dotR + 18;
-    var r3 = dotR + 32;
-    var r4 = dotR + 46;
+    var r1 = baseDotR + 6;
+    var r2 = baseDotR + 18;
+    var r3 = baseDotR + 32;
+    var r4 = baseDotR + 46;
     var candidatesSpec = [
       { dx: r1, dy: 0, anchor: 'start' },
       { dx: -r1, dy: 0, anchor: 'end' },
-      { dx: 0, dy: -(dotR + labelH * 0.68), anchor: 'middle' },
-      { dx: 0, dy: (dotR + labelH * 0.82), anchor: 'middle' },
+      { dx: 0, dy: -(baseDotR + labelH * 0.68), anchor: 'middle' },
+      { dx: 0, dy: (baseDotR + labelH * 0.82), anchor: 'middle' },
       { dx: r1, dy: -labelH * 0.78, anchor: 'start' },
       { dx: r1, dy: labelH * 0.82, anchor: 'start' },
       { dx: -r1, dy: -labelH * 0.78, anchor: 'end' },
@@ -208,8 +257,8 @@
       { dx: r2, dy: labelH * 0.9, anchor: 'start' },
       { dx: -r2, dy: -labelH * 0.85, anchor: 'end' },
       { dx: -r2, dy: labelH * 0.9, anchor: 'end' },
-      { dx: 0, dy: -(dotR + labelH * 1.75), anchor: 'middle' },
-      { dx: 0, dy: (dotR + labelH * 1.85), anchor: 'middle' },
+      { dx: 0, dy: -(baseDotR + labelH * 1.75), anchor: 'middle' },
+      { dx: 0, dy: (baseDotR + labelH * 1.85), anchor: 'middle' },
       { dx: r3, dy: -labelH * 0.4, anchor: 'start' },
       { dx: -r3, dy: -labelH * 0.4, anchor: 'end' },
       { dx: r3, dy: labelH * 0.6, anchor: 'start' },
@@ -222,8 +271,8 @@
       { dx: -r4, dy: -labelH * 1.1, anchor: 'end' },
       { dx: r4, dy: labelH * 1.2, anchor: 'start' },
       { dx: -r4, dy: labelH * 1.2, anchor: 'end' },
-      { dx: 0, dy: -(dotR + labelH * 2.85), anchor: 'middle' },
-      { dx: 0, dy: (dotR + labelH * 2.95), anchor: 'middle' }
+      { dx: 0, dy: -(baseDotR + labelH * 2.85), anchor: 'middle' },
+      { dx: 0, dy: (baseDotR + labelH * 2.95), anchor: 'middle' }
     ];
 
     var boundLeft = plot.left + 4;
@@ -242,22 +291,26 @@
 
       var box = { x: bx, y: by, w: w, h: labelH };
       var penalty = 0;
+      var outOfBounds = false;
+      var overlapsPlaced = false;
 
-      if (box.x < boundLeft) penalty += 600 + (boundLeft - box.x) * 20;
-      if (box.x + box.w > boundRight) penalty += 600 + (box.x + box.w - boundRight) * 20;
-      if (box.y < boundTop) penalty += 600 + (boundTop - box.y) * 20;
-      if (box.y + box.h > boundBottom) penalty += 600 + (box.y + box.h - boundBottom) * 20;
+      if (box.x < boundLeft) { outOfBounds = true; penalty += 800 + (boundLeft - box.x) * 25; }
+      if (box.x + box.w > boundRight) { outOfBounds = true; penalty += 800 + (box.x + box.w - boundRight) * 25; }
+      if (box.y < boundTop) { outOfBounds = true; penalty += 800 + (boundTop - box.y) * 25; }
+      if (box.y + box.h > boundBottom) { outOfBounds = true; penalty += 800 + (box.y + box.h - boundBottom) * 25; }
 
       for (var p = 0; p < placedBoxes.length; p++) {
         if (rectsOverlap(box, placedBoxes[p], 2.5)) {
-          penalty += 380;
+          overlapsPlaced = true;
+          penalty += 520;
         }
       }
 
+      var otherDotPen = opts.otherDotPenalty != null ? opts.otherDotPenalty : (items.length > 32 ? 26 : 110);
       for (var dIdx = 0; dIdx < nodes.length; dIdx++) {
         var dn = nodes[dIdx];
-        if (rectCircleOverlap(box, dn.cx, dn.cy, dotR + 2)) {
-          penalty += (dn === n ? 240 : (opts.otherDotPenalty != null ? opts.otherDotPenalty : 130));
+        if (rectCircleOverlap(box, dn.cx, dn.cy, dn.dotR + 1.8)) {
+          penalty += (dn === n ? 240 : otherDotPen);
         }
       }
 
@@ -269,7 +322,16 @@
 
       var dist = Math.sqrt((lx - n.cx) * (lx - n.cx) + (ly - n.cy) * (ly - n.cy));
       penalty += dist * 0.25 + orderBias;
-      return { penalty: penalty, lx: lx, ly: ly, anchor: anchor, box: box, dist: dist };
+      return {
+        penalty: penalty,
+        lx: lx,
+        ly: ly,
+        anchor: anchor,
+        box: box,
+        dist: dist,
+        outOfBounds: outOfBounds,
+        overlapsPlaced: overlapsPlaced
+      };
     }
 
     order.forEach(function (n) {
@@ -292,11 +354,13 @@
         }
       }
 
-      // Extended spiral search when big canvas has a dense cluster and standard rings collided
-      if (!skipOnCollision && best && best.penalty >= 130) {
+      // Extended spiral search when dense clusters caused standard rings to collide or clip
+      if (best && (best.outOfBounds || best.overlapsPlaced || (!skipOnCollision && best.penalty >= 130))) {
         var stepY = labelH + 4;
+        var spanX = skipOnCollision ? 88 : 110;
+        var stepX = skipOnCollision ? 28 : 36;
         for (var gy = boundTop + labelH; gy <= boundBottom - 4; gy += stepY) {
-          for (var gxOffset = -110; gxOffset <= 110; gxOffset += 36) {
+          for (var gxOffset = -spanX; gxOffset <= spanX; gxOffset += stepX) {
             var candG = evaluateCandidate(n, clamp(n.cx + gxOffset, boundLeft + w / 2, boundRight - w / 2), gy, 'middle', w, 12);
             if (candG.penalty < best.penalty) {
               best = candG;
@@ -305,7 +369,12 @@
         }
       }
 
-      if (skipOnCollision && !n.selected && best.penalty >= (opts.collisionThreshold != null ? opts.collisionThreshold : 160)) {
+      // Hard guarantee: never place a colliding or clipped label when skipOnCollision is active
+      if (skipOnCollision && (!best || best.outOfBounds || best.overlapsPlaced)) {
+        n.showLabel = false;
+        return;
+      }
+      if (skipOnCollision && !n.selected && best.penalty >= (opts.collisionThreshold != null ? opts.collisionThreshold : 220)) {
         n.showLabel = false;
         return;
       }
@@ -315,7 +384,7 @@
       n.labelY = Math.round((best.ly + fontSize * 0.32) * 10) / 10;
       n.anchor = best.anchor;
       n.box = best.box;
-      n.leader = best.dist > dotR + 13;
+      n.leader = best.dist > baseDotR + 13;
       placedBoxes.push(best.box);
       labelCount += 1;
     });
@@ -370,7 +439,11 @@
 
   if (typeof module !== 'undefined') {
     module.exports = {
+      PAGE_SIZE: PAGE_SIZE,
+      MINI_MAX_NODES: MINI_MAX_NODES,
       layoutQuadrantNodes: layoutQuadrantNodes,
+      paginateRadarItems: paginateRadarItems,
+      selectMiniQuadrantItems: selectMiniQuadrantItems,
       filterRadarItems: filterRadarItems,
       paperTagHref: paperTagHref,
       scoreBars: scoreBars,
@@ -409,11 +482,29 @@
     track: 'all',
     stage: 'all',
     query: '',
+    visibleCount: PAGE_SIZE,
+    showAll: false,
     focusSlug: null,
     spotlightSlug: ITEMS.length ? ITEMS[0].slug : null,
     expanded: {},
     drawerTab: {}
   };
+
+  function resetPagination() {
+    state.visibleCount = PAGE_SIZE;
+    state.showAll = false;
+  }
+
+  function ensureSlugVisible(slug, list) {
+    if (!slug || !Array.isArray(list)) return;
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].slug === slug) { idx = i; break; }
+    }
+    if (idx >= state.visibleCount) {
+      state.visibleCount = Math.ceil((idx + 1) / PAGE_SIZE) * PAGE_SIZE;
+    }
+  }
 
   // Parse URL params & #card-<slug> hash
   (function initFromUrl() {
@@ -464,29 +555,37 @@
     var midX = plot.left + plot.width / 2;
     var midY = plot.top + plot.height / 2;
     var selected = isBig ? state.spotlightSlug : (state.focusSlug || (state.view === 'map' ? state.spotlightSlug : null));
+    var isDense = isBig && svgItems.length > 24;
+    var baseDotR = isBig ? (svgItems.length > 48 ? 4.8 : (svgItems.length > 24 ? 5.4 : 6.4)) : (svgItems.length > 18 ? 3.8 : 4.2);
 
     var laid = layoutQuadrantNodes(svgItems, {
       plot: plot,
-      dotR: isBig ? 6.4 : 4.2,
-      fontSize: isBig ? 10.8 : 8.5,
+      dotR: baseDotR,
+      fontSize: isBig ? (isDense ? 10.2 : 10.8) : 8.5,
       padX: isBig ? 22 : 14,
       padY: isBig ? 26 : 17,
       boundTopPad: isBig ? 22 : 14,
       boundBottomPad: isBig ? 20 : 12,
       cornerHeight: isBig ? 20 : 13,
-      otherDotPenalty: isBig ? 130 : 42,
+      otherDotPenalty: isBig ? (isDense ? 24 : 110) : 34,
       cornerPenalty: isBig ? 90 : 55,
-      collisionThreshold: 170,
-      maxLabels: isBig ? 24 : (svgItems.length >= 12 ? 9 : 8),
-      skipOnCollision: !isBig,
+      collisionThreshold: isBig ? 240 : 190,
+      maxLabels: isBig ? (isDense ? 18 : 24) : (svgItems.length >= 12 ? 9 : 8),
+      skipOnCollision: !isBig || isDense,
       selectedSlug: selected,
       activeSet: filteredSet,
       labelFn: function (it, idx) {
         if (!isBig) return it.short_label;
+        if (isDense) return it.short_label;
         var prefix = (idx + 1 < 10 ? '0' : '') + (idx + 1) + ' ';
         return prefix + it.short_label;
       }
     });
+
+    var labeledCount = 0;
+    for (var lc = 0; lc < laid.length; lc++) {
+      if (laid[lc].showLabel) labeledCount++;
+    }
 
     var parts = [];
     parts.push(
@@ -518,9 +617,10 @@
       parts.push('<text x="15" y="' + midY + '" text-anchor="middle" font-size="9.5" fill="var(--muted)" font-family="var(--font-sans)" transform="rotate(-90 15 ' + midY + ')">科研攻坚价值 →</text>');
     }
 
-    // Draw labels first (layer 1) and clickable node markers on top (layer 2) so labels never block dots
+    // Draw dots (sorted low-score -> high-score -> selected) and labels cleanly
     laid.sort(function (a, b) {
       if (a.selected !== b.selected) return a.selected ? 1 : -1;
+      if (a.score !== b.score) return a.score - b.score;
       return a.idx - b.idx;
     });
 
@@ -538,7 +638,7 @@
       }
       parts.push(
         '<text class="radar-svg-text" x="' + n.labelX + '" y="' + n.labelY + '" text-anchor="' + n.anchor +
-        '" font-size="' + (isBig ? 10.8 : 8.5) + '" font-weight="' + (n.selected ? '700' : '500') +
+        '" font-size="' + (isBig ? (isDense ? 10.2 : 10.8) : 8.5) + '" font-weight="' + (n.selected ? '700' : '500') +
         '" fill="' + (n.selected ? 'var(--text)' : 'var(--text-soft)') +
         '" font-family="var(--font-sans)">' + esc(n.labelText) + '</text>'
       );
@@ -548,10 +648,11 @@
     laid.forEach(function (n) {
       var it = n.item;
       var fill = nodeColor(it.stage);
-      var op = n.active ? '1' : '0.22';
+      var op = n.selected ? '1' : (n.active ? String(n.nodeOpacity != null ? n.nodeOpacity : 1) : '0.22');
       var attr = isBig ? 'data-spot="' + esc(it.slug) + '"' : 'data-node="' + esc(it.slug) + '"';
       var isChallenge = it.board === 'challenges';
-      var tipLabel = ((n.idx + 1 < 10 ? '0' : '') + (n.idx + 1) + ' ' + (it.short_label || it.title) + ' · ' + it.score + '分');
+      var tipLabel = ((it.short_label || it.title) + ' · ' + it.score + '分 · ' + BOARD_LABELS[it.board]);
+      var rVal = n.dotR || baseDotR;
       parts.push(
         '<g class="radar-svg-node" ' + attr + ' data-cx="' + n.cx + '" data-cy="' + n.cy +
         '" data-tip="' + esc(tipLabel) + '" opacity="' + op + '" tabindex="0" role="button" aria-label="' + esc(it.title) + '">'
@@ -559,31 +660,35 @@
       parts.push('<title>' + esc(it.title + '（' + it.score + '分 · ' + BOARD_LABELS[it.board] + '）') + '</title>');
 
       if (n.selected) {
-        parts.push('<circle cx="' + n.cx + '" cy="' + n.cy + '" r="' + (isBig ? 14 : 10) + '" fill="none" stroke="' + fill + '" stroke-width="1.6" stroke-opacity="0.5" pointer-events="none"/>');
+        parts.push('<circle cx="' + n.cx + '" cy="' + n.cy + '" r="' + (isBig ? 13 : 9.5) + '" fill="none" stroke="' + fill + '" stroke-width="1.6" stroke-opacity="0.55" pointer-events="none"/>');
       }
 
       // Generous invisible hit area so small SVG nodes are effortless to click/tap
-      parts.push('<circle class="radar-hit" cx="' + n.cx + '" cy="' + n.cy + '" r="' + (isBig ? 13 : 9.5) + '" fill="transparent"/>');
+      parts.push('<circle class="radar-hit" cx="' + n.cx + '" cy="' + n.cy + '" r="' + (isBig ? (isDense ? 10 : 13) : 9) + '" fill="transparent"/>');
 
       // Products = filled circle, Challenges = rotated diamond marker for instant visual distinction
       if (isChallenge) {
-        var dr = n.selected ? (isBig ? 7.8 : 5.6) : (isBig ? 6.2 : 4.5);
+        var dr = n.selected ? (rVal + 1.8) : (rVal + 0.2);
         var pts = [
           n.cx + ',' + (n.cy - dr),
           (n.cx + dr) + ',' + n.cy,
           n.cx + ',' + (n.cy + dr),
           (n.cx - dr) + ',' + n.cy
         ].join(' ');
-        parts.push('<polygon points="' + pts + '" fill="' + fill + '" stroke="var(--surface)" stroke-width="' + (isBig ? 1.8 : 1.4) + '"/>');
+        parts.push('<polygon points="' + pts + '" fill="' + fill + '" stroke="var(--surface)" stroke-width="' + (isBig ? 1.5 : 1.2) + '"/>');
       } else {
-        var cr = n.selected ? (isBig ? 8 : 5.8) : (isBig ? 6.4 : 4.6);
-        parts.push('<circle cx="' + n.cx + '" cy="' + n.cy + '" r="' + cr + '" fill="' + fill + '" stroke="var(--surface)" stroke-width="' + (isBig ? 1.8 : 1.4) + '"/>');
+        var cr = n.selected ? (rVal + 1.8) : rVal;
+        parts.push('<circle cx="' + n.cx + '" cy="' + n.cy + '" r="' + cr + '" fill="' + fill + '" stroke="var(--surface)" stroke-width="' + (isBig ? 1.5 : 1.2) + '"/>');
       }
       parts.push('</g>');
     });
 
     parts.push('<g class="radar-svg-hover-layer" pointer-events="none"></g>');
-    return parts.join('');
+    return {
+      svg: parts.join(''),
+      labeledCount: labeledCount,
+      totalCount: laid.length
+    };
   }
 
   function showSvgHoverTip(svgEl, nodeEl) {
@@ -653,7 +758,8 @@
     if (!items.length) {
       return '<div class="radar-empty"><h2>当前筛选下暂无匹配条目</h2><p>试试清空关键词，或切换赛道与信号阶段。</p></div>';
     }
-    return '<div class="radar-cards">' + items.map(function (item, idx) {
+    var paged = paginateRadarItems(items, state.visibleCount, state.showAll);
+    var cardsHtml = '<div class="radar-cards">' + paged.items.map(function (item, idx) {
       var num = (idx + 1 < 10 ? '0' : '') + (idx + 1);
       var slug = item.slug;
       var isOpen = !!state.expanded[slug];
@@ -765,32 +871,48 @@
         '</article>'
       );
     }).join('') + '</div>';
+
+    if (!paged.hasMore) {
+      return cardsHtml;
+    }
+    return cardsHtml +
+      '<div class="radar-pager" role="navigation" aria-label="列表分页控制">' +
+        '<span class="radar-pager-info">已显示 ' + paged.shownCount + ' / ' + paged.totalCount + ' 条</span>' +
+        '<div class="radar-pager-actions">' +
+          '<button type="button" class="radar-pager-btn is-primary" data-pager="more">加载更多（剩余 ' + paged.remaining + ' 条）</button>' +
+          '<button type="button" class="radar-pager-btn" data-pager="all">显示全部</button>' +
+        '</div>' +
+      '</div>';
   }
 
   function renderMapView(filtered, filteredSet) {
     if (!ITEMS.length) {
       return '<div class="radar-empty"><h2>方向地图等待条目入库</h2><p>发布条目后将自动生成商业成熟度 × 科研攻坚价值 2×2 象限分布。</p></div>';
     }
-    var spot = ITEMS.find(function (x) { return x.slug === state.spotlightSlug; }) || filtered[0] || ITEMS[0];
-    if (filtered.length && !filteredSet[spot.slug]) {
-      spot = filtered[0];
-      state.spotlightSlug = spot.slug;
+    if (!filtered.length) {
+      return '<div class="radar-empty"><h2>当前筛选下暂无匹配方向</h2><p>试试清空关键词，或切换赛道与信号阶段。</p></div>';
     }
+    var spot = filtered.find(function (x) { return x.slug === state.spotlightSlug; }) || filtered[0];
+    state.spotlightSlug = spot.slug;
 
-    var spotIdx = ITEMS.indexOf(spot) + 1;
+    var spotIdx = filtered.indexOf(spot) + 1;
     var spotNum = (spotIdx < 10 ? '0' : '') + spotIdx;
     var spotLinks = (spot.sources || []).map(function (s) {
       return '<a class="radar-src-link" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' +
         esc(s.name) + ' ' + SVG_ICONS.ext + '</a>';
     }).join('');
 
-    var bigSvg = renderQuadrantSvg(ITEMS, filteredSet, 'big');
+    var bigRes = renderQuadrantSvg(filtered, filteredSet, 'big');
+    var mapNote = '共 ' + bigRes.totalCount + ' 个方向，已标注前 ' + bigRes.labeledCount + ' 个高分节点，点击或悬浮任意圆点查看详情';
 
     return (
       '<div class="radar-quad-wrap">' +
         '<div class="radar-quad-canvas-card">' +
           '<div class="radar-quad-head">' +
-            '<h3>方向地图（点击任意节点查看双视角聚光灯）</h3>' +
+            '<div class="radar-quad-title-wrap">' +
+              '<h3>方向地图</h3>' +
+              '<p class="radar-quad-note">' + esc(mapNote) + '</p>' +
+            '</div>' +
             '<div class="radar-quad-legend">' +
               '<span class="radar-legend-item"><span class="radar-shape-dot"></span>圆点=AI新应用</span>' +
               '<span class="radar-legend-item"><span class="radar-shape-diamond"></span>菱形=新方向</span>' +
@@ -799,7 +921,7 @@
               '<span class="radar-legend-item"><span class="radar-stage-dot dot-proto"></span>原型探索</span>' +
             '</div>' +
           '</div>' +
-          '<svg id="radar-big-quadrant" class="radar-svg" viewBox="0 0 680 364" role="img" aria-label="产品与方向战略象限大图">' + bigSvg + '</svg>' +
+          '<svg id="radar-big-quadrant" class="radar-svg" viewBox="0 0 680 364" role="img" aria-label="产品与方向战略象限大图">' + bigRes.svg + '</svg>' +
         '</div>' +
         '<div class="radar-spotlight">' +
           '<div class="radar-spotlight-top">' +
@@ -859,8 +981,24 @@
     var filteredSet = {};
     filtered.forEach(function (x) { filteredSet[x.slug] = true; });
 
+    if (state.focusSlug) {
+      ensureSlugVisible(state.focusSlug, filtered);
+    }
+
     if (heroCountEl) heroCountEl.textContent = String(filtered.length);
-    if (miniSvgEl) miniSvgEl.innerHTML = renderQuadrantSvg(ITEMS, filteredSet, 'mini');
+    if (miniSvgEl) {
+      var miniSource = filtered.length ? filtered : ITEMS;
+      var miniSelected = state.focusSlug || (state.view === 'map' ? state.spotlightSlug : null);
+      var miniNodes = selectMiniQuadrantItems(miniSource, miniSelected, MINI_MAX_NODES);
+      var miniRes = renderQuadrantSvg(miniNodes, filteredSet, 'mini');
+      miniSvgEl.innerHTML = miniRes.svg;
+      var miniSubEl = document.querySelector('.radar-mini-head span');
+      if (miniSubEl) {
+        miniSubEl.textContent = miniSource.length > MINI_MAX_NODES
+          ? ('Top ' + miniNodes.length + ' / 共 ' + miniSource.length + ' 条 · 点击聚焦')
+          : '点击节点聚焦';
+      }
+    }
 
     if (focusBannerEl && focusTextEl) {
       var fItem = state.focusSlug ? ITEMS.find(function (x) { return x.slug === state.focusSlug; }) : null;
@@ -884,9 +1022,13 @@
       scientist: '偏科研灵感'
     };
     if (statusBarEl) {
+      var pagedInfo = paginateRadarItems(filtered, state.visibleCount, state.showAll);
+      var countText = (state.view !== 'map' && pagedInfo.hasMore)
+        ? ('当前展开 ' + pagedInfo.shownCount + ' / ' + filtered.length + ' 条（共 ' + ITEMS.length + ' 条公开信号）')
+        : ('显示 ' + filtered.length + ' / ' + ITEMS.length + ' 条公开信号');
       statusBarEl.innerHTML =
         '<span>视图：' + esc(viewNames[state.view] || '全部轻榜') + ' · 视角：' + esc(perspNames[state.perspective] || '双视角') + '</span>' +
-        '<span>显示 ' + filtered.length + ' / ' + ITEMS.length + ' 条公开信号</span>';
+        '<span>' + countText + '</span>';
     }
 
     if (state.view === 'map') {
@@ -901,10 +1043,12 @@
     state.track = 'all';
     state.stage = 'all';
     state.query = '';
+    resetPagination();
     if (searchEl) searchEl.value = '';
     state.focusSlug = slug;
     state.spotlightSlug = slug;
     state.expanded[slug] = true;
+    ensureSlugVisible(slug, ITEMS);
     render();
     var el = document.getElementById('card-' + slug);
     if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -965,6 +1109,7 @@
       var btn = e.target.closest('[data-track]');
       if (!btn) return;
       state.track = btn.getAttribute('data-track');
+      resetPagination();
       render();
     });
   }
@@ -974,6 +1119,7 @@
       var btn = e.target.closest('[data-stage]');
       if (!btn) return;
       state.stage = btn.getAttribute('data-stage');
+      resetPagination();
       render();
     });
   }
@@ -981,6 +1127,7 @@
   if (searchEl) {
     searchEl.addEventListener('input', function () {
       state.query = searchEl.value.trim();
+      resetPagination();
       render();
     });
   }
@@ -990,6 +1137,7 @@
       var btn = e.target.closest('[data-view]');
       if (!btn) return;
       state.view = btn.getAttribute('data-view');
+      resetPagination();
       render();
     });
   }
@@ -999,6 +1147,7 @@
       var btn = e.target.closest('[data-persp]');
       if (!btn) return;
       state.perspective = btn.getAttribute('data-persp');
+      resetPagination();
       render();
     });
   }
@@ -1012,8 +1161,28 @@
       clearSvgHoverTip(document.getElementById('radar-big-quadrant'));
     }
   });
+  contentEl.addEventListener('focusin', function (e) {
+    var node = e.target.closest('#radar-big-quadrant .radar-svg-node');
+    if (node) showSvgHoverTip(document.getElementById('radar-big-quadrant'), node);
+  });
+  contentEl.addEventListener('focusout', function (e) {
+    if (e.target.closest('#radar-big-quadrant .radar-svg-node')) {
+      clearSvgHoverTip(document.getElementById('radar-big-quadrant'));
+    }
+  });
 
   contentEl.addEventListener('click', function (e) {
+    var pagerBtn = e.target.closest('[data-pager]');
+    if (pagerBtn) {
+      var action = pagerBtn.getAttribute('data-pager');
+      if (action === 'more') {
+        state.visibleCount += PAGE_SIZE;
+      } else if (action === 'all') {
+        state.showAll = true;
+      }
+      render();
+      return;
+    }
     var toggleBtn = e.target.closest('[data-toggle]');
     if (toggleBtn) {
       var slug = toggleBtn.getAttribute('data-toggle');

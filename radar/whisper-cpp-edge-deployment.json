@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "whisper-cpp-edge-deployment",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:49:57+08:00",
+  "board": "products",
+  "track": "AI 语音与实时交互",
+  "stage": "scale",
+  "score": 84,
+  "coords": {
+    "maturity": 78,
+    "research": 52
+  },
+  "title": "whisper.cpp: 56K Star 的端侧语音识别基础设施已成型",
+  "short_label": "whisper.cpp端侧ASR",
+  "summary": "OpenAI Whisper 模型的 C/C++ 移植版本 whisper.cpp 获 56000+ Star，已成为在树莓派、手机等边缘设备上部署高质量语音识别的事实标准基础设施。",
+  "signals": "GitHub 56020 Stars / 6422 Forks；topics 包含 speech-recognition, inference, transformer",
+  "sources": [
+    {
+      "name": "GitHub Search (Voice & Audio AI)",
+      "url": "https://github.com/ggml-org/whisper.cpp",
+      "title": "ggml-org/whisper.cpp: Port of OpenAI's Whisper model in C/C++"
+    }
+  ],
+  "product_insight": {
+    "highlight": "将云端级 ASR 能力压缩到可在消费级硬件运行，使离线语音输入、隐私优先的本地转录成为可行的产品形态，无需依赖任何云服务。",
+    "opportunity": "产品经理可基于 whisper.cpp 构建完全离线的语音笔记、会议助手或无障碍工具；端侧部署意味着零边际成本与数据不出设备的隐私承诺。"
+  },
+  "scientist_insight": {
+    "wall": "C/C++ 移植虽解决了部署问题，但量化后的精度损失在多语言/口音场景下放大明显，且流式推理的 chunk 策略仍需手工调优。",
+    "idea": "研究面向端侧的自适应量化方案——根据硬件算力动态选择模型精度，结合投机解码在延迟与准确率之间取得更优帕累托前沿。"
+  },
+  "paper_tags": [
+    "ai/architecture",
+    "rsi/model"
+  ],
+  "detail": {
+    "why_now": "边缘设备算力（NPU/GPU）快速提升与 ggml 量化框架成熟，使得原本需要云端 GPU 的 Whisper 模型能在手机和嵌入式设备上实时运行，端侧 AI 语音需求随之爆发。",
+    "architecture_or_setup": "whisper.cpp 将 Whisper 的 Encoder-Decoder Transformer 架构用纯 C/C++ 重写，支持 GGML 量化格式（从 FP16 到 INT4），可在 CPU-only 环境下以可接受延迟完成转录。",
+    "bottleneck_and_next": "瓶颈在于超长音频的内存占用与流式场景下的延迟抖动；下一步可向分块推理优化、与端侧 VAD 深度集成方向演进，实现真正的实时逐句转录体验。"
+  }
+}

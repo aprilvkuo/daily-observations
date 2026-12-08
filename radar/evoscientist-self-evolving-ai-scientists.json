@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "slug": "evoscientist-self-evolving-ai-scientists",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T01:01:57+08:00",
+  "board": "products",
+  "track": "AI 科研与生命科学",
+  "stage": "early",
+  "score": 90,
+  "coords": {
+    "maturity": 32,
+    "research": 85
+  },
+  "title": "EvoScientist: 自进化多智能体让 AI 科学家自己迭代研究范式",
+  "short_label": "自进化科研Agent",
+  "summary": "EvoScientist 用自进化多智能体架构将「Vibe Research」落地：AI 科学家不仅执行实验假设，还能自主反思、修改研究策略并跨轮次进化，把科研流程从单次问答推向持续自我迭代的新形态。",
+  "signals": "GitHub 5167 stars / 386 forks，话题标签覆盖 ai-agent、ai4science、multi-agent-system、vibe-research",
+  "sources": [
+    {
+      "name": "GitHub Search (AI Science & Bio)",
+      "url": "https://github.com/EvoScientist/EvoScientist",
+      "title": "EvoScientist/EvoScientist: Harness Vibe Research with Self-evolving AI Scientists"
+    }
+  ],
+  "product_insight": {
+    "highlight": "核心突破在于多智能体不仅执行科研子任务，还具备跨轮次自进化能力——研究策略本身成为可优化对象，产品形态从「问答式助手」跃迁为「持续迭代的研究伙伴」。",
+    "opportunity": "产品经理可将自进化 Agent 范式移植到药物发现、材料筛选等长周期研发场景，构建能根据实验反馈自动调整假设优先级的科研 Copilot。"
+  },
+  "scientist_insight": {
+    "wall": "自进化策略缺乏可靠外部验证信号，Agent 可能陷入「自我强化偏见」——在没有真实实验闭环校验时，进化方向难以保证科学正确性。",
+    "idea": "引入湿实验反馈或高置信度模拟作为进化适应度函数，结合课程学习让 Agent 从简单假设逐步过渡到复杂跨学科问题，提升进化效率与可靠性。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning",
+    "rsi/verifier"
+  ],
+  "detail": {
+    "why_now": "大模型推理能力跨过「可规划多步实验」门槛后，研究者开始尝试让 Agent 不仅执行单一任务，而是自主设计-执行-反思-迭代的完整科研循环。多智能体协调框架的成熟使角色分工与策略进化成为可能，GitHub 高热度印证了社区对 AI Scientist 范式的强烈兴趣。",
+    "architecture_or_setup": "系统采用多 Agent 协作架构，每个 Agent 承担假设生成、实验设计、结果分析等角色；关键创新在于引入自进化机制——Agent 能根据历史轮次表现修改自身策略与协作方式，实现研究范式的跨代跃迁而非单次执行。",
+    "bottleneck_and_next": "当前瓶颈在于缺乏真实实验闭环验证，Agent 进化可能偏离科学有效方向。下一步需接入自动化实验室硬件反馈，或构建高保真模拟器作为进化适应度信号，同时探索进化策略的可解释性审计机制。"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "qwen-tts-dialect-prosody-control",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:51:57+08:00",
+  "board": "products",
+  "track": "AI 语音与实时交互",
+  "stage": "scale",
+  "score": 85,
+  "coords": {
+    "maturity": 74,
+    "research": 68
+  },
+  "title": "Qwen-TTS 方言版: 百万小时数据驱动的自然韵律自动适配",
+  "short_label": "Qwen-TTS方言",
+  "summary": "阿里通义千问团队发布 Qwen-TTS 方言更新，基于数百万小时语音数据训练，模型可根据输入文本自动调节韵律、节奏与情感语调，在方言场景下实现接近真人的自然度。",
+  "signals": "Qwen 官方博客发布；API 已上线可通过 DashScope 调用；训练数据规模达数百万小时",
+  "sources": [
+    {
+      "name": "Qwen Blog",
+      "url": "https://qwenlm.github.io/blog/qwen-tts",
+      "title": "Time to Speak Some Dialects, Qwen-TTS!"
+    }
+  ],
+  "product_insight": {
+    "highlight": "无需手动标注韵律标签，模型自动根据文本语义调整语气与方言口音——这将有声书制作、虚拟主播等场景的配音流程从人工调参简化为一键生成。",
+    "opportunity": "产品经理可基于此构建多语言/多方言内容本地化管线：输入中文文案即自动生成带正确方言韵律的音频，覆盖出海内容的语音本地化需求。"
+  },
+  "scientist_insight": {
+    "wall": "数百万小时数据的口音多样性仍不均匀，主流方言覆盖较好但小众变体可能退化；自动韵律控制在情感细微度上与人类配音仍有感知差距。",
+    "idea": "引入文本语义-韵律对齐的细粒度控制信号，研究如何让模型理解'讽刺''犹豫'等高层语用意图并映射到恰当的语调变化，而非仅依赖表面文本模式。"
+  },
+  "paper_tags": [
+    "ai/architecture",
+    "rsi/data"
+  ],
+  "detail": {
+    "why_now": "大规模语音数据积累（数百万小时级别）与 Transformer 语音模型的规模化训练使 TTS 首次能在韵律自然度上逼近真人；同时中文方言市场的内容消费需求爆发，倒逼技术适配。",
+    "architecture_or_setup": "Qwen-TTS 基于大规模预训练+多方言微调范式，模型内化了文本-韵律映射关系，可自动识别输入文本的语体与情感倾向并调整输出的节奏、音高曲线和情感强度。",
+    "bottleneck_and_next": "当前瓶颈是推理延迟与流式生成的质量平衡；下一步可向更高效的非自回归架构演进以支持实时对话场景，同时扩展更多语种与方言覆盖。"
+  }
+}

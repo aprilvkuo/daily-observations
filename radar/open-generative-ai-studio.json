@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "slug": "open-generative-ai-studio",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:27:57+08:00",
+  "board": "products",
+  "track": "AI 图像与视频创作",
+  "stage": "scale",
+  "score": 86,
+  "coords": {
+    "maturity": 70,
+    "research": 52
+  },
+  "title": "Open-Generative-AI: 自托管800+模型统一图像视频生成工作站",
+  "short_label": "开源生成工作站",
+  "summary": "将Flux、Midjourney、Kling、Sora、Veo等800多个图像与视频生成模型整合为自托管统一界面，MIT协议开源，让创作者无需逐一切换平台即可在同一工作台完成从文生图到图生视频的全链路创作。",
+  "signals": "GitHub 38253 stars / 7320 forks，topics包含ai-image-generation、ai-video-generation、image-to-video",
+  "sources": [
+    {
+      "name": "GitHub Search (Image & Video AI)",
+      "url": "https://github.com/Anil-matcha/Open-Generative-AI",
+      "title": "Anil-matcha/Open-Generative-AI: Uncensored AI Image & Video Generator — Free AI image & video generation studio with 800+ models (Flux, Midjourney, Kling, Sora, Veo). No content filters. Self-hosted, MIT licensed."
+    }
+  ],
+  "product_insight": {
+    "highlight": "核心价值不在单一模型能力而在'聚合层'：一个界面调度800+模型，用户按场景选模型而非被锁定在单一供应商，自托管模式同时解决数据安全与成本可控问题。",
+    "opportunity": "设计团队和独立创作者可据此搭建内部AI创意中台，按品牌风格预设模型组合与工作流模板，避免敏感素材外传公有云平台，同时将多模型调用成本摊薄为固定基础设施投入。"
+  },
+  "scientist_insight": {
+    "wall": "聚合层本身不产生算法创新，核心挑战在于不同模型的输出质量评测缺乏统一基准，以及跨模型工作流中风格一致性的自动保障机制缺失。",
+    "idea": "构建跨模型生成质量的自动化评测框架，研究模型路由算法根据输入特征（提示词类型、目标风格）智能推荐最优模型组合，将'选模型'从人工经验升级为算法决策。"
+  },
+  "paper_tags": [
+    "agent/harness"
+  ],
+  "detail": {
+    "why_now": "图像与视频生成模型进入爆发期，Flux/Midjourney/Kling/Sora/Veo等模型各有擅长场景但互不兼容；创作者面临'模型选择疲劳'与多平台切换成本，聚合型产品恰好填补了这一体验断层。MIT开源协议进一步降低了采用门槛。",
+    "architecture_or_setup": "JavaScript前端构建统一创作界面，后端通过API适配层对接800+模型的推理端点，支持自托管部署；覆盖文生图、图生视频、视频编辑等多任务类型，以fal-ai-alternative定位切入云端生成服务的替代需求。",
+    "bottleneck_and_next": "瓶颈在于维护800+模型适配的工程复杂度极高，且无内容过滤策略可能面临合规风险；下一步可引入智能模型推荐与自动工作流编排能力，从'工具集合'进化为'创意Agent平台'。"
+  }
+}

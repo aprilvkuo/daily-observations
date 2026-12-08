@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "slug": "hiphi-humanoid-motion-benchmark",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:39:57+08:00",
+  "board": "products",
+  "track": "具身智能与硬件 AI",
+  "stage": "early",
+  "score": 85,
+  "coords": {
+    "maturity": 30,
+    "research": 92
+  },
+  "title": "HiPHI 基准: 大规模高精度人体运动-物体交互数据集打通人形机器人学习数据瓶颈",
+  "short_label": "HiPHI基准",
+  "summary": "HiPHI 构建大规模动捕数据集专门覆盖人体与物体的高精度交互动作，策略在该数据集上训练后可直接迁移至真实人形机器人，填补互联网视频无法提供的接触细节。",
+  "signals": "IEEE Spectrum Robotics 报道，White Paper 形式发布，标注为大规模基准数据集",
+  "sources": [
+    {
+      "name": "IEEE Spectrum Robotics",
+      "url": "https://content.knowledgehub.wiley.com/hiphi-a-large-scale-benchmark-for-high-precision-human-motion-and-object-interaction",
+      "title": "HiPHI: A Large-Scale Benchmark for High-Precision Human Motion and Object Interaction"
+    }
+  ],
+  "product_insight": {
+    "highlight": "将动捕数据产品化为标准化基准，降低人形机器人策略研发的入门门槛；企业可直接基于 HiPHI 训练操作策略再迁移到自有硬件。",
+    "opportunity": "产品经理可围绕'数据+微调'模式构建人形机器人技能商店：客户选择目标动作场景，平台用 HiPHI 子集加客户少量示教数据完成定制策略交付。"
+  },
+  "scientist_insight": {
+    "wall": "动捕数据虽精确但人体运动学与人形机器人自由度/质量分布存在本体差异，直接迁移仍需解决形态差距和动力学重定向问题。",
+    "idea": "开发形态无关的运动表征空间，将人体动作和人形机器人动作映射到统一隐空间，配合物理约束投影实现零样本跨形态策略迁移。"
+  },
+  "paper_tags": [
+    "rsi/data",
+    "embodied/control",
+    "embodied/vla"
+  ],
+  "detail": {
+    "why_now": "人形机器人硬件快速迭代但软件/数据严重滞后；互联网视频缺乏接触力和物体状态信息，传统动捕数据集不覆盖操作任务，HiPHI 精准填补这一空白。",
+    "architecture_or_setup": "基于光学动捕系统采集全身+手部精细动作，同步记录物体六自由度位姿和接触状态；提供标准化数据格式和基准评测协议，支持模仿学习与强化学习管线。",
+    "bottleneck_and_next": "当前规模仍小于互联网视频量级，且场景以桌面操作为主；下一步需扩展至移动操作和多人协作场景，并探索合成数据增强策略。"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "sierra-codex-internal-platform",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T01:02:57+08:00",
+  "board": "products",
+  "track": "Coding 与软件工程",
+  "stage": "scale",
+  "score": 84,
+  "coords": {
+    "maturity": 72,
+    "research": 40
+  },
+  "title": "Sierra 用 Codex 两天完成三个月工程量，内部 AI 平台全面提速",
+  "short_label": "Codex 企业落地",
+  "summary": "Sierra 将 OpenAI Codex 深度嵌入内部研发平台，用于代码交付、会议准备与知识检索，实现「两个月工作量压缩到两天」的效率跃迁，标志着编程 Agent 从个人工具进化为企业级研发基础设施。",
+  "signals": "OpenAI 官方案户案例发布，Sierra 为 Bret Taylor 创立的 AI 客服公司，Codex 被用于构建内部 AI 平台支撑全员工具链。",
+  "sources": [
+    {
+      "name": "OpenAI News",
+      "url": "https://openai.com/business/customer-stories/sierra-internal-ai-codex",
+      "title": "Sierra completes 3 months of work in 2 days with Codex"
+    }
+  ],
+  "product_insight": {
+    "highlight": "不是让开发者用 Agent 写代码，而是把 Agent 嵌入企业知识工作流——从代码交付延伸到会议准备、信息检索，编程 Agent 的能力边界被重新定义为「通用企业内部效率引擎」。",
+    "opportunity": "企业 AI 平台的切入点不应只是 Copilot 式补全，而应构建覆盖研发+运营+知识管理的统一 Agent 层；Codex 类产品的企业版定价与部署模式值得产品经理重点研究。"
+  },
+  "scientist_insight": {
+    "wall": "Codex 在企业场景中的可靠性边界尚不清晰——当代码库规模达到百万行级、涉及复杂依赖与安全合规时，Agent 的自主编码能力能否维持高准确率仍是开放问题。",
+    "idea": "研究面向企业级代码库的 Agent 规划与验证框架：如何让 Codex 在大型 monorepo 中自主定位修改范围、自动运行集成测试、并在提交前进行安全审计。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "detail": {
+    "why_now": "Codex 等编程 Agent 在 2025-2026 年已从「代码补全」进化到「异步任务执行」，能够理解自然语言需求并自主完成多文件修改。企业级部署的前提是模型推理成本下降与上下文窗口扩大，这两个条件在当前代际模型中已同时满足。",
+    "architecture_or_setup": "Sierra 的架构将 Codex 作为底层引擎，上层封装为内部 AI 平台，覆盖代码生成、会议摘要、知识问答等多场景。关键设计是把 Agent 能力抽象为企业内部服务，员工通过统一入口调用而非直接操作终端。",
+    "bottleneck_and_next": "企业落地最大瓶颈是信任建立——需要可解释的变更追踪与回滚机制。下一步演进方向可能是「Agent + 人类审查」的双轨模式，以及针对特定业务域的 fine-tuned Agent。"
+  }
+}

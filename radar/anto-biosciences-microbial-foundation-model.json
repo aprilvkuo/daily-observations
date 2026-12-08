@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "slug": "anto-biosciences-microbial-foundation-model",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:30:57+08:00",
+  "board": "products",
+  "track": "AI 科研与生命科学",
+  "stage": "proto",
+  "score": 82,
+  "coords": {
+    "maturity": 25,
+    "research": 82
+  },
+  "title": "Anto Biosciences构建微生物群落基础模型，将基因组学AI从单细胞扩展到生态系统",
+  "short_label": "微生物群基础模型",
+  "summary": "不同于针对单一蛋白或分子的AI工具，Anto将Foundation Model的视野拓展到整个微生物群落层面，用生成式AI建模物种间互作网络与群落动态行为。",
+  "signals": "YC Fall 2025批次；4人团队；标签涵盖Generative AI、Genomics、Drug discovery",
+  "sources": [
+    {
+      "name": "YC Biotech",
+      "url": "https://www.anto.bio/",
+      "title": "Anto Biosciences (Fall 2025): A Foundation Model for Microbial Communities."
+    }
+  ],
+  "product_insight": {
+    "highlight": "将AI制药的输入从'靶点-分子'二元关系升级为'群落-代谢物-宿主健康'的系统生物学视角，天然适配肠道微生物组药物、生物肥料等多亿美元市场。",
+    "opportunity": "产品经理可关注群落级AI平台的平台化机会——为CRO与药企提供'微生物组数字孪生'服务，将复杂的16S/宏基因组数据转化为可操作的治疗策略建议。"
+  },
+  "scientist_insight": {
+    "wall": "微生物群落的时空动态性极强且个体间差异巨大，现有宏基因组数据的深度与标注质量远不足以支撑高质量预训练；群落互作的高维组合空间使模型评估缺乏金标准。",
+    "idea": "探索将代谢通量平衡分析与Transformer架构融合，利用体外培养组的时序数据作为弱监督信号训练群落动态预测模型，同时开发基于合成群落的标准评测基准。"
+  },
+  "paper_tags": [
+    "rsi/model",
+    "rsi/data",
+    "ai/architecture"
+  ],
+  "detail": {
+    "why_now": "单基因/蛋白层面的AI已相对成熟，但疾病发生越来越多被归因于微生物组失调；长读长测序与宏基因组技术的普及使群落级数据获取成本骤降，为构建生态系统级基础模型创造了数据条件。",
+    "architecture_or_setup": "推测采用多尺度Transformer架构：底层编码单个物种的基因组/代谢特征，中层建模种间互作(竞争/共生/捕食)，顶层预测群落层面的功能输出与对外部扰动的响应动态。",
+    "bottleneck_and_next": "核心瓶颈是训练数据的标注稀缺性与群落组成的极端多样性；下一步需建立大规模标准化采样协议并结合合成生物学方法构建可重复验证的'模型-实验'闭环系统。"
+  }
+}

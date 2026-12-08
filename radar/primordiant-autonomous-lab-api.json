@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "slug": "primordiant-autonomous-lab-api",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:56:57+08:00",
+  "board": "products",
+  "track": "具身智能与硬件 AI",
+  "stage": "proto",
+  "score": 85,
+  "coords": {
+    "maturity": 28,
+    "research": 76
+  },
+  "title": "Primordiant: YC 孵化的 AI 机器人科学家自主实验室，以 API 交付实验能力",
+  "short_label": "Primordiant 自主实验室",
+  "summary": "Primordiant 将 AI 决策与机器人操作闭环嵌入物理实验室流程，让材料科学与能源研究从人工试错变为 API 驱动的自主实验迭代。",
+  "signals": "YC Fall 2026 批次；3 人团队；标签覆盖 Robotics / Energy / Advanced Materials / AI",
+  "sources": [
+    {
+      "name": "YC Robotics",
+      "url": "https://primordiant.com/",
+      "title": "Primordiant (Fall 2026): Autonomous labs run by AI and robot scientists, available as an API."
+    }
+  ],
+  "product_insight": {
+    "highlight": "把实验室变成可编程的 API 端点——客户提交实验假设，AI 科学家自主设计、执行、迭代实验流程，彻底改变科研服务交付模式。",
+    "opportunity": "产品经理可借鉴'实验即服务'范式，将高价值但低自动化的行业流程（药物筛选、材料配方优化）封装为 API，用 AI Agent 编排物理操作闭环。"
+  },
+  "scientist_insight": {
+    "wall": "自主实验室需同时解决实验设计推理、机器人操作精度与异常恢复三重挑战，当前 AI 在开放实验环境中的容错与因果推断能力仍不足。",
+    "idea": "构建实验专用世界模型预测物理结果以加速搜索，或引入多 Agent 协作架构让假设生成与实验执行并行迭代，提升实验吞吐量。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "embodied/control",
+    "ai/reasoning"
+  ],
+  "detail": {
+    "why_now": "LLM 驱动的科学推理能力突破结合机器人操作技术成熟，使 AI 首次能独立完成从假设到实验验证的完整闭环；YC 等资本也在押注自主科研基础设施。",
+    "architecture_or_setup": "Primordiant 以 API 为交互界面，后端由 AI 科学家 Agent 编排实验设计、机器人执行与数据分析，覆盖能源与先进材料领域的自动化实验流程。",
+    "bottleneck_and_next": "3 人团队规模暗示当前聚焦窄域验证；扩展瓶颈在于实验室设备标准化与跨领域迁移能力，下一步需构建可配置的通用实验编排框架。"
+  }
+}

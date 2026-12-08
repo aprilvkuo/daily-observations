@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "slug": "gemini-robotics-2-5-vla",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:43:57+08:00",
+  "board": "products",
+  "track": "具身智能与硬件 AI",
+  "stage": "scale",
+  "score": 89,
+  "coords": {
+    "maturity": 60,
+    "research": 90
+  },
+  "title": "Gemini Robotics 2.5: DeepMind 用 VLA 模型把机器人灵巧性推到真实世界可用水平",
+  "short_label": "Gemini VLA",
+  "summary": "Google DeepMind 将 Gemini 多模态能力注入视觉-语言-动作模型，使机器人在真实环境中实现通用灵巧操作，可靠性与安全性同步提升。",
+  "signals": "Google DeepMind 官方博客发布，标注为最强 VLA 模型版本",
+  "sources": [
+    {
+      "name": "Google DeepMind Blog",
+      "url": "https://deepmind.google/blog/gemini-robotics-2-5-accelerates-real-world-physical-intelligence",
+      "title": "Gemini Robotics 2.5 accelerates real-world general dexterity"
+    }
+  ],
+  "product_insight": {
+    "highlight": "VLA 模型将自然语言指令直接映射为机器人末端执行器的连续动作序列，跳过传统技能库手工编排，实现开箱即用的通用操作能力。",
+    "opportunity": "产品经理可探索'语言编程机器人'范式：用户用自然语言描述任务，云端 VLA 推理下发动作，无需现场示教或编程，适用于仓储/餐饮等高频切换场景。"
+  },
+  "scientist_insight": {
+    "wall": "VLA 模型在长序列多步骤任务和精细力控操作上仍有失败模式，且不同机器人形态间的策略泛化需要大量适配数据。",
+    "idea": "探索层次化 VLA 架构：高层用语言模型做任务规划，低层用专用力控策略执行，两层通过隐式表征对齐而非端到端耦合，提升可解释性与安全性。"
+  },
+  "paper_tags": [
+    "embodied/vla",
+    "ai/reasoning",
+    "agent/harness"
+  ],
+  "detail": {
+    "why_now": "Gemini 系列多模态大模型在视觉理解和指令跟随上达到新水平，结合大规模机器人操作数据集训练，VLA 模型的泛化能力首次跨越实验室到真实工厂的鸿沟。",
+    "architecture_or_setup": "基于 Gemini 视觉-语言骨干，增加动作解码头输出关节/末端控制信号；训练数据混合互联网视频与真机示教，推理时支持多视角视觉输入融合。",
+    "bottleneck_and_next": "瓶颈在于推理延迟和边缘部署算力需求；下一步需蒸馏轻量化 VLA 或设计异步规划-执行架构，使实时控制频率满足工业节拍要求。"
+  }
+}

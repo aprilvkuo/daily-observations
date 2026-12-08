@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "ebr-bench-learning-from-practice-frontier",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:20:57+08:00",
+  "board": "challenges",
+  "track": "关键能力与评测拐点",
+  "stage": "proto",
+  "score": 82,
+  "coords": {
+    "maturity": 18,
+    "research": 89
+  },
+  "title": "EBR-bench里程碑：Gemini 4与Fable 5.2首次实现类人的'练习学习'",
+  "short_label": "练习学习拐点",
+  "summary": "Epoch AI的EBR-bench显示，Gemini 4 Neon、Gemini 4 Carbon和Fable 5.2成为首批能在10局桌游中显著提升表现的模型。AI从实践中学习的能力首次逼近人类水平，这标志着Agent自适应能力的关键拐点。",
+  "signals": "Epoch AI 2026-12-07发布数据洞察，涉及Gemini 4 Neon/Carbon与Fable 5.2在EBR-bench上的突破表现",
+  "sources": [
+    {
+      "name": "Epoch AI",
+      "url": "https://epoch.ai/data-insights/ebr-bench-learning-from-practice",
+      "title": "AI can now learn from practice almost as much as humans on EBR-bench"
+    }
+  ],
+  "product_insight": {
+    "highlight": "模型能在交互中自我提升意味着Agent产品可以设计'越用越好'的体验闭环——无需重新训练，仅通过多轮交互就能适配用户偏好和任务模式。",
+    "opportunity": "构建基于in-context learning的自适应Agent框架，让客服、编程助手等产品在会话内自动积累领域知识，实现零样本到少样本的无缝过渡。"
+  },
+  "scientist_insight": {
+    "wall": "当前模型的练习学习仍局限于结构化游戏规则，尚未验证能否迁移到开放域任务（如代码调试、科学推理）。10局桌游的提升幅度与人类数百小时经验积累的本质差异需要更严格的对照实验。",
+    "idea": "将EBR-bench范式扩展到多模态和长周期任务场景，研究练习学习的天花板在哪里——是注意力机制的上下文窗口限制，还是缺乏持久化记忆模块。"
+  },
+  "paper_tags": [
+    "ai/reasoning",
+    "agent/memory"
+  ],
+  "detail": {
+    "why_now": "Gemini 4系列和Fable 5.2在EBR-bench上首次实现实质性练习提升，这与上下文窗口扩大、注意力机制改进以及推理链训练直接相关。桌游作为完全信息博弈的简化场景，成为测量这一能力的理想试验台。",
+    "architecture_or_setup": "EBR-bench通过让模型反复玩同一款桌游来测量其从实践中学习的能力。关键指标是10局内的性能提升斜率。Gemini 4 Neon/Carbon和Fable 5.2首次在该指标上接近人类基线，意味着in-context learning正在质变。",
+    "bottleneck_and_next": "瓶颈是当前测试仅覆盖完全信息博弈，真实业务场景的信息不完全性和长期记忆需求远超桌游。下一步需要构建持久化记忆与练习学习的结合架构，让Agent在跨会话维度也能积累经验。"
+  }
+}
