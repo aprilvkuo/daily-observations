@@ -46,6 +46,25 @@ try:
 except ModuleNotFoundError:
     from reading import render_reading
 
+try:
+    from scripts.radar import (
+        build_radar,
+        ingest_radar_payload,
+        radar_generated_at,
+        rss_radar_description,
+        rss_radar_title,
+        validate_radar_item,
+    )
+except ModuleNotFoundError:
+    from radar import (
+        build_radar,
+        ingest_radar_payload,
+        radar_generated_at,
+        rss_radar_description,
+        rss_radar_title,
+        validate_radar_item,
+    )
+
 ROOT = Path(__file__).resolve().parents[1]
 TOPICS = {'overview':'今日总览','finance':'金融与市场','technology':'科技与产业','ai-rsi':'AI与RSI','actions':'风险与行动'}
 ATOM_NS = 'http://www.w3.org/2005/Atom'
@@ -54,6 +73,7 @@ FEED_ALL_LIMIT = 40
 FEED_DAILY_LIMIT = 30
 FEED_PAPERS_LIMIT = 40
 FEED_STUDIES_LIMIT = 30
+FEED_RADAR_LIMIT = 40
 _XML_ILLEGAL_RE = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f]')
 
 def topic_id(title):
@@ -183,6 +203,7 @@ def shell(title,body,base,relative=''):
 <link rel="alternate" type="application/rss+xml" title="每日观察（全站最新）" href="{base}/feed.xml">
 <link rel="alternate" type="application/rss+xml" title="每日观察 · 每日简报" href="{base}/feed-daily.xml">
 <link rel="alternate" type="application/rss+xml" title="每日观察 · 论文解读" href="{base}/feed-papers.xml">
+<link rel="alternate" type="application/rss+xml" title="每日观察 · 产品与方向雷达" href="{base}/feed-radar.xml">
 <link rel="alternate" type="application/rss+xml" title="每日观察 · 专题研究与年度专栏" href="{base}/feed-studies.xml">
 {theme_init}
 </head>
@@ -194,6 +215,7 @@ def shell(title,body,base,relative=''):
 <nav class="site-nav" id="primary-nav" aria-label="主导航">
 <a href="{relative}daily.html" data-route="daily.html">每日简报</a>
 <a href="{relative}papers.html" data-route="papers.html">论文解读</a>
+<a href="{relative}radar.html" data-route="radar.html">新方向</a>
 <a href="{relative}studies.html" data-route="studies.html">专题研究</a>
 <a href="{relative}compare.html" data-route="compare.html">Top10</a>
 </nav>
@@ -206,7 +228,7 @@ def shell(title,body,base,relative=''):
 </div>
 </header>
 <div id="main-content" tabindex="-1">{body}</div>
-<footer class="site-footer"><div class="footer-inner"><div><a class="brand" href="{relative}index.html"><span class="brand-mark" aria-hidden="true">观</span><span class="brand-text">每日观察<small>DAILY / PERSPECTIVES</small></span></a><p>金融 · 科技 · AI与研究 · 保留每一次判断</p></div><nav class="footer-links" aria-label="页脚导航"><a href="{relative}daily.html">日报档案</a><a href="{relative}papers.html">论文解读</a><a href="{relative}studies.html">专题研究</a><a href="{relative}compare.html">Top10 历史</a></nav></div><nav class="footer-rss" aria-label="RSS 分频道订阅"><span class="footer-rss-label">RSS：</span><a href="{relative}feed.xml">全站</a><span class="footer-rss-sep" aria-hidden="true">·</span><a href="{relative}feed-daily.xml">每日简报</a><span class="footer-rss-sep" aria-hidden="true">·</span><a href="{relative}feed-papers.xml">论文解读</a><span class="footer-rss-sep" aria-hidden="true">·</span><a href="{relative}feed-studies.xml">专题专栏</a></nav><small>观点与数据以各期标注为准，研究记录仅供参考。</small></footer>
+<footer class="site-footer"><div class="footer-inner"><div><a class="brand" href="{relative}index.html"><span class="brand-mark" aria-hidden="true">观</span><span class="brand-text">每日观察<small>DAILY / PERSPECTIVES</small></span></a><p>金融 · 科技 · AI与研究 · 保留每一次判断</p></div><nav class="footer-links" aria-label="页脚导航"><a href="{relative}daily.html">日报档案</a><a href="{relative}papers.html">论文解读</a><a href="{relative}radar.html">产品与方向雷达</a><a href="{relative}studies.html">专题研究</a><a href="{relative}compare.html">Top10 历史</a></nav></div><nav class="footer-rss" aria-label="RSS 分频道订阅"><span class="footer-rss-label">RSS：</span><a href="{relative}feed.xml">全站</a><span class="footer-rss-sep" aria-hidden="true">·</span><a href="{relative}feed-daily.xml">每日简报</a><span class="footer-rss-sep" aria-hidden="true">·</span><a href="{relative}feed-papers.xml">论文解读</a><span class="footer-rss-sep" aria-hidden="true">·</span><a href="{relative}feed-radar.xml">新方向雷达</a><span class="footer-rss-sep" aria-hidden="true">·</span><a href="{relative}feed-studies.xml">专题专栏</a></nav><small>观点与数据以各期标注为准，研究记录仅供参考。</small></footer>
 <dialog class="command-palette" aria-label="全站搜索"><div class="palette-head"><span class="eyebrow">SEARCH / ARCHIVE</span><button class="palette-close" type="button" data-search-close aria-label="关闭搜索">ESC</button></div><form class="palette-form" role="search"><input id="palette-input" type="search" placeholder="搜索日报、文章、关键词…" autocomplete="off" aria-label="搜索关键词"><kbd>↵</kbd></form><p class="palette-hint">↑ ↓ 选择 · Enter 打开 · 数据来自本地档案</p><ul class="palette-results" id="palette-results"></ul></dialog>
 <script src="{relative}assets/site.js" defer></script>
 </body>
@@ -267,6 +289,7 @@ def build(root, base):
     topic_nav='<nav class="topic-links" aria-label="日报栏目">'+''.join(f'<a href="topics/{slug}.html">{html.escape(title)} ↗</a>' for slug,title in TOPICS.items())+'</nav>'
     (out/'daily.html').write_text(shell('每日简报',f'<main><section class="hero compact"><span class="eyebrow">DAILY BRIEF</span><h1>每日简报</h1><p>每天一份完整报告，覆盖金融、科技与前沿研究。</p>{topic_nav}</section><section>{cards or empty}</section></main>',base))
     build_library(out,base,reports,articles,shell,TOPICS)
+    radar_items=build_radar(root,out,base,shell)
     compare='''<main><section class="hero compact"><span class="eyebrow">RANKING / HISTORY</span><h1>变化，比名次更重要。</h1><p>查看当期榜单；累积两期后可比较同一市场与代码的排名，新进、退出与名次移动单独记录。</p></section><section><div class="controls"><label>当前日期<select id="current"></select></label><label>比较日期<select id="previous"></select></label><label>市场<select id="market"><option value="all">全部市场</option><option value="CN">A股</option><option value="HK">港股</option><option value="US">美股</option></select></label></div><p id="status" class="muted" aria-live="polite">正在读取档案…</p><div id="comparison" class="table-scroll"></div></section></main><script src="assets/compare.js" defer></script>'''
     (out/'compare.html').write_text(shell('Top10 历史比较',compare,base))
     (out/'topics').mkdir()
@@ -289,7 +312,7 @@ def build(root, base):
             content=''.join(entries) or f'<div class="empty"><h2>本栏目尚无内容</h2><p>日报提供此栏目后会自动归档。</p><a href="{relative}daily.html">阅读已有完整日报 ↗</a></div>'
             body=f'<main><section class="hero compact"><span class="eyebrow">DAILY / {slug.upper()}</span><h1>{title}</h1><p>来自统一日报的原文栏目，随每日发布自动更新。独立文章与专题笔记在有内容时一并展示。</p></section>{content}</main>'
             route.write_text(shell(title,body,base,relative))
-    build_feeds(out, base, reports, articles)
+    build_feeds(out, base, reports, articles, radar_items)
     (out/'.nojekyll').touch()
     (out/'robots.txt').write_text('User-agent: *\nAllow: /\n')
     return len(reports)
@@ -436,7 +459,7 @@ def _write_rss_feed(out_path, title, link, self_url, description, items):
     ET.ElementTree(rss).write(out_path, encoding='utf-8', xml_declaration=True)
 
 
-def build_feeds(out, base, reports, articles):
+def build_feeds(out, base, reports, articles, radar_items=()):
     report_entries = [
         {
             'kind': 'report',
@@ -466,12 +489,22 @@ def build_feeds(out, base, reports, articles):
         for a in articles
         if not is_paper(a)
     ]
+    radar_entries = [
+        {
+            'kind': 'radar',
+            'record': item,
+            'url': f"{base}/radar.html#card-{item['slug']}",
+            'generated_at': radar_generated_at(item),
+        }
+        for item in radar_items
+    ]
 
     daily_selected = sorted(report_entries, key=_rss_sort_key, reverse=True)[:FEED_DAILY_LIMIT]
     papers_selected = sorted(paper_entries, key=_rss_sort_key, reverse=True)[:FEED_PAPERS_LIMIT]
     studies_selected = sorted(study_entries, key=_rss_sort_key, reverse=True)[:FEED_STUDIES_LIMIT]
+    radar_selected = sorted(radar_entries, key=_rss_sort_key, reverse=True)[:FEED_RADAR_LIMIT]
     all_selected = sorted(
-        report_entries + paper_entries + study_entries,
+        report_entries + paper_entries + study_entries + radar_entries,
         key=_rss_sort_key,
         reverse=True,
     )[:FEED_ALL_LIMIT]
@@ -490,6 +523,9 @@ def build_feeds(out, base, reports, articles):
                 elif entry['kind'] == 'paper':
                     title = rss_paper_title(rec)
                     desc = rss_paper_description(rec, base, url)
+                elif entry['kind'] == 'radar':
+                    title = rss_radar_title(rec)
+                    desc = rss_radar_description(rec, base, url)
                 else:
                     title = rec['title']
                     desc = rss_study_description(rec, base, url)
@@ -507,7 +543,7 @@ def build_feeds(out, base, reports, articles):
         title='每日观察 · 金融 / 科技 / AI',
         link=base + '/',
         self_url=f'{base}/feed.xml',
-        description='每天08:00启动统一日报，包含今日总览、金融与市场、科技与产业、AI与RSI、风险与行动，并同步收录论文解读与专题研究。',
+        description='每天08:00启动统一日报，包含今日总览、金融与市场、科技与产业、AI与RSI、风险与行动，并同步收录论文解读、产品与方向雷达与专题研究。',
         items=materialize(all_selected),
     )
     _write_rss_feed(
@@ -527,6 +563,14 @@ def build_feeds(out, base, reports, articles):
         items=materialize(papers_selected),
     )
     _write_rss_feed(
+        out / 'feed-radar.xml',
+        title='每日观察 · 产品与方向雷达',
+        link=f'{base}/radar.html',
+        self_url=f'{base}/feed-radar.xml',
+        description='30 秒读完一条值得留意的新产品、新玩法与公开前沿难题，双视角启发产品研发与科研探索。',
+        items=materialize(radar_selected),
+    )
+    _write_rss_feed(
         out / 'feed-studies.xml',
         title='每日观察 · 专题研究与年度专栏',
         link=f'{base}/studies.html',
@@ -540,7 +584,12 @@ def main():
     if args.action=='ingest-event':
         event=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
         payload=event.get('client_payload',{})
-        article=event.get('action')=='publish-article'
+        action=event.get('action')
+        if action=='publish-radar':
+            if payload.get('validation_only') is True:
+                ingest_radar_payload(ROOT,payload,validation_only=True);print('Validation only; no archive written');return
+            print('Archive changed:',ingest_radar_payload(ROOT,payload,validation_only=False));return
+        article=action=='publish-article'
         record=payload.get('article' if article else 'report')
         if payload.get('validation_only') is True:
             (validate_article if article else validate)(record);print('Validation only; no archive written');return

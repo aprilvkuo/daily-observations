@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "yc-rfs-bottleneck-moving-beyond-models",
+  "date": "2026-12-08",
+  "generated_at": "2026-12-08T23:32:42+08:00",
+  "board": "challenges",
+  "track": "Agent Infra",
+  "stage": "proto",
+  "score": 80,
+  "coords": {
+    "maturity": 35,
+    "research": 62
+  },
+  "title": "YC最新RFS信号：AI最大瓶颈已不在模型，而在物理世界落地",
+  "short_label": "模型外瓶颈转移",
+  "summary": "YC 2027冬季RFS明确判断：AI的最大瓶颈正从模型能力转向硬件、基础设施和金融系统等「非智能层」。工厂、数据中心、政府和太空等实体场景成为下一波创业焦点。",
+  "signals": "Y Combinator官方Request for Startups页面更新，W27批次方向指引",
+  "sources": [
+    {
+      "name": "YC RFS",
+      "url": "https://www.ycombinator.com/rfs",
+      "title": "YC RFS: Winter 2027"
+    }
+  ],
+  "product_insight": {
+    "highlight": "YC作为全球顶级孵化器，其RFS是早期信号放大器——当它说瓶颈不在模型时，意味着模型层已过剩，价值正在向部署侧迁移。",
+    "opportunity": "围绕AI进入实体经济的「最后一公里」建设基础设施：边缘计算、工业协议适配、合规自动化等，这些领域技术门槛高但竞争尚少。"
+  },
+  "scientist_insight": {
+    "wall": "模型能力与物理世界部署之间存在巨大鸿沟——实时性要求、容错标准、监管约束和硬件限制都不是纯算法问题能解决的。",
+    "idea": "研究AI系统在资源受限、高可靠性要求环境下的鲁棒性保障机制，探索形式化验证在工业场景中的实用化路径。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "ai/architecture"
+  ],
+  "detail": {
+    "why_now": "基础模型能力已跨过多数商业场景的可用性门槛，继续堆参数的边际收益递减。真正的增长瓶颈变成了部署成本、硬件适配、监管合规和组织变革速度等非模型因素。",
+    "architecture_or_setup": "YC列举的方向包括：工业AI硬件、数据中心基础设施、金融系统改造、政府数字化和太空应用。共同特征是都需要深度行业知识和重资产投入，与纯软件SaaS逻辑截然不同。",
+    "bottleneck_and_next": "核心挑战在于AI公司普遍缺乏实体行业的domain expertise和重运营能力。下一步可能出现「AI+行业」的深度垂直整合模式，而非通用平台横向扩展。"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "slug": "web-time-travel-post-train-forecasting",
+  "date": "2026-12-08",
+  "generated_at": "2026-12-08T23:31:42+08:00",
+  "board": "products",
+  "track": "Agent Infra",
+  "stage": "proto",
+  "score": 78,
+  "coords": {
+    "maturity": 25,
+    "research": 82
+  },
+  "title": "Web Time Travel: 让 AI 搜索回到互联网过去做预测训练的新范式",
+  "short_label": "时序回溯训练",
+  "summary": "Latent Space 揭示一种新方法论——利用 AI 搜索工具回溯互联网历史时间线，让模型在「不知道未来」的约束下训练预测能力，本质上是给 Agent 构建了一个大规模时序推理训练场。",
+  "signals": "Latent Space 深度文章发布，属于行业思想领导力内容",
+  "sources": [
+    {
+      "name": "Latent Space",
+      "url": "https://latent.space/p/time-travel",
+      "title": "How Web Time Travel Helps Post-Train Models in Forecasting"
+    }
+  ],
+  "product_insight": {
+    "highlight": "将互联网本身作为时序数据库使用，通过时间旅行构造「当时视角」的训练样本，解决了预测类任务缺乏大规模标注数据的根本问题。",
+    "opportunity": "金融预测、事件推演、趋势分析等需要时序推理能力的 Agent 产品可借鉴此范式构建训练数据和评测集。"
+  },
+  "scientist_insight": {
+    "wall": "互联网历史数据存在大量时间泄漏风险——缓存快照、搜索引擎索引延迟等因素可能让模型间接「看到未来」，导致评估失真。",
+    "idea": "可研究严格的时间隔离训练框架，或探索将 web archive 与知识图谱结合构建无泄漏的时序推理 benchmark。"
+  },
+  "paper_tags": [
+    "rsi/data",
+    "ai/reasoning",
+    "agent/eval"
+  ],
+  "detail": {
+    "why_now": "大模型在静态 benchmark 上趋于饱和，业界急需能真实衡量「世界模型」质量的任务；预测未来事件是检验模型是否真正理解因果和趋势的终极试金石，而 web archive 提供了天然的时序数据源。",
+    "architecture_or_setup": "核心思路是利用 Wayback Machine 等存档服务构造时间切片，让模型仅接收某时间点之前的信息，然后预测后续发展，形成自动化的时序预测训练/评估循环。",
+    "bottleneck_and_next": "当前瓶颈在于存档覆盖率和时间粒度不够均匀，且预测目标的定义（什么算「正确预测」）仍很模糊；下一步可能演进为实时滚动评测系统，持续追踪模型在时间维度上的推理能力演化。"
+  }
+}

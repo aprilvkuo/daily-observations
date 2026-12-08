@@ -76,11 +76,13 @@
     if (loaded) return;
     loaded = true;
     Promise.all([
-      fetch(base + 'data/index.json').then(function (r) { return r.json(); }),
-      fetch(base + 'data/articles.json').then(function (r) { return r.json(); })
+      fetch(base + 'data/index.json').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+      fetch(base + 'data/articles.json').then(function (r) { return r.json(); }).catch(function () { return []; }),
+      fetch(base + 'data/radar.json').then(function (r) { return r.json(); }).catch(function () { return []; })
     ]).then(function (data) {
       var reports = Array.isArray(data[0] && data[0].reports) ? data[0].reports : [];
       var articles = Array.isArray(data[1]) ? data[1] : [];
+      var radars = Array.isArray(data[2]) ? data[2] : [];
       records = reports.map(function (r) {
         return {
           title: r.title,
@@ -95,6 +97,23 @@
           meta: a.date + ' · ' + kind,
           href: base + 'articles/' + a.slug + '.html',
           search: [a.title, a.date, a.summary || '', kind].join(' ').toLowerCase()
+        };
+      })).concat(radars.map(function (item) {
+        var boardName = item.board === 'products' ? '新产品' : '新难题';
+        return {
+          title: item.title,
+          meta: item.date + ' · ' + boardName + ' · ' + item.score + '分',
+          href: base + 'radar.html#card-' + item.slug,
+          search: [
+            item.title,
+            item.short_label || '',
+            item.summary || '',
+            item.track || '',
+            item.signals || '',
+            item.date || '',
+            boardName,
+            item.board === 'products' ? '新产品 新玩法 radar' : '新难题 挑战 radar'
+          ].concat(item.paper_tags || []).join(' ').toLowerCase()
         };
       }));
       renderResults(input.value.trim());

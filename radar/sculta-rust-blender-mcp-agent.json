@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "slug": "sculta-rust-blender-mcp-agent",
+  "date": "2026-12-08",
+  "generated_at": "2026-12-08T23:34:42+08:00",
+  "board": "products",
+  "track": "Voice & 多模态",
+  "stage": "early",
+  "score": 90,
+  "coords": {
+    "maturity": 42,
+    "research": 78
+  },
+  "title": "Sculta: 1.2MB Rust 重写 Blender，专为 AI Agent 打造的 3D 建模引擎",
+  "short_label": "Agent原生3D引擎",
+  "summary": "用纯 Rust 把 headless Blender 压缩到 1.2MB，支持 B-rep 实体建模并通过 MCP Server 暴露给 AI Agent——这意味着智能体第一次拥有了轻量、可编程的工业级 3D 几何操作能力。",
+  "signals": "GitHub 13582 stars / 1109 forks，Rust 实现，话题覆盖 ai-agents、cad、gltf",
+  "sources": [
+    {
+      "name": "GitHub Search",
+      "url": "https://github.com/wrong-nebula/sculta",
+      "title": "wrong-nebula/sculta: A 1.2 MB pure-Rust rewrite of headless Blender built for AI agents — 3D B-rep modeling engine, CLI, and MCP server"
+    }
+  ],
+  "product_insight": {
+    "highlight": "抛弃 Python 脚本层和完整 Blender 运行时，用 Rust 原生实现 B-rep 内核并直接暴露 MCP 接口，体积极小、调用极快，天然适合 Agent 高频调用。",
+    "opportunity": "AI 驱动的 CAD 自动化、参数化产品设计、3D 打印预处理等垂直工作流可基于此快速搭建；Agent 操控 3D 几何的工具链生态刚刚起步。"
+  },
+  "scientist_insight": {
+    "wall": "B-rep 建模对拓扑一致性和几何精度要求极高，Agent 生成的操作序列容易产生非法几何体，缺乏可靠的自动验证与修复机制。",
+    "idea": "可研究将 CAD 约束求解器作为 verifier 嵌入 Agent 循环，或探索用扩散模型直接生成合法 B-rep 表征绕过逐步建模的脆弱性。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "embodied/vla",
+    "rsi/verifier"
+  ],
+  "detail": {
+    "why_now": "AI Agent 从文本和代码领域向物理世界扩展时，3D 几何是制造、建筑、产品设计的基础语言；但现有 3D 工具链（Blender/Maya）对 Agent 极不友好，Sculta 填补了「Agent-native 3D」这个空白。",
+    "architecture_or_setup": "纯 Rust 实现 headless B-rep 建模内核，提供 CLI 和 MCP Server 双接口；支持 3MF、glTF 等工业格式，无需 GUI 或 Python 依赖即可运行。",
+    "bottleneck_and_next": "当前仅覆盖基础几何操作，复杂曲面、装配体和工程约束尚缺失；下一步可能扩展网格处理、布尔运算稳定性，以及与 LLM 结合实现自然语言到 CAD 的端到端流程。"
+  }
+}

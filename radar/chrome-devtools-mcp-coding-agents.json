@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "chrome-devtools-mcp-coding-agents",
+  "date": "2026-12-08",
+  "generated_at": "2026-12-08T23:35:42+08:00",
+  "board": "products",
+  "track": "Browser & OS",
+  "stage": "early",
+  "score": 88,
+  "coords": {
+    "maturity": 55,
+    "research": 62
+  },
+  "title": "Chrome DevTools MCP: 给 Coding Agent 装上浏览器调试眼睛",
+  "short_label": "浏览器调试MCP",
+  "summary": "Google Chrome 团队官方将 DevTools 协议封装为 MCP Server，让编码智能体第一次获得原生浏览器调试能力——检查 DOM、抓取网络请求、读取控制台错误，不再是盲写代码盲猜结果。",
+  "signals": "GitHub Trending 日增 400 stars，ChromeDevTools 官方组织出品",
+  "sources": [
+    {
+      "name": "GitHub Trending TS",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "title": "ChromeDevTools/chrome-devtools-mcp: Chrome DevTools for coding agents"
+    }
+  ],
+  "product_insight": {
+    "highlight": "把浏览器调试从人类专属操作降维为 Agent 可调用的标准工具接口，MCP 协议天然适配多模型调用链路。",
+    "opportunity": "前端自动化测试、UI 回归检测、Web 性能诊断等场景可快速接入，形成「写代码-跑浏览器-看报错-自动修」闭环。"
+  },
+  "scientist_insight": {
+    "wall": "Agent 对 DOM 树与网络瀑布流的理解仍停留在浅层解析，复杂交互状态下的因果推理和视觉语义对齐尚未解决。",
+    "idea": "可探索将 DevTools 运行时数据作为强化学习信号源，训练 Agent 在浏览器环境中进行多步调试决策的评测基准。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "agent/eval"
+  ],
+  "detail": {
+    "why_now": "MCP 协议生态在 2026 下半年加速成熟，编码 Agent 从纯文本生成进入需要真实环境反馈的阶段；Chrome DevTools 作为全球最广泛使用的 Web 调试工具，其 MCP 化是基础设施补齐的关键一步。",
+    "architecture_or_setup": "基于 Chrome DevTools Protocol (CDP) 封装为标准 MCP Server，暴露 DOM 检查、网络监控、Console 读取等工具端点，任何支持 MCP 的 Agent 框架均可即插即用。",
+    "bottleneck_and_next": "当前瓶颈在于单次调用延迟与浏览器实例资源开销；下一步可能演进为持久化会话管理、多 Tab 协同调试，以及与视觉模型的深度融合实现截图-定位-修复全链路。"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "slug": "weavon-rust-pandoc-replacement",
+  "date": "2026-12-08",
+  "generated_at": "2026-12-08T23:32:42+08:00",
+  "board": "products",
+  "track": "垂直工作流",
+  "stage": "early",
+  "score": 82,
+  "coords": {
+    "maturity": 60,
+    "research": 45
+  },
+  "title": "Weavon: 9.3MB Rust 重写 Pandoc，PDF 输出彻底甩掉 TeX 依赖",
+  "short_label": "文档转换引擎",
+  "summary": "用安全 Rust 实现 Pandoc 3.13 的 drop-in 替代，二进制从 195MB 压缩到 9.3MB，速度提升 15-50 倍，且 PDF 生成完全不需要安装数 GB 的 TeX Live——文档转换基础设施的轻量化革命。",
+  "signals": "Show HN 350 points / 174 comments，支持全部 52 种输入格式和 77 种输出格式",
+  "sources": [
+    {
+      "name": "Show HN",
+      "url": "https://github.com/weavon/weavon",
+      "title": "Show HN: Weavon, 99.93% Pandoc in 9.3 MB of Rust, 15-50x faster, PDF without TeX"
+    },
+    {
+      "name": "Hacker News",
+      "url": "https://news.ycombinator.com/item?id=50762625",
+      "title": "Show HN: Weavon, 99.93% Pandoc in 9.3 MB of Rust, 15-50x faster, PDF without TeX"
+    }
+  ],
+  "product_insight": {
+    "highlight": "零外部依赖的单二进制部署，对 CI/CD 管线和容器化环境极为友好；PDF 生成路径绕开 TeX 是工程上的重大简化。",
+    "opportunity": "文档即代码工作流、自动化报告生成、知识库构建等场景可直接替换 Pandoc，降低运维复杂度和构建时间。"
+  },
+  "scientist_insight": {
+    "wall": "绕过 TeX 意味着放弃其顶级排版质量，在数学公式、复杂表格和精细字体控制方面能否达到同等水准仍是开放问题。",
+    "idea": "可探索将 LLM 用于文档格式推理——根据内容语义自动选择最优输出格式和排版策略，替代用户手动指定转换参数。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "ai/architecture"
+  ],
+  "detail": {
+    "why_now": "Pandoc 作为文档转换事实标准已有十年历史，但其 Haskell 实现体积臃肿、PDF 依赖链过长的问题长期困扰开发者；Rust 生态成熟和 WebAssembly 趋势让重写变得可行且有价值。",
+    "architecture_or_setup": "Safe Rust 实现 Pandoc 3.13 全部输入输出格式兼容层，PDF 生成采用自研渲染路径替代 TeX/LaTeX，macOS ARM64 单二进制仅 9.3MB 无运行时依赖。",
+    "bottleneck_and_next": "复杂排版场景（学术论文、多栏杂志）的质量对齐是主要挑战；下一步可能扩展对 Markdown 扩展语法的支持深度，以及提供流式处理大文件的能力。"
+  }
+}

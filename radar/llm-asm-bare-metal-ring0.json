@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "llm-asm-bare-metal-ring0",
+  "date": "2026-12-08",
+  "generated_at": "2026-12-08T23:33:42+08:00",
+  "board": "products",
+  "track": "Agent Infra",
+  "stage": "proto",
+  "score": 86,
+  "coords": {
+    "maturity": 20,
+    "research": 90
+  },
+  "title": "llm.asm: 纯汇编写就的 Ring-0 自进化 AI OS，单卡跑 35B 模型达 150 tok/s",
+  "short_label": "裸金属推理OS",
+  "summary": "绕过 Linux、CUDA 和所有中间层，用 x86-64 NASM 汇编和 GPU SASS 指令在 UEFI Ring-0 直接运行 Qwen4-35B-A3B，单张 RTX 3090 上实现 150 tok/s——这是对抗软件栈膨胀的极限工程宣言。",
+  "signals": "GitHub 6692 stars / 986 forks，Assembly 语言实现，话题覆盖 bare-metal、gpu、avx2",
+  "sources": [
+    {
+      "name": "GitHub Search",
+      "url": "https://github.com/alesha-pro/llm.asm",
+      "title": "alesha-pro/llm.asm: Beyond Linux, CUDA, and the OS: bare-metal UEFI Ring-0 self-evolving AI OS running Qwen4-35B-A3B on a single RTX 3090 in pure x86-64 NASM & SM86 SASS (150 tok/s, 64K ctx in 22 GB VRAM, Tiny C + hot-reload)."
+    }
+  ],
+  "product_insight": {
+    "highlight": "在 Ring-0 权限下直接操控硬件，消除 OS 调度开销和 CUDA 抽象层延迟；集成 Tiny C 编译器和热重载，具备自进化能力原型。",
+    "opportunity": "对推理延迟极度敏感的边缘设备、嵌入式 AI、安全隔离场景有启发价值；也证明了「去框架化」推理在工程上完全可行。"
+  },
+  "scientist_insight": {
+    "wall": "纯手写汇编无法规模化支持新模型架构和新硬件指令集，且 Ring-0 代码的安全性和可维护性极差，任何 bug 都是系统级崩溃。",
+    "idea": "可研究自动化汇编生成（从高层 IR 到裸金属代码的编译链路），或探索 Ring-0 环境下的形式化验证方法确保推理正确性。"
+  },
+  "paper_tags": [
+    "ai/architecture",
+    "agent/harness"
+  ],
+  "detail": {
+    "why_now": "AI 软件栈日益臃肿——从驱动到框架到运行时层层叠加，推理延迟中大量消耗在调度和内存拷贝上；当模型规模趋于稳定（30B MoE），绕过整层软件的极限优化重新变得有吸引力。",
+    "architecture_or_setup": "UEFI 应用直接运行于 Ring-0，GPU 端使用 SM86 SASS 原生指令而非 CUDA API；CPU 端纯 x86-64 NASM 实现推理核心，集成 Tiny C 用于辅助逻辑和热重载更新。",
+    "bottleneck_and_next": "最大瓶颈是可移植性——绑定特定 GPU 架构和 x86 平台，无法跨硬件复用；下一步可能发展为可配置的裸金属推理框架，或作为安全关键领域的参考实现。"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "evals-break-and-what-to-measure-instead",
+  "date": "2026-12-08",
+  "generated_at": "2026-12-08T23:35:42+08:00",
+  "board": "challenges",
+  "track": "Agent Infra",
+  "stage": "scale",
+  "score": 86,
+  "coords": {
+    "maturity": 72,
+    "research": 80
+  },
+  "title": "12套Evals集体翻车：基准到底哪里坏了、该测什么",
+  "short_label": "Eval可信度危机",
+  "summary": "从OSWorld到主流Agent基准，大量评测在构建层面就存在系统性缺陷——分数虚高、任务泄漏、指标错位。Eugene Yan逐一拆解12套公开Evals的失效模式，追问一个根本问题：我们到底该测什么？",
+  "signals": "Eugene Yan长文；系统梳理12套公开基准的构建方法与已知缺陷",
+  "sources": [
+    {
+      "name": "Eugene Yan",
+      "url": "https://eugeneyan.com/writing/public-evals",
+      "title": "Lessons from 12 Evals: Where They Break and What to Measure Instead"
+    }
+  ],
+  "product_insight": {
+    "highlight": "不做新基准，而是做「元评测」——诊断现有评测本身的质量问题，这一视角在行业中几乎空白。",
+    "opportunity": "可切入Eval质量审计工具或自动化基准健康度检测服务，帮团队识别自己评测管线中的系统性偏差。"
+  },
+  "scientist_insight": {
+    "wall": "当前Agent评测普遍缺乏对任务分布、评分函数和通过条件的严格审计，导致模型在「被测坏」的基准上刷分却无真实能力提升。",
+    "idea": "建立评测质量的形式化框架：定义基准可信度的可量化维度（泄漏率、区分度、鲁棒性），并开发自动化诊断工具链。"
+  },
+  "paper_tags": [
+    "agent/eval",
+    "rsi/verifier"
+  ],
+  "detail": {
+    "why_now": "Agent能力快速迭代，但评测体系严重滞后。当模型分数逼近甚至超越人类时，评测本身的缺陷不再只是学术瑕疵，而是直接误导产业决策和投资方向。OSWorld等主流基准已出现评分逻辑bug的公开修复记录。",
+    "architecture_or_setup": "文章覆盖12套公开Evals，从构建方法、标注质量、评分函数到通过条件逐一拆解失效模式，包括任务泄漏、指标与真实能力错位、评分器本身存在漏洞等多种失败类型。",
+    "bottleneck_and_next": "核心瓶颈在于评测社区尚未形成「审计评测」的共识和规范。下一步需要建立类似代码review机制的基准审查流程，以及可复用的评测质量度量标准。"
+  }
+}

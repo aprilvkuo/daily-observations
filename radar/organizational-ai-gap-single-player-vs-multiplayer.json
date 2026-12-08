@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "organizational-ai-gap-single-player-vs-multiplayer",
+  "date": "2026-12-08",
+  "generated_at": "2026-12-08T23:34:42+08:00",
+  "board": "challenges",
+  "track": "Agent Infra",
+  "stage": "proto",
+  "score": 83,
+  "coords": {
+    "maturity": 40,
+    "research": 75
+  },
+  "title": "One Useful Thing点破组织AI鸿沟：单人Agent与多人世界的断层",
+  "short_label": "多Agent协作鸿沟",
+  "summary": "当前AI产品几乎全是「单人模式」——一个用户配一个Agent。但真实工作场景是多人、多角色、多Agent交织的协作网络。Ethan Mollick指出这个结构性缺口才是AI落地的真正瓶颈。",
+  "signals": "One Useful Thing (Ethan Mollick) 深度分析文章，聚焦组织级AI采用断层",
+  "sources": [
+    {
+      "name": "One Useful Thing",
+      "url": "https://www.oneusefulthing.org/p/the-organizational-ai-gap",
+      "title": "The Organizational AI Gap"
+    }
+  ],
+  "product_insight": {
+    "highlight": "精准区分了「个人生产力工具」和「组织协作系统」两个截然不同的产品品类，前者已饱和，后者几乎空白。",
+    "opportunity": "构建支持多Agent协调、权限管理和工作流编排的组织级AI平台，解决Agent间状态同步与冲突仲裁问题。"
+  },
+  "scientist_insight": {
+    "wall": "多Agent协作涉及通信协议、共享记忆一致性、角色权限和任务分解等系统性难题，现有单Agent框架无法直接扩展。",
+    "idea": "研究多Agent系统中的涌现行为与协调失败模式，探索类似分布式系统CAP定理在Agent协作中的映射关系。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "agent/memory"
+  ],
+  "detail": {
+    "why_now": "个人AI助手已趋成熟，但企业级AI采用率远低于预期。核心原因不是模型能力不足，而是现有产品架构根本不适配组织场景——信息孤岛、审批流程、角色分工都需要Agent-native的重构。",
+    "architecture_or_setup": "问题拆解为三层：个体层（单人Agent已可用）、团队层（多Agent需要共享上下文和任务分配）、组织层（跨部门需要权限治理和合规审计）。当前行业几乎只解决了第一层。",
+    "bottleneck_and_next": "瓶颈在于缺乏成熟的多Agent通信与协调范式。下一步可能出现类似「Agent操作系统」的基础设施层，定义Agent间如何发现、协商、委托和仲裁。"
+  }
+}

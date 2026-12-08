@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "decision-models-as-eval-judges",
+  "date": "2026-12-08",
+  "generated_at": "2026-12-08T23:31:42+08:00",
+  "board": "challenges",
+  "track": "Agent Infra",
+  "stage": "early",
+  "score": 79,
+  "coords": {
+    "maturity": 55,
+    "research": 68
+  },
+  "title": "Decision Models能否替代LLM Judge？Hamel Husain拆解成本与可靠性边界",
+  "short_label": "轻量Eval裁判",
+  "summary": "TypeSafe、Perplexity、Liquid、Cloudflare、OpenAI密集推出Decision Model，号称能以极低成本做高质量分类判断。Hamel Husain追问：这些轻量模型真能替代LLM-as-Judge吗？答案取决于成本、性能和延迟的三角权衡。",
+  "signals": "Hamel Husain技术博客；涉及TypeSafe Jev、Perplexity Decider、Liquid d1、Cloudflare Clef、OpenAI Decisions API等多款产品",
+  "sources": [
+    {
+      "name": "Hamel Husain",
+      "url": "https://hamel.dev/blog/posts/decision-model-evals",
+      "title": "How To Use Decision Models for Evals"
+    }
+  ],
+  "product_insight": {
+    "highlight": "Decision Model定位为LLM Judge的「经济适用版」，在大规模自动化评测场景中用1/10成本覆盖80%的判断需求，重新定义了Eval的成本结构。",
+    "opportunity": "构建Decision Model的路由层——根据任务复杂度自动选择轻量模型或完整LLM，实现评测成本的帕累托最优。"
+  },
+  "scientist_insight": {
+    "wall": "Decision Model在边界模糊、需要深度推理的判断任务上仍显著弱于大模型Judge，且其训练数据分布偏差可能导致系统性误判难以被察觉。",
+    "idea": "研究轻量判断模型的校准方法与不确定性量化，建立「何时该信任Decision Model、何时必须升级到大模型」的形式化决策框架。"
+  },
+  "paper_tags": [
+    "agent/eval",
+    "rsi/verifier"
+  ],
+  "detail": {
+    "why_now": "LLM-as-Judge虽已成主流评测范式，但成本高、延迟大成为规模化瓶颈。多家厂商同时推出专用Decision Model，说明市场已验证了「判断即服务」的需求真实性，竞争进入白热化。",
+    "architecture_or_setup": "Decision Model本质是针对分类/判断任务微调的轻量模型，通过蒸馏或专用架构实现低延迟低成本推理。与通用LLM Judge相比，牺牲了灵活性和深度推理能力，换取数量和速度优势。",
+    "bottleneck_and_next": "当前瓶颈是Decision Model的能力边界不清晰——用户不知道哪些判断它做得了、哪些做不了。下一步需要建立Decision Model的能力基准和自动降级机制，形成分层评测架构。"
+  }
+}
