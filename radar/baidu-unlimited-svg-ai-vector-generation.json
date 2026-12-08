@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "baidu-unlimited-svg-ai-vector-generation",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T23:58:01+08:00",
+  "board": "products",
+  "track": "AI 图像与视频创作",
+  "stage": "proto",
+  "score": 86,
+  "coords": {
+    "maturity": 32,
+    "research": 74
+  },
+  "title": "百度 Unlimited-SVG: 扩散模型直出无限矢量图形，设计工具链要重写",
+  "short_label": "Unlimited-SVG",
+  "summary": "百度基于扩散与路径解码联合建模实现无限画布级 SVG 矢量图生成，设计师不再逐笔勾勒，而是用自然语言直接获得可编辑的工业级矢量资产。",
+  "signals": "Hugging Face Spaces Trending 上榜，194 likes，trendingScore=144.0",
+  "sources": [
+    {
+      "name": "HF Spaces Trending",
+      "url": "https://huggingface.co/spaces/baidu/Unlimited-SVG",
+      "title": "baidu/Unlimited-SVG (baidu/Unlimited-SVG)"
+    }
+  ],
+  "product_insight": {
+    "highlight": "SVG 是设计交付的核心格式而非位图，Unlimited-SVG 让 AI 直接输出可无损缩放、可分层编辑的矢量文件，跳过了传统 AI 生图再矢量化的高损耗流程。",
+    "opportunity": "产品经理可将无限矢量生成嵌入 Figma/Canva 插件或品牌素材批量生产管线，主打'一句话出 Logo / Icon / 插画源文件'的设计提效场景。"
+  },
+  "scientist_insight": {
+    "wall": "扩散模型原生输出像素而非参数化路径，SVG 的路径拓扑、闭合约束与层级结构需要额外的结构化解码器，训练数据中高质量 SVG 标注语料仍稀缺。",
+    "idea": "探索将 SVG 路径序列化为 token 并用自回归 Transformer 联合学习形状语义与几何约束，或引入可微渲染损失让生成路径在视觉保真度上逼近设计师手绘水准。"
+  },
+  "paper_tags": [
+    "ai/architecture",
+    "rsi/data"
+  ],
+  "detail": {
+    "why_now": "扩散模型在位图生成上已趋成熟，但设计行业真正需要的是可编辑矢量格式；同时 SVG 作为 token 序列的表示方案逐渐被验证可行，两条技术线在此交汇催生了 Unlimited-SVG。",
+    "architecture_or_setup": "核心思路是将 SVG 的路径指令、锚点坐标和样式属性编码为结构化 token 序列，通过类扩散或自回归解码器端到端生成，支持无限画布尺寸而不损失精度。",
+    "bottleneck_and_next": "当前瓶颈在于复杂图形（如字体轮廓、多层嵌套）的拓扑正确性和训练语料规模；下一步可向风格迁移、品牌规范约束生成和多元素组合编辑演进。"
+  }
+}

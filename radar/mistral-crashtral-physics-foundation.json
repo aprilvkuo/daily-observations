@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "mistral-crashtral-physics-foundation",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T23:51:22+08:00",
+  "board": "products",
+  "track": "垂直行业 AI 应用",
+  "stage": "proto",
+  "score": 86,
+  "coords": {
+    "maturity": 28,
+    "research": 85
+  },
+  "title": "Mistral发布Crashtral: 1.5B物理基础模型颠覆碰撞仿真流程",
+  "short_label": "Crashtral碰撞",
+  "summary": "Mistral AI推出1.5B参数物理基础模型Crashtral，直接预测整车正面碰撞的变形、应力和塑性应变，微调所需仿真次数比从零训练减少6.8至27倍，将汽车安全工程从数值模拟带入AI原生时代。",
+  "signals": "MarkTechPost报道, 1.5B参数物理基础模型, 开源权重计划一月上线HuggingFace",
+  "sources": [
+    {
+      "name": "MarkTechPost",
+      "url": "https://www.marktechpost.com/2026/12/04/mistral-crashtral-crash-simulation-foundation-model",
+      "title": "Mistral AI Releases Crashtral, a 1.5B Crash Simulation Foundation Model"
+    }
+  ],
+  "product_insight": {
+    "highlight": "传统碰撞仿真需要数小时超算计算且依赖昂贵CAE软件，Crashtral用神经网络直接学习物理规律，将仿真周期从小时级压缩到秒级推理，彻底改变汽车安全设计的迭代速度。",
+    "opportunity": "产品经理可探索将物理基础模型嵌入CAD/CAE工具链，为中小车企和零部件供应商提供AI加速的碰撞预测服务，打破传统仿真软件的高门槛垄断。"
+  },
+  "scientist_insight": {
+    "wall": "物理基础模型对训练数据中未覆盖的碰撞形态（如侧面碰撞、翻滚）泛化能力存疑，且物理一致性约束（能量守恒、材料本构）如何嵌入网络仍是开放问题。",
+    "idea": "将物理先验以可微分仿真残差或PINN损失函数形式融入训练目标，同时探索多保真度数据融合策略，用低保真仿真预训练加高保真微调实现跨场景泛化。"
+  },
+  "paper_tags": [
+    "rsi/model",
+    "ai/architecture"
+  ],
+  "detail": {
+    "why_now": "大模型范式从语言/视觉向物理世界扩展的临界点已至，Mistral选择碰撞仿真这一高价值垂直场景验证基础模型的跨域迁移能力，6.8-27x的效率提升证明了可行性。",
+    "architecture_or_setup": "1.5B参数Transformer架构学习碰撞力学映射，输入为车辆几何与材料参数，输出为变形场、应力分布和塑性应变等物理量，微调仅需少量仿真样本即可适配新车型。",
+    "bottleneck_and_next": "当前瓶颈在于从正面碰撞向更复杂工况的扩展以及开源生态建设；下一步可演进为多任务物理基础模型，统一处理碰撞、NVH、疲劳等多物理场预测。"
+  }
+}

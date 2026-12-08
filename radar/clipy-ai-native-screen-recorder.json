@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "clipy-ai-native-screen-recorder",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T23:55:22+08:00",
+  "board": "products",
+  "track": "Coding 与软件工程",
+  "stage": "early",
+  "score": 87,
+  "coords": {
+    "maturity": 45,
+    "research": 62
+  },
+  "title": "Clipy用AI原生录屏打通开发者与编码Agent的上下文断层",
+  "short_label": "Clipy录屏Agent",
+  "summary": "开源AI原生录屏工具Clipy让开发者边操作边讲解，自动将转录文本、关键帧截图结构化喂给Claude Code/Codex等编码Agent，彻底消除口头描述需求的低效环节。",
+  "signals": "GitHub 2200 stars, 4361 forks, Rust实现, topics含agent-readable/ai-screen-recorder",
+  "sources": [
+    {
+      "name": "GitHub Search",
+      "url": "https://github.com/clipy-recorder/clipy",
+      "title": "clipy-recorder/clipy: Open-source, AI-native screen recorder. Record your screen and talk; AI agents like Claude Code, Codex and Cursor get the transcript, key moments and screenshots."
+    }
+  ],
+  "product_insight": {
+    "highlight": "传统录屏只是存档工具，Clipy的核心巧思在于将屏幕录制产物转化为Agent可消费的结构化上下文——转录、关键帧、截图三元组直接对接编码Agent的工作流。",
+    "opportunity": "产品经理可围绕'人机协作录屏即需求文档'理念打造新一代开发者体验产品，将任何操作演示自动转化为可执行的工程任务描述。"
+  },
+  "scientist_insight": {
+    "wall": "从连续视频流中精准提取语义关键帧并与语音转录对齐仍是技术难点，尤其对代码编辑场景的细粒度UI变化检测准确率有待提升。",
+    "idea": "研究面向代码操作的多模态关键帧检测模型，结合AST变化感知与视觉diff，实现比通用视频摘要更精准的Agent上下文压缩。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "detail": {
+    "why_now": "编码Agent能力快速提升但缺乏高质量输入上下文，开发者被迫用文字描述复杂UI操作；同时Rust生态成熟使得高性能实时录屏+AI处理成为可行的开源方案。",
+    "architecture_or_setup": "Rust实现的高性能录屏引擎负责采集，AI层对视频流做关键帧提取和语音转录，输出agent-readable格式供Claude Code/Codex/Cursor等工具直接消费。",
+    "bottleneck_and_next": "当前瓶颈是关键帧提取的语义准确性与跨平台兼容性；下一步可集成实时Agent反馈循环，让录屏过程中Agent即可介入提问或补全上下文。"
+  }
+}

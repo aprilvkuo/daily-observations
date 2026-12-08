@@ -4,11 +4,14 @@
 
   var TRACKS = [
     { id: 'all', label: '全部' },
-    { id: 'Coding & DevOps', label: 'Coding & DevOps' },
-    { id: 'Browser & OS', label: 'Browser & OS' },
-    { id: '垂直工作流', label: '垂直工作流' },
-    { id: 'Agent Infra', label: 'Agent Infra' },
-    { id: 'Voice & 多模态', label: 'Voice & 多模态' }
+    { id: 'AI 图像与视频创作', label: 'AI 图像与视频创作' },
+    { id: 'AI 语音与实时交互', label: 'AI 语音与实时交互' },
+    { id: 'AI 科研与生命科学', label: 'AI 科研与生命科学' },
+    { id: '垂直行业 AI 应用', label: '垂直行业 AI 应用' },
+    { id: 'Coding 与软件工程', label: 'Coding 与软件工程' },
+    { id: '浏览器与终端 Agent', label: '浏览器与终端 Agent' },
+    { id: '具身智能与硬件 AI', label: '具身智能与硬件 AI' },
+    { id: '关键能力与评测拐点', label: '关键能力与评测拐点' }
   ];
 
   var STAGES = [
@@ -19,8 +22,8 @@
   ];
 
   var BOARD_LABELS = {
-    products: '新产品',
-    challenges: '新难题'
+    products: 'AI新应用',
+    challenges: '新方向'
   };
 
   var STAGE_LABELS = {
@@ -140,9 +143,9 @@
       };
     });
 
-    // 2. Gentle deterministic repulsion so coincident nodes never completely stack
-    var minDist = dotR * 2.4 + 2;
-    for (var iter = 0; iter < 14; iter++) {
+    // 2. Deterministic repulsion so coincident or dense nodes separate cleanly
+    var minDist = dotR * 2.6 + 3;
+    for (var iter = 0; iter < 24; iter++) {
       var moved = false;
       for (var i = 0; i < nodes.length; i++) {
         for (var j = i + 1; j < nodes.length; j++) {
@@ -152,7 +155,7 @@
           if (d < minDist) {
             moved = true;
             var angle = d > 0.001 ? Math.atan2(dy, dx) : ((i * 1.7 + j * 2.3) % (Math.PI * 2));
-            var push = (minDist - d) * 0.52;
+            var push = (minDist - d) * 0.54;
             var px = Math.cos(angle) * push;
             var py = Math.sin(angle) * push;
             nodes[i].cx = clamp(nodes[i].cx - px, minX, maxX);
@@ -166,11 +169,12 @@
     }
 
     // 3. Reserve corner label zones inside plot
+    var cornerH = opts.cornerHeight || 18;
     var cornerZones = [
-      { x: plot.left + 4, y: plot.top + 2, w: plot.width * 0.34, h: 17 },
-      { x: plot.left + plot.width * 0.66, y: plot.top + 2, w: plot.width * 0.34 - 4, h: 17 },
-      { x: plot.left + 4, y: plot.top + plot.height - 19, w: plot.width * 0.34, h: 17 },
-      { x: plot.left + plot.width * 0.66, y: plot.top + plot.height - 19, w: plot.width * 0.34 - 4, h: 17 }
+      { x: plot.left + 4, y: plot.top + 2, w: plot.width * 0.36, h: cornerH },
+      { x: plot.left + plot.width * 0.64, y: plot.top + 2, w: plot.width * 0.36 - 4, h: cornerH },
+      { x: plot.left + 4, y: plot.top + plot.height - cornerH - 2, w: plot.width * 0.36, h: cornerH },
+      { x: plot.left + plot.width * 0.64, y: plot.top + plot.height - cornerH - 2, w: plot.width * 0.36 - 4, h: cornerH }
     ];
 
     // Prioritize selected -> active -> highest score
@@ -187,32 +191,86 @@
 
     var r1 = dotR + 6;
     var r2 = dotR + 18;
-    var r3 = dotR + 30;
+    var r3 = dotR + 32;
+    var r4 = dotR + 46;
     var candidatesSpec = [
       { dx: r1, dy: 0, anchor: 'start' },
       { dx: -r1, dy: 0, anchor: 'end' },
-      { dx: 0, dy: -(dotR + labelH * 0.65), anchor: 'middle' },
-      { dx: 0, dy: (dotR + labelH * 0.8), anchor: 'middle' },
-      { dx: r1, dy: -labelH * 0.72, anchor: 'start' },
-      { dx: r1, dy: labelH * 0.78, anchor: 'start' },
-      { dx: -r1, dy: -labelH * 0.72, anchor: 'end' },
-      { dx: -r1, dy: labelH * 0.78, anchor: 'end' },
-      { dx: r2, dy: -labelH * 0.5, anchor: 'start' },
-      { dx: r2, dy: labelH * 0.65, anchor: 'start' },
-      { dx: -r2, dy: -labelH * 0.5, anchor: 'end' },
-      { dx: -r2, dy: labelH * 0.65, anchor: 'end' },
-      { dx: 0, dy: -(dotR + labelH * 1.65), anchor: 'middle' },
-      { dx: 0, dy: (dotR + labelH * 1.8), anchor: 'middle' },
-      { dx: r3, dy: -labelH, anchor: 'start' },
-      { dx: -r3, dy: -labelH, anchor: 'end' },
-      { dx: r3, dy: labelH, anchor: 'start' },
-      { dx: -r3, dy: labelH, anchor: 'end' }
+      { dx: 0, dy: -(dotR + labelH * 0.68), anchor: 'middle' },
+      { dx: 0, dy: (dotR + labelH * 0.82), anchor: 'middle' },
+      { dx: r1, dy: -labelH * 0.78, anchor: 'start' },
+      { dx: r1, dy: labelH * 0.82, anchor: 'start' },
+      { dx: -r1, dy: -labelH * 0.78, anchor: 'end' },
+      { dx: -r1, dy: labelH * 0.82, anchor: 'end' },
+      { dx: r2, dy: 0, anchor: 'start' },
+      { dx: -r2, dy: 0, anchor: 'end' },
+      { dx: r2, dy: -labelH * 0.85, anchor: 'start' },
+      { dx: r2, dy: labelH * 0.9, anchor: 'start' },
+      { dx: -r2, dy: -labelH * 0.85, anchor: 'end' },
+      { dx: -r2, dy: labelH * 0.9, anchor: 'end' },
+      { dx: 0, dy: -(dotR + labelH * 1.75), anchor: 'middle' },
+      { dx: 0, dy: (dotR + labelH * 1.85), anchor: 'middle' },
+      { dx: r3, dy: -labelH * 0.4, anchor: 'start' },
+      { dx: -r3, dy: -labelH * 0.4, anchor: 'end' },
+      { dx: r3, dy: labelH * 0.6, anchor: 'start' },
+      { dx: -r3, dy: labelH * 0.6, anchor: 'end' },
+      { dx: r3, dy: -labelH * 1.5, anchor: 'start' },
+      { dx: -r3, dy: -labelH * 1.5, anchor: 'end' },
+      { dx: r3, dy: labelH * 1.5, anchor: 'start' },
+      { dx: -r3, dy: labelH * 1.5, anchor: 'end' },
+      { dx: r4, dy: -labelH * 1.1, anchor: 'start' },
+      { dx: -r4, dy: -labelH * 1.1, anchor: 'end' },
+      { dx: r4, dy: labelH * 1.2, anchor: 'start' },
+      { dx: -r4, dy: labelH * 1.2, anchor: 'end' },
+      { dx: 0, dy: -(dotR + labelH * 2.85), anchor: 'middle' },
+      { dx: 0, dy: (dotR + labelH * 2.95), anchor: 'middle' }
     ];
 
     var boundLeft = plot.left + 4;
     var boundRight = plot.left + plot.width - 4;
-    var boundTop = plot.top + 14;
-    var boundBottom = plot.top + plot.height - 6;
+    var boundTop = plot.top + (opts.boundTopPad != null ? opts.boundTopPad : 16);
+    var boundBottom = plot.top + plot.height - (opts.boundBottomPad != null ? opts.boundBottomPad : 8);
+
+    function evaluateCandidate(n, lx, ly, anchor, w, orderBias) {
+      var bx = anchor === 'start' ? lx : (anchor === 'end' ? lx - w : lx - w / 2);
+      var by = ly - labelH * 0.76;
+
+      if (anchor === 'middle') {
+        if (bx < boundLeft) { bx = boundLeft; lx = bx + w / 2; }
+        if (bx + w > boundRight) { bx = boundRight - w; lx = bx + w / 2; }
+      }
+
+      var box = { x: bx, y: by, w: w, h: labelH };
+      var penalty = 0;
+
+      if (box.x < boundLeft) penalty += 600 + (boundLeft - box.x) * 20;
+      if (box.x + box.w > boundRight) penalty += 600 + (box.x + box.w - boundRight) * 20;
+      if (box.y < boundTop) penalty += 600 + (boundTop - box.y) * 20;
+      if (box.y + box.h > boundBottom) penalty += 600 + (box.y + box.h - boundBottom) * 20;
+
+      for (var p = 0; p < placedBoxes.length; p++) {
+        if (rectsOverlap(box, placedBoxes[p], 2.5)) {
+          penalty += 380;
+        }
+      }
+
+      for (var dIdx = 0; dIdx < nodes.length; dIdx++) {
+        var dn = nodes[dIdx];
+        if (rectCircleOverlap(box, dn.cx, dn.cy, dotR + 2)) {
+          penalty += (dn === n ? 240 : (opts.otherDotPenalty != null ? opts.otherDotPenalty : 130));
+        }
+      }
+
+      for (var cz = 0; cz < cornerZones.length; cz++) {
+        if (rectsOverlap(box, cornerZones[cz], 1)) {
+          penalty += (opts.cornerPenalty != null ? opts.cornerPenalty : 90);
+        }
+      }
+
+      var dist = Math.sqrt((lx - n.cx) * (lx - n.cx) + (ly - n.cy) * (ly - n.cy));
+      penalty += dist * 0.25 + orderBias;
+      return { penalty: penalty, lx: lx, ly: ly, anchor: anchor, box: box, dist: dist };
+    }
 
     order.forEach(function (n) {
       var labelText = labelFn(n.item, n.idx);
@@ -228,58 +286,26 @@
 
       for (var k = 0; k < candidatesSpec.length; k++) {
         var sp = candidatesSpec[k];
-        var lx = n.cx + sp.dx;
-        var ly = n.cy + sp.dy;
-        var bx = sp.anchor === 'start' ? lx : (sp.anchor === 'end' ? lx - w : lx - w / 2);
-        var by = ly - labelH * 0.76;
-
-        // Clamp slightly inside horizontal bounds if near edge when anchor=middle
-        if (sp.anchor === 'middle') {
-          if (bx < boundLeft) { bx = boundLeft; lx = bx + w / 2; }
-          if (bx + w > boundRight) { bx = boundRight - w; lx = bx + w / 2; }
-        }
-
-        var box = { x: bx, y: by, w: w, h: labelH };
-        var penalty = 0;
-
-        // Out-of-bounds penalty
-        if (box.x < boundLeft) penalty += 500 + (boundLeft - box.x) * 20;
-        if (box.x + box.w > boundRight) penalty += 500 + (box.x + box.w - boundRight) * 20;
-        if (box.y < boundTop) penalty += 500 + (boundTop - box.y) * 20;
-        if (box.y + box.h > boundBottom) penalty += 500 + (box.y + box.h - boundBottom) * 20;
-
-        // Overlap with already-placed labels
-        for (var p = 0; p < placedBoxes.length; p++) {
-          if (rectsOverlap(box, placedBoxes[p], 2)) {
-            penalty += 300;
-          }
-        }
-
-        // Overlap with any dot
-        for (var dIdx = 0; dIdx < nodes.length; dIdx++) {
-          var dn = nodes[dIdx];
-          if (rectCircleOverlap(box, dn.cx, dn.cy, dotR + 2.5)) {
-            penalty += (dn === n ? 220 : 120);
-          }
-        }
-
-        // Overlap with quadrant corner captions
-        for (var cz = 0; cz < cornerZones.length; cz++) {
-          if (rectsOverlap(box, cornerZones[cz], 1)) {
-            penalty += 35;
-          }
-        }
-
-        // Slight distance preference so closest clean spot wins
-        var dist = Math.sqrt(sp.dx * sp.dx + sp.dy * sp.dy);
-        penalty += dist * 0.25 + k * 0.1;
-
-        if (!best || penalty < best.penalty) {
-          best = { penalty: penalty, lx: lx, ly: ly, anchor: sp.anchor, box: box, dist: dist };
+        var cand = evaluateCandidate(n, n.cx + sp.dx, n.cy + sp.dy, sp.anchor, w, k * 0.1);
+        if (!best || cand.penalty < best.penalty) {
+          best = cand;
         }
       }
 
-      if (skipOnCollision && !n.selected && best.penalty >= 120) {
+      // Extended spiral search when big canvas has a dense cluster and standard rings collided
+      if (!skipOnCollision && best && best.penalty >= 130) {
+        var stepY = labelH + 4;
+        for (var gy = boundTop + labelH; gy <= boundBottom - 4; gy += stepY) {
+          for (var gxOffset = -110; gxOffset <= 110; gxOffset += 36) {
+            var candG = evaluateCandidate(n, clamp(n.cx + gxOffset, boundLeft + w / 2, boundRight - w / 2), gy, 'middle', w, 12);
+            if (candG.penalty < best.penalty) {
+              best = candG;
+            }
+          }
+        }
+      }
+
+      if (skipOnCollision && !n.selected && best.penalty >= (opts.collisionThreshold != null ? opts.collisionThreshold : 160)) {
         n.showLabel = false;
         return;
       }
@@ -312,7 +338,7 @@
       item.summary,
       item.track,
       item.signals,
-      item.board === 'products' ? '新产品 新玩法 products' : '新难题 挑战 challenges',
+      item.board === 'products' ? 'AI新应用 AI 算法与新应用 新产品 新玩法 products' : '新方向 新方向与未解机会 新难题 挑战 challenges',
       STAGE_LABELS[item.stage] || '',
       item.product_insight && item.product_insight.highlight,
       item.product_insight && item.product_insight.opportunity,
@@ -433,7 +459,7 @@
   function renderQuadrantSvg(svgItems, filteredSet, mode) {
     var isBig = mode === 'big';
     var plot = isBig
-      ? { left: 52, top: 18, width: 612, height: 266 }
+      ? { left: 52, top: 18, width: 612, height: 310 }
       : { left: 36, top: 10, width: 294, height: 150 };
     var midX = plot.left + plot.width / 2;
     var midY = plot.top + plot.height / 2;
@@ -441,17 +467,24 @@
 
     var laid = layoutQuadrantNodes(svgItems, {
       plot: plot,
-      dotR: isBig ? 6.8 : 4.8,
-      fontSize: isBig ? 11.5 : 9.6,
-      padX: isBig ? 24 : 16,
-      padY: isBig ? 26 : 20,
-      maxLabels: isBig ? 18 : 7,
+      dotR: isBig ? 6.4 : 4.2,
+      fontSize: isBig ? 10.8 : 8.5,
+      padX: isBig ? 22 : 14,
+      padY: isBig ? 26 : 17,
+      boundTopPad: isBig ? 22 : 14,
+      boundBottomPad: isBig ? 20 : 12,
+      cornerHeight: isBig ? 20 : 13,
+      otherDotPenalty: isBig ? 130 : 42,
+      cornerPenalty: isBig ? 90 : 55,
+      collisionThreshold: 170,
+      maxLabels: isBig ? 24 : (svgItems.length >= 12 ? 9 : 8),
       skipOnCollision: !isBig,
       selectedSlug: selected,
       activeSet: filteredSet,
       labelFn: function (it, idx) {
+        if (!isBig) return it.short_label;
         var prefix = (idx + 1 < 10 ? '0' : '') + (idx + 1) + ' ';
-        return isBig ? (prefix + it.short_label + ' (' + it.score + ')') : (prefix + it.short_label);
+        return prefix + it.short_label;
       }
     });
 
@@ -504,8 +537,8 @@
         );
       }
       parts.push(
-        '<text x="' + n.labelX + '" y="' + n.labelY + '" text-anchor="' + n.anchor +
-        '" font-size="' + (isBig ? 11.5 : 9.6) + '" font-weight="' + (n.selected ? '700' : '500') +
+        '<text class="radar-svg-text" x="' + n.labelX + '" y="' + n.labelY + '" text-anchor="' + n.anchor +
+        '" font-size="' + (isBig ? 10.8 : 8.5) + '" font-weight="' + (n.selected ? '700' : '500') +
         '" fill="' + (n.selected ? 'var(--text)' : 'var(--text-soft)') +
         '" font-family="var(--font-sans)">' + esc(n.labelText) + '</text>'
       );
@@ -518,7 +551,11 @@
       var op = n.active ? '1' : '0.22';
       var attr = isBig ? 'data-spot="' + esc(it.slug) + '"' : 'data-node="' + esc(it.slug) + '"';
       var isChallenge = it.board === 'challenges';
-      parts.push('<g class="radar-svg-node" ' + attr + ' opacity="' + op + '" tabindex="0" role="button" aria-label="' + esc(it.title) + '">');
+      var tipLabel = ((n.idx + 1 < 10 ? '0' : '') + (n.idx + 1) + ' ' + (it.short_label || it.title) + ' · ' + it.score + '分');
+      parts.push(
+        '<g class="radar-svg-node" ' + attr + ' data-cx="' + n.cx + '" data-cy="' + n.cy +
+        '" data-tip="' + esc(tipLabel) + '" opacity="' + op + '" tabindex="0" role="button" aria-label="' + esc(it.title) + '">'
+      );
       parts.push('<title>' + esc(it.title + '（' + it.score + '分 · ' + BOARD_LABELS[it.board] + '）') + '</title>');
 
       if (n.selected) {
@@ -545,7 +582,40 @@
       parts.push('</g>');
     });
 
+    parts.push('<g class="radar-svg-hover-layer" pointer-events="none"></g>');
     return parts.join('');
+  }
+
+  function showSvgHoverTip(svgEl, nodeEl) {
+    if (!svgEl || !nodeEl) return;
+    var layer = svgEl.querySelector('.radar-svg-hover-layer');
+    if (!layer) return;
+    var tip = nodeEl.getAttribute('data-tip') || '';
+    var cx = parseFloat(nodeEl.getAttribute('data-cx'));
+    var cy = parseFloat(nodeEl.getAttribute('data-cy'));
+    if (!tip || isNaN(cx) || isNaN(cy)) return;
+    var isBig = svgEl.id === 'radar-big-quadrant';
+    var viewW = isBig ? 680 : 340;
+    var viewH = isBig ? 364 : 186;
+    var fontSize = isBig ? 11 : 9.6;
+    var padX = 7;
+    var boxW = estimateTextWidth(tip, fontSize) + padX * 2;
+    var boxH = isBig ? 22 : 18;
+    var bx = clamp(cx - boxW / 2, isBig ? 54 : 38, viewW - boxW - 10);
+    var by = cy - boxH - (isBig ? 12 : 9);
+    if (by < (isBig ? 20 : 12)) {
+      by = Math.min(viewH - boxH - 12, cy + (isBig ? 13 : 10));
+    }
+    layer.innerHTML =
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + (isBig ? 11.5 : 8.5) + '" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-opacity="0.7"/>' +
+      '<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + boxW + '" height="' + boxH + '" rx="4" fill="var(--text)" opacity="0.93"/>' +
+      '<text x="' + (bx + boxW / 2).toFixed(1) + '" y="' + (by + boxH * 0.68).toFixed(1) + '" text-anchor="middle" font-size="' + fontSize + '" font-weight="600" fill="var(--surface)" font-family="var(--font-sans)">' + esc(tip) + '</text>';
+  }
+
+  function clearSvgHoverTip(svgEl) {
+    if (!svgEl) return;
+    var layer = svgEl.querySelector('.radar-svg-hover-layer');
+    if (layer) layer.innerHTML = '';
   }
 
   function renderPills() {
@@ -722,14 +792,14 @@
           '<div class="radar-quad-head">' +
             '<h3>方向地图（点击任意节点查看双视角聚光灯）</h3>' +
             '<div class="radar-quad-legend">' +
-              '<span class="radar-legend-item"><span class="radar-shape-dot"></span>圆点=新产品</span>' +
-              '<span class="radar-legend-item"><span class="radar-shape-diamond"></span>菱形=新难题</span>' +
+              '<span class="radar-legend-item"><span class="radar-shape-dot"></span>圆点=AI新应用</span>' +
+              '<span class="radar-legend-item"><span class="radar-shape-diamond"></span>菱形=新方向</span>' +
               '<span class="radar-legend-item"><span class="radar-stage-dot dot-scale"></span>放量拐点</span>' +
               '<span class="radar-legend-item"><span class="radar-stage-dot dot-early"></span>早期验证</span>' +
               '<span class="radar-legend-item"><span class="radar-stage-dot dot-proto"></span>原型探索</span>' +
             '</div>' +
           '</div>' +
-          '<svg id="radar-big-quadrant" class="radar-svg" viewBox="0 0 680 318" role="img" aria-label="产品与方向战略象限大图">' + bigSvg + '</svg>' +
+          '<svg id="radar-big-quadrant" class="radar-svg" viewBox="0 0 680 364" role="img" aria-label="产品与方向战略象限大图">' + bigSvg + '</svg>' +
         '</div>' +
         '<div class="radar-spotlight">' +
           '<div class="radar-spotlight-top">' +
@@ -804,8 +874,8 @@
 
     var viewNames = {
       all: '全部轻榜',
-      products: '新产品与新玩法',
-      challenges: '新难题与挑战',
+      products: 'AI 算法与新应用',
+      challenges: '新方向与未解机会',
       map: '方向地图'
     };
     var perspNames = {
@@ -841,6 +911,20 @@
   }
 
   if (miniSvgEl) {
+    miniSvgEl.addEventListener('mouseover', function (e) {
+      var node = e.target.closest('.radar-svg-node');
+      if (node) showSvgHoverTip(miniSvgEl, node);
+    });
+    miniSvgEl.addEventListener('mouseout', function (e) {
+      if (e.target.closest('.radar-svg-node')) clearSvgHoverTip(miniSvgEl);
+    });
+    miniSvgEl.addEventListener('focusin', function (e) {
+      var node = e.target.closest('.radar-svg-node');
+      if (node) showSvgHoverTip(miniSvgEl, node);
+    });
+    miniSvgEl.addEventListener('focusout', function () {
+      clearSvgHoverTip(miniSvgEl);
+    });
     miniSvgEl.addEventListener('click', function (e) {
       var node = e.target.closest('[data-node]');
       if (!node) return;
@@ -918,6 +1002,16 @@
       render();
     });
   }
+
+  contentEl.addEventListener('mouseover', function (e) {
+    var node = e.target.closest('#radar-big-quadrant .radar-svg-node');
+    if (node) showSvgHoverTip(document.getElementById('radar-big-quadrant'), node);
+  });
+  contentEl.addEventListener('mouseout', function (e) {
+    if (e.target.closest('#radar-big-quadrant .radar-svg-node')) {
+      clearSvgHoverTip(document.getElementById('radar-big-quadrant'));
+    }
+  });
 
   contentEl.addEventListener('click', function (e) {
     var toggleBtn = e.target.closest('[data-toggle]');

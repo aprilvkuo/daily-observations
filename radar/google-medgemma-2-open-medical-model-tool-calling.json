@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "slug": "google-medgemma-2-open-medical-model-tool-calling",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T23:54:01+08:00",
+  "board": "products",
+  "track": "垂直行业 AI 应用",
+  "stage": "early",
+  "score": 88,
+  "coords": {
+    "maturity": 45,
+    "research": 62
+  },
+  "title": "Google MedGemma 2: 开源医疗多模态模型支持工具调用，端侧部署成可能",
+  "short_label": "MedGemma 2医疗",
+  "summary": "Google 基于 Gemma 4 发布 MedGemma 2，26B MoE 版本在 MedAgentBench 达 86.3 分，E4B 轻量版可在手机和笔记本离线运行，将专业医疗 AI 从云端拉进诊室终端。",
+  "signals": "Hugging Face Trending 252 分、436 likes、6873 downloads；MarkTechPost 专题报道（2026-12-04）",
+  "sources": [
+    {
+      "name": "HF Models Trending",
+      "url": "https://huggingface.co/google/medgemma-2-E4B-it",
+      "title": "HF Model · google/medgemma-2-E4B-it (any-to-any)"
+    },
+    {
+      "name": "MarkTechPost",
+      "url": "https://www.marktechpost.com/2026/12/04/google-medgemma-2-open-medical-model",
+      "title": "Google AI Releases MedGemma 2: Open Medical AI Model With Tool Calling"
+    }
+  ],
+  "product_insight": {
+    "highlight": "MedGemma 2 原生支持工具调用，意味着医疗 AI 不再只是问答，而是能主动调用检验系统、药品数据库和电子病历接口完成端到端辅助决策。",
+    "opportunity": "产品经理可基于 E4B 版本开发离线问诊助手或基层医疗设备内置诊断模块，解决网络不稳定地区的医疗 AI 可用性痛点；26B 版本则面向医院私有化部署场景。"
+  },
+  "scientist_insight": {
+    "wall": "医疗多模态数据（影像 + 病历 + 检验）的标注成本极高且分布差异大，模型在不同专科和人群上的泛化能力仍需验证；工具调用的安全边界和幻觉控制在高风险场景尤为关键。",
+    "idea": "探索联邦学习框架下跨医院协作训练以扩充数据多样性，同时研究医疗场景专属的 verifier 机制对工具调用链路进行实时校验，降低端到端决策的错误传播风险。"
+  },
+  "paper_tags": [
+    "ai/reasoning",
+    "agent/harness",
+    "rsi/verifier"
+  ],
+  "detail": {
+    "why_now": "Gemma 4 基座的 MoE 架构让 26B 模型在保持高性能的同时将推理成本压缩到可部署水平，E4B 蒸馏版本进一步适配端侧芯片算力拐点，使离线医疗 AI 首次具备实用可行性。",
+    "architecture_or_setup": "MedGemma 2 采用 any-to-any 多模态架构，支持图像-文本混合输入；26B MoE 版本通过专家路由激活部分参数实现高效推理，E4B 版本经知识蒸馏适配移动端 NPU，两者均内置工具调用协议。",
+    "bottleneck_and_next": "当前瓶颈在于开源权重在严格医疗监管下的合规使用边界尚不明确；下一步需建立 MedAgentBench 之外的真实临床评估体系，并针对专科场景做深度微调与工具链扩展。"
+  }
+}

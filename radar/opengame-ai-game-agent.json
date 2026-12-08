@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "opengame-ai-game-agent",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T23:58:22+08:00",
+  "board": "products",
+  "track": "Coding 与软件工程",
+  "stage": "early",
+  "score": 86,
+  "coords": {
+    "maturity": 42,
+    "research": 55
+  },
+  "title": "OpenGame：用 AI Agent 驱动 Unity/Unreal 生成可发布游戏",
+  "short_label": "AI游戏Agent",
+  "summary": "OpenGame 将 Claude Code、Codex 等编程 Agent 直接接入 Unity 与 Unreal 引擎，配合 100+ 病毒式游戏模板，让开发者用自然语言指令生成可一键发布到微信小游戏、TapTap 等平台的 3D 游戏。",
+  "signals": "GitHub 6227 stars / 950 forks，TypeScript 项目，话题覆盖 ai-game-generator、claude-code、codex",
+  "sources": [
+    {
+      "name": "GitHub Search",
+      "url": "https://github.com/nexu-io/opengame",
+      "title": "nexu-io/opengame: The Super Game Agent — ship your first $100K game with AI. Unity & Unreal for 20+ coding agents (Claude Code, Codex, DeepSeek) with 100+ viral games to remix. Publish 3D & mini-games to TapTap, WeChat, Douyin, Telegram & i"
+    }
+  ],
+  "product_insight": {
+    "highlight": "将编程 Agent 的能力从代码补全升级到游戏引擎级别的项目生成与调试，开发者只需描述玩法即可产出可运行的 3D 小游戏，并直接发布到多个分发渠道，跳过了传统游戏开发的完整管线。",
+    "opportunity": "产品经理可切入 AI 游戏 UGC 平台——让用户通过自然语言创建可玩内容并在社交平台传播；或将 Agent 驱动的游戏生成能力嵌入现有小游戏平台的创作者工具链中，降低互动内容的生产门槛。"
+  },
+  "scientist_insight": {
+    "wall": "当前编程 Agent 在单文件代码生成上表现尚可，但游戏开发涉及场景编排、物理交互、动画状态机等复杂系统级逻辑，Agent 对引擎 API 的深层语义理解和跨模块一致性维护仍是瓶颈。",
+    "idea": "训练专门面向游戏引擎 API 的代码模型，引入游戏设计知识图谱作为 Agent 的外部记忆，使 Agent 能在生成代码的同时保持玩法机制、数值平衡与美术资源的全局一致性。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "detail": {
+    "why_now": "Claude Code、Codex 等编程 Agent 的代码生成能力在 2026 年已达到可处理复杂项目的水平，加上 Unity/Unreal 的 API 文档化程度足够高，使得 Agent 首次具备了端到端生成可运行游戏工程的技术条件。",
+    "architecture_or_setup": "OpenGame 作为 Agent 与游戏引擎之间的桥接层，将 100+ 病毒式游戏模板结构化后供 Agent 参考和改写；支持 20+ 编程 Agent 接入，输出可直接发布到 TapTap、微信小游戏、Telegram 等渠道的完整游戏工程。",
+    "bottleneck_and_next": "生成的游戏在美术品质和玩法深度上仍与人工打磨的作品有明显差距；下一步需要引入多模态模型生成游戏资产，以及让 Agent 具备基于玩家测试反馈自动迭代游戏设计的能力。"
+  }
+}

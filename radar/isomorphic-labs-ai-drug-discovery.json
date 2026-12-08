@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "isomorphic-labs-ai-drug-discovery",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:00:22+08:00",
+  "board": "products",
+  "track": "AI 科研与生命科学",
+  "stage": "scale",
+  "score": 91,
+  "coords": {
+    "maturity": 68,
+    "research": 90
+  },
+  "title": "Isomorphic Labs 获 Sequoia 加注：AI 制药从分子预测走向临床验证",
+  "short_label": "Isomorphic制药",
+  "summary": "DeepMind 旗下 Isomorphic Labs 将 AlphaFold 系列蛋白质结构预测能力延伸为端到端药物发现平台，Sequoia 判断药物发现本质上是一个 AI 问题，押注其从计算预测推进到临床试验。",
+  "signals": "Sequoia Capital 专题文章明确表态 Partnering with Isomorphic Labs，Demis Hassabis 团队主导",
+  "sources": [
+    {
+      "name": "Sequoia Capital",
+      "url": "https://www.sequoiacap.com/article/partnering-with-isomorphic-labs-drug-discovery-is-an-ai-problem",
+      "title": "Partnering with Isomorphic Labs: Drug Discovery Is an AI Problem"
+    }
+  ],
+  "product_insight": {
+    "highlight": "AI 制药平台将靶点发现、分子生成、虚拟筛选整合为一条算法驱动流水线，把传统需要数年的先导化合物优化压缩到月级别，从根本上改变药物研发的成本结构与时间线。",
+    "opportunity": "产品经理可关注 AI 制药 SaaS 化机会——将 Isomorphic 式的分子生成与结构预测能力封装为面向中小型药企的靶点筛选平台，或以 CRO 模式提供 AI 辅助的先导化合物优化服务。"
+  },
+  "scientist_insight": {
+    "wall": "蛋白质结构预测已接近饱和，但从静态结构到动态构象变化、结合亲和力精确预测、以及体内代谢毒性的计算模拟之间仍有巨大鸿沟，实验数据闭环尚未打通。",
+    "idea": "将扩散模型与分子动力学模拟融合，构建能预测蛋白质-配体复合物动态行为的生成模型；同时建立 AI 预测与湿实验的主动学习闭环，让模型在每轮实验后自动迭代。"
+  },
+  "paper_tags": [
+    "rsi/model",
+    "ai/reasoning"
+  ],
+  "detail": {
+    "why_now": "AlphaFold 解决了蛋白质结构预测这一基础科学问题后，AI 制药的技术栈终于有了可靠的分子层面输入；加上生成式 AI 在分子设计上的突破，端到端药物发现平台的技术可行性首次被验证。",
+    "architecture_or_setup": "Isomorphic Labs 以 AlphaFold 系列模型为核心，叠加分子生成与虚拟筛选算法，构建从靶点到候选药物的计算流水线；Sequoia 的投资表明该平台正从学术验证走向临床管线推进阶段。",
+    "bottleneck_and_next": "最大瓶颈在于计算预测与临床试验结果之间的转化率仍然很低——AI 设计的分子能否在真实生物系统中表现出预期的药效和安全性，需要大量实验数据反馈来校准模型，这也是下一阶段资本与算法的双重攻坚方向。"
+  }
+}

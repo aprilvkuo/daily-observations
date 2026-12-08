@@ -10,19 +10,22 @@ import re
 from urllib.parse import quote, urlparse
 
 BOARDS = {
-    'products': '新产品与新玩法',
-    'challenges': '新难题与挑战',
+    'products': 'AI 算法与新应用',
+    'challenges': '新方向与未解机会',
 }
 BOARD_SHORT = {
-    'products': '新产品',
-    'challenges': '新难题',
+    'products': 'AI新应用',
+    'challenges': '新方向',
 }
 TRACKS = (
-    'Coding & DevOps',
-    'Browser & OS',
-    '垂直工作流',
-    'Agent Infra',
-    'Voice & 多模态',
+    'AI 图像与视频创作',
+    'AI 语音与实时交互',
+    'AI 科研与生命科学',
+    '垂直行业 AI 应用',
+    'Coding 与软件工程',
+    '浏览器与终端 Agent',
+    '具身智能与硬件 AI',
+    '关键能力与评测拐点',
 )
 STAGES = {
     'proto': '原型探索',
@@ -339,7 +342,7 @@ def _render_static_cards(items):
         return (
             '<div class="radar-empty">'
             '<h2>产品与方向雷达筹备就绪</h2>'
-            '<p>首批公开信源精选条目入库后，将按「新产品与新玩法」与「新难题与挑战」轻双榜呈现。</p>'
+            '<p>首批公开信源精选条目入库后，将按「AI 算法与新应用」与「新方向与未解机会」轻双榜呈现。</p>'
             '</div>'
         )
     esc = html.escape
@@ -492,13 +495,13 @@ def build_radar(root, out, base, shell):
   <div class="radar-masthead-copy">
     <span class="radar-eyebrow">RADAR · LIGHT DUAL-BOARD</span>
     <h1>产品与方向雷达</h1>
-    <p class="radar-masthead-desc">30 秒读完一条值得留意的新玩法与真难题——100% 源自外部公开产品、工程复盘与前沿挑战，为产品研发与科研探索提供轻快好逛的灵感坐标。</p>
+    <p class="radar-masthead-desc">30 秒读完一条 AI 算法驱动的新应用产品与前沿方向机会——70%+ 聚焦多模态、科研、垂直行业、Coding、终端 Agent 与具身硬件应用，严格过滤非 AI 工具，双视角启发产品研发与科研探索。</p>
     <div class="radar-kpi-line">
       <span class="radar-kpi-item">当前精选 <strong id="radar-hero-count">{len(items)}</strong> 条</span>
       <span class="radar-kpi-sep" aria-hidden="true"></span>
-      <span class="radar-kpi-item">新产品 <strong>{products_cnt}</strong></span>
+      <span class="radar-kpi-item">AI新应用 <strong>{products_cnt}</strong></span>
       <span class="radar-kpi-sep" aria-hidden="true"></span>
-      <span class="radar-kpi-item">新难题 <strong>{challenges_cnt}</strong></span>
+      <span class="radar-kpi-item">新方向 <strong>{challenges_cnt}</strong></span>
       <span class="radar-kpi-sep" aria-hidden="true"></span>
       <span class="radar-kpi-item">公开信源 <strong>{len(source_hosts)}</strong> 站</span>
       <span class="radar-kpi-sep" aria-hidden="true"></span>
@@ -518,8 +521,8 @@ def build_radar(root, out, base, shell):
   <div class="radar-deck-top">
     <div id="radar-view-seg" class="radar-segmented radar-view-seg" role="group" aria-label="栏目视图切换">
       <button type="button" class="radar-seg-btn is-active" data-view="all" aria-pressed="true">全部轻榜</button>
-      <button type="button" class="radar-seg-btn" data-view="products" aria-pressed="false">新产品与新玩法</button>
-      <button type="button" class="radar-seg-btn" data-view="challenges" aria-pressed="false">新难题与挑战</button>
+      <button type="button" class="radar-seg-btn" data-view="products" aria-pressed="false">AI 算法与新应用</button>
+      <button type="button" class="radar-seg-btn" data-view="challenges" aria-pressed="false">新方向与未解机会</button>
       <button type="button" class="radar-seg-btn" data-view="map" aria-pressed="false">方向地图</button>
     </div>
     <div class="radar-lens-wrap">
@@ -532,7 +535,7 @@ def build_radar(root, out, base, shell):
     </div>
   </div>
 
-  <div class="radar-deck-row">
+  <div class="radar-deck-row radar-deck-tracks">
     <span class="radar-deck-label">方向赛道</span>
     <div id="radar-track-pills" class="radar-pills" role="group" aria-label="方向赛道筛选">{"".join(track_pills)}</div>
   </div>
@@ -544,7 +547,7 @@ def build_radar(root, out, base, shell):
     </div>
     <div class="radar-search-box">
       {SVG_SEARCH}
-      <input id="radar-search" class="radar-search-input" type="search" placeholder="搜索新产品、难题、灵感或标签…" autocomplete="off" aria-label="搜索雷达条目">
+      <input id="radar-search" class="radar-search-input" type="search" placeholder="搜索 AI 新应用、赛道、灵感或标签…" autocomplete="off" aria-label="搜索雷达条目">
     </div>
   </div>
 </section>
@@ -568,24 +571,24 @@ def build_radar(root, out, base, shell):
   </div>
   <div class="radar-layers">
     <div class="radar-layer-col">
-      <strong>01 早期产品发射台</strong>
-      <span>YC OSS API · Show HN · GitHub Trending · HF Spaces · MCP Registry · Product Hunt</span>
+      <strong>01 AI 应用发射台</strong>
+      <span>YC AI/GenAI · HF Spaces &amp; Models · Show HN · GitHub Trending · Replicate · Product Hunt</span>
     </div>
     <div class="radar-layer-col">
-      <strong>02 一线工程复盘</strong>
-      <span>Vercel · Cloudflare · Stripe 工程博客与实战架构笔记</span>
+      <strong>02 全球 AI 应用媒体</strong>
+      <span>TechCrunch AI · The Decoder · MarkTechPost · Ben's Bites · MIT Tech Review · 量子位 · 极客公园</span>
     </div>
     <div class="radar-layer-col">
-      <strong>03 VC 赛道与 RFS</strong>
+      <strong>03 顶级 VC 落地案例</strong>
       <span>YC RFS &amp; Blog · a16z · Sequoia · Menlo Ventures</span>
     </div>
     <div class="radar-layer-col">
-      <strong>04 深度翻译与 Evals</strong>
+      <strong>04 一线工程与 Evals</strong>
       <span>Latent Space · Every · Hamel Husain · Eugene Yan · Chip Huyen · One Useful Thing</span>
     </div>
     <div class="radar-layer-col">
-      <strong>05 公开前沿挑战</strong>
-      <span>smol.ai · TLDR AI · 极客公园 · ARC Prize · SWE-bench · OSWorld · Terminal-Bench</span>
+      <strong>05 公开前沿拐点</strong>
+      <span>smol.ai · TLDR AI · ARC Prize · SWE-bench · OSWorld · Terminal-Bench</span>
     </div>
   </div>
 </section>

@@ -22,7 +22,7 @@ def sample_radar(**overrides):
         'date': '2026-12-08',
         'generated_at': '2026-12-08T10:30:00+08:00',
         'board': 'products',
-        'track': 'Coding & DevOps',
+        'track': 'Coding 与软件工程',
         'stage': 'scale',
         'score': 88,
         'coords': {'maturity': 82, 'research': 80},
@@ -71,6 +71,22 @@ class RadarTests(unittest.TestCase):
         minimal.pop('generated_at')
         self.assertEqual(radar_mod.validate_radar_item(minimal), minimal)
 
+        # All 8 tracks are accepted
+        expected_tracks = (
+            'AI 图像与视频创作',
+            'AI 语音与实时交互',
+            'AI 科研与生命科学',
+            '垂直行业 AI 应用',
+            'Coding 与软件工程',
+            '浏览器与终端 Agent',
+            '具身智能与硬件 AI',
+            '关键能力与评测拐点',
+        )
+        self.assertEqual(radar_mod.TRACKS, expected_tracks)
+        for tr in expected_tracks:
+            item_tr = sample_radar(track=tr)
+            self.assertEqual(radar_mod.validate_radar_item(item_tr)['track'], tr)
+
         bad_cases = [
             {'schema_version': 2},
             {'schema_version': True},
@@ -81,6 +97,8 @@ class RadarTests(unittest.TestCase):
             {'generated_at': '2026-12-08T10:30:00Z'},
             {'board': 'unknown'},
             {'track': 'Random Track'},
+            {'track': 'Agent Infra'},
+            {'track': 'Coding & DevOps'},
             {'stage': 'mature'},
             {'score': 101},
             {'score': -1},
@@ -132,7 +150,7 @@ class RadarTests(unittest.TestCase):
             chal = sample_radar(
                 slug='chal-item',
                 board='challenges',
-                track='Agent Infra',
+                track='关键能力与评测拐点',
                 stage='proto',
                 score=84,
                 coords={'maturity': 25, 'research': 92},
@@ -153,9 +171,13 @@ class RadarTests(unittest.TestCase):
             self.assertIn('data-route="radar.html"', html_text)
             self.assertIn('新方向', html_text)
             self.assertIn('全部轻榜', html_text)
-            self.assertIn('新产品与新玩法', html_text)
-            self.assertIn('新难题与挑战', html_text)
+            self.assertIn('AI 算法与新应用', html_text)
+            self.assertIn('新方向与未解机会', html_text)
             self.assertIn('方向地图', html_text)
+            self.assertIn('AI 图像与视频创作', html_text)
+            self.assertIn('AI 科研与生命科学', html_text)
+            self.assertIn('具身智能与硬件 AI', html_text)
+            self.assertIn('关键能力与评测拐点', html_text)
             self.assertIn('偏产品灵感', html_text)
             self.assertIn('偏科研灵感', html_text)
             self.assertIn('id="card-prod-item"', html_text)
@@ -187,8 +209,8 @@ class RadarTests(unittest.TestCase):
             items = feed_xml.findall('./channel/item')
             self.assertEqual(len(items), 2)
             titles = [it.findtext('title') for it in items]
-            self.assertIn('[84分 · 新难题] 新难题条目：百级工具安全边界', titles)
-            self.assertIn('[89分 · 新产品] 新产品条目 <script>alert(1)</script>', titles)
+            self.assertIn('[84分 · 新方向] 新难题条目：百级工具安全边界', titles)
+            self.assertIn('[89分 · AI新应用] 新产品条目 <script>alert(1)</script>', titles)
             for it in items:
                 self.assertIsNotNone(parsedate_to_datetime(it.findtext('pubDate')))
                 desc = it.findtext('description') or ''

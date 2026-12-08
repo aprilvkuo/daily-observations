@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "slug": "ora-agentic-web-browser-agent",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T23:56:22+08:00",
+  "board": "products",
+  "track": "浏览器与终端 Agent",
+  "stage": "early",
+  "score": 87,
+  "coords": {
+    "maturity": 38,
+    "research": 72
+  },
+  "title": "Ora 获 Sequoia 投资：从搜索框到 Agentic Web，浏览器成为 AI 操控界面",
+  "short_label": "Ora Agent",
+  "summary": "Ora 将大模型推理能力注入浏览器交互层，让 AI Agent 代替用户在网页上完成搜索、比价、预订等复杂多步骤任务，重新定义人与互联网的连接方式。",
+  "signals": "Sequoia Capital 专题报道 Partnering with Ora: The Agentic Web，创始人 Assaf 与 Liad 从早期创意成长为公司",
+  "sources": [
+    {
+      "name": "Sequoia Capital",
+      "url": "https://www.sequoiacap.com/article/partnering-with-ora-the-agentic-web",
+      "title": "Partnering with Ora: The Agentic Web"
+    }
+  ],
+  "product_insight": {
+    "highlight": "Agentic Web 将浏览器从信息展示工具升级为任务执行界面——用户不再需要逐个点击网页、填写表单，而是用自然语言描述目标，由 Agent 自主完成跨站点的多步骤操作链路。",
+    "opportunity": "产品经理可围绕 Agentic Web 构建垂直任务 Agent——旅行规划、保险比价、企业采购等高频多步骤场景；或为电商与 SaaS 平台提供 Agent-Ready 接口适配层，确保自家服务能被主流浏览器 Agent 正确调用。"
+  },
+  "scientist_insight": {
+    "wall": "浏览器 Agent 需要在高度动态、结构各异的真实网页上完成可靠操作，当前模型对页面布局变化的泛化能力不足，且在涉及登录态、验证码、支付确认等安全敏感环节仍依赖人工介入。",
+    "idea": "训练视觉-语言模型直接理解渲染后的页面截图而非 DOM 树，提升对非标准页面的泛化性；同时引入形式化验证层确保 Agent 操作序列的安全性与可逆性，降低误操作风险。"
+  },
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "detail": {
+    "why_now": "多模态大模型的视觉理解能力在 2026 年已能准确识别网页元素与交互状态，加上 Computer-Use Agent 范式的成熟，浏览器作为最通用的软件界面自然成为 Agent 落地的首选战场。",
+    "architecture_or_setup": "Ora 的 Agentic Web 架构将大模型的任务规划能力与浏览器自动化执行层结合，用户输入自然语言目标后，Agent 分解为搜索、导航、信息提取、表单填写等子任务序列并逐步执行。",
+    "bottleneck_and_next": "当前最大瓶颈是跨站点的可靠性与速度——真实网页的加载延迟、反爬机制和布局变化都会导致 Agent 执行失败；下一步需要在模型侧提升页面理解的鲁棒性，在产品侧建立网站适配的反馈闭环。"
+  }
+}

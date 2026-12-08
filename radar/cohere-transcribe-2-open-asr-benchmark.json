@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "slug": "cohere-transcribe-2-open-asr-benchmark",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T00:02:22+08:00",
+  "board": "products",
+  "track": "AI 语音与实时交互",
+  "stage": "scale",
+  "score": 89,
+  "coords": {
+    "maturity": 74,
+    "research": 62
+  },
+  "title": "Cohere Transcribe 2 登顶开源 ASR，语音转写进入工业级可用期",
+  "short_label": "Cohere开源ASR",
+  "summary": "Cohere 以 Transformer 架构推出 Transcribe 2 与 Nano 两款开放权重 ASR 模型，登顶开源语音识别基准，让高精度多语种实时转写不再是闭源 API 的专属能力。",
+  "signals": "HuggingFace 393 likes / 3334 downloads，trendingScore=355.0；The Decoder 专题报道其登顶 open-weight ASR 基准",
+  "sources": [
+    {
+      "name": "HF Models Trending",
+      "url": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0",
+      "title": "HF Model · CohereLabs/cohere-transcribe-2.0 (automatic-speech-recognition)"
+    },
+    {
+      "name": "The Decoder",
+      "url": "https://the-decoder.com/coheres-transcribe-2-tops-open-weight-speech-recognition-benchmarks",
+      "title": "Cohere's Transcribe 2 tops open-weight speech recognition benchmarks"
+    },
+    {
+      "name": "HF Spaces Trending",
+      "url": "https://huggingface.co/spaces/CohereLabs/cohere-transcribe-2.0",
+      "title": "CohereLabs/cohere-transcribe-2.0 Live Demo"
+    }
+  ],
+  "product_insight": {
+    "highlight": "开放权重意味着企业可将高精度 ASR 私有化部署，在会议记录、客服质检、医疗听写等场景实现零数据外泄的实时转写体验，同时 Nano 版本可跑在端侧设备。",
+    "opportunity": "产品经理可围绕私有化 ASR 构建垂直场景应用——法律庭审记录、医疗病历语音录入、多语种客服质检，用开源模型替代闭源 API 大幅降低单次转写成本并满足合规要求。"
+  },
+  "scientist_insight": {
+    "wall": "当前 ASR 模型在强口音、多人重叠语音、专业术语密集场景下仍有显著错误率，且流式推理与高准确率之间存在延迟-精度权衡瓶颈。",
+    "idea": "将 Transcribe 2 的编码器与说话人分离、情感识别等下游任务联合训练，或引入自监督预训练降低低资源语种标注依赖，推动 ASR 从转写工具进化为语音理解引擎。"
+  },
+  "paper_tags": [
+    "ai/architecture",
+    "rsi/model"
+  ],
+  "detail": {
+    "why_now": "Transformer 架构在音频模态的规模化验证已成熟，加上 Whisper 等先行者证明了大规模弱监督数据的可行性，Cohere 得以用开放权重策略在基准上实现突破，同时满足企业对数据主权的刚需。",
+    "architecture_or_setup": "Transcribe 2 基于 cohere_asr_v2 架构，提供标准版与 Nano 两个规格覆盖云端与端侧部署；模型以 safetensors 格式发布，兼容 transformers 生态，支持多语种自动语音识别流水线。",
+    "bottleneck_and_next": "开放权重 ASR 的下一步在于流式推理优化与领域自适应——如何让模型在无需微调的情况下快速适配医疗、法律等术语密集领域，以及在噪声环境下保持鲁棒性，是产品化的关键卡点。"
+  }
+}

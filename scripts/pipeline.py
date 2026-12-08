@@ -567,7 +567,7 @@ def build_feeds(out, base, reports, articles, radar_items=()):
         title='每日观察 · 产品与方向雷达',
         link=f'{base}/radar.html',
         self_url=f'{base}/feed-radar.xml',
-        description='30 秒读完一条值得留意的新产品、新玩法与公开前沿难题，双视角启发产品研发与科研探索。',
+        description='30 秒读完一条 AI 算法驱动的新应用产品与前沿方向机会，双视角启发产品研发与科研探索。',
         items=materialize(radar_selected),
     )
     _write_rss_feed(

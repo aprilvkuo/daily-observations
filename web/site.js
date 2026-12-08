@@ -99,7 +99,7 @@
           search: [a.title, a.date, a.summary || '', kind].join(' ').toLowerCase()
         };
       })).concat(radars.map(function (item) {
-        var boardName = item.board === 'products' ? '新产品' : '新难题';
+        var boardName = item.board === 'products' ? 'AI新应用' : '新方向';
         return {
           title: item.title,
           meta: item.date + ' · ' + boardName + ' · ' + item.score + '分',
@@ -112,7 +112,7 @@
             item.signals || '',
             item.date || '',
             boardName,
-            item.board === 'products' ? '新产品 新玩法 radar' : '新难题 挑战 radar'
+            item.board === 'products' ? 'AI新应用 AI 算法与新应用 新产品 新玩法 radar' : '新方向 新方向与未解机会 新难题 挑战 radar'
           ].concat(item.paper_tags || []).join(' ').toLowerCase()
         };
       }));

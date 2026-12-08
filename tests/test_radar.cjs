@@ -7,17 +7,28 @@ const {
   rectsOverlap,
 } = require('../web/radar.js');
 
+const TRACKS_8 = [
+  'AI 图像与视频创作',
+  'AI 语音与实时交互',
+  'AI 科研与生命科学',
+  '垂直行业 AI 应用',
+  'Coding 与软件工程',
+  '浏览器与终端 Agent',
+  '具身智能与硬件 AI',
+  '关键能力与评测拐点',
+];
+
 function makeItem(idx, maturity, research, overrides = {}) {
   return {
     slug: `item-${idx}`,
     date: '2026-12-08',
-    board: idx % 2 === 0 ? 'products' : 'challenges',
-    track: ['Coding & DevOps', 'Browser & OS', '垂直工作流', 'Agent Infra', 'Voice & 多模态'][idx % 5],
+    board: idx % 4 === 3 ? 'challenges' : 'products',
+    track: TRACKS_8[idx % TRACKS_8.length],
     stage: ['proto', 'early', 'scale'][idx % 3],
-    score: 90 - (idx % 20),
+    score: 92 - (idx % 20),
     coords: { maturity, research },
     title: `方向条目 ${idx}`,
-    short_label: `方向${idx}`,
+    short_label: `应用${idx}`,
     summary: `测试摘要 ${idx}`,
     signals: 'GitHub + HN',
     sources: [{ name: 'GitHub', url: 'https://github.com/example/repo', title: 'Repo' }],
@@ -29,23 +40,33 @@ function makeItem(idx, maturity, research, overrides = {}) {
   };
 }
 
-// 1. Dynamic non-overlapping layout works for arbitrary N (including dense/coincident nodes)
-for (const count of [1, 6, 10, 14]) {
+// 1. Dynamic non-overlapping layout works for arbitrary N (including dense N=14..16)
+for (const count of [1, 6, 10, 14, 15, 16]) {
   const items = [];
   for (let i = 0; i < count; i++) {
     // Cluster several items near the same coordinates to stress collision avoidance
-    const m = i < 4 ? 75 : (15 + ((i * 23) % 75));
-    const r = i < 4 ? 78 : (18 + ((i * 29) % 72));
+    const m = i < 4 ? 75 : (12 + ((i * 23) % 78));
+    const r = i < 4 ? 78 : (15 + ((i * 29) % 74));
     items.push(makeItem(i, m, r));
   }
-  const plot = { left: 52, top: 18, width: 612, height: 266 };
-  const laid = layoutQuadrantNodes(items, { plot, dotR: 6.8, fontSize: 11.5, maxLabels: 14 });
+  const bigPlot = { left: 52, top: 18, width: 612, height: 310 };
+  const laid = layoutQuadrantNodes(items, {
+    plot: bigPlot,
+    dotR: 6.4,
+    fontSize: 10.8,
+    padX: 22,
+    padY: 26,
+    boundTopPad: 22,
+    boundBottomPad: 20,
+    cornerHeight: 20,
+    maxLabels: 24,
+  });
   assert.equal(laid.length, count);
 
   // Every node dot stays strictly inside plot bounds
   for (const n of laid) {
-    assert.ok(n.cx >= plot.left && n.cx <= plot.left + plot.width, `cx out of bounds: ${n.cx}`);
-    assert.ok(n.cy >= plot.top && n.cy <= plot.top + plot.height, `cy out of bounds: ${n.cy}`);
+    assert.ok(n.cx >= bigPlot.left && n.cx <= bigPlot.left + bigPlot.width, `cx out of bounds: ${n.cx}`);
+    assert.ok(n.cy >= bigPlot.top && n.cy <= bigPlot.top + bigPlot.height, `cy out of bounds: ${n.cy}`);
   }
 
   // Coincident nodes are repelled apart
@@ -53,33 +74,59 @@ for (const count of [1, 6, 10, 14]) {
     for (let i = 0; i < 4; i++) {
       for (let j = i + 1; j < 4; j++) {
         const d = Math.hypot(laid[i].cx - laid[j].cx, laid[i].cy - laid[j].cy);
-        assert.ok(d > 8, `Coincident nodes too close: ${d}`);
+        assert.ok(d > 10, `Coincident nodes too close: ${d}`);
       }
     }
   }
 
-  // Shown labels do not overlap each other on spacious big canvas
+  // All shown labels do not overlap each other on big canvas
   const labeled = laid.filter((n) => n.showLabel && n.box);
+  assert.equal(labeled.length, count, `All ${count} labels should show on big canvas`);
   let overlaps = 0;
   for (let i = 0; i < labeled.length; i++) {
     for (let j = i + 1; j < labeled.length; j++) {
       if (rectsOverlap(labeled[i].box, labeled[j].box, 0)) overlaps++;
     }
   }
-  assert.equal(overlaps, 0, `Expected 0 overlapping labels for N=${count}, got ${overlaps}`);
+  assert.equal(overlaps, 0, `Expected 0 overlapping labels for N=${count} on big canvas, got ${overlaps}`);
+
+  // Mini canvas with skipOnCollision caps labels cleanly and has zero overlap
+  const miniPlot = { left: 36, top: 10, width: 294, height: 150 };
+  const miniLaid = layoutQuadrantNodes(items, {
+    plot: miniPlot,
+    dotR: 4.6,
+    fontSize: 9.4,
+    padX: 15,
+    padY: 19,
+    boundTopPad: 16,
+    boundBottomPad: 14,
+    cornerHeight: 15,
+    maxLabels: count >= 12 ? 9 : 8,
+    skipOnCollision: true,
+  });
+  const miniLabeled = miniLaid.filter((n) => n.showLabel && n.box);
+  assert.ok(miniLabeled.length <= (count >= 12 ? 9 : 8), `Mini canvas label cap exceeded: ${miniLabeled.length}`);
+  let miniOverlaps = 0;
+  for (let i = 0; i < miniLabeled.length; i++) {
+    for (let j = i + 1; j < miniLabeled.length; j++) {
+      if (rectsOverlap(miniLabeled[i].box, miniLabeled[j].box, 0)) miniOverlaps++;
+    }
+  }
+  assert.equal(miniOverlaps, 0, `Expected 0 overlapping labels for N=${count} on mini canvas, got ${miniOverlaps}`);
 }
 
-// 2. Filtering across board, track, stage, and multi-term search query
+// 2. Filtering across board, 8 tracks, stage, and multi-term search query
 const sample = [
-  makeItem(0, 80, 80, { board: 'products', track: 'Coding & DevOps', stage: 'scale', title: '异步沙箱 Agent' }),
-  makeItem(1, 30, 90, { board: 'challenges', track: 'Agent Infra', stage: 'proto', title: 'MCP 权限沙箱墙', paper_tags: ['ai/alignment'] }),
-  makeItem(2, 60, 70, { board: 'products', track: 'Browser & OS', stage: 'early', title: '语义编译浏览器' }),
+  makeItem(0, 80, 80, { board: 'products', track: 'Coding 与软件工程', stage: 'scale', title: '异步沙箱 Agent' }),
+  makeItem(1, 30, 90, { board: 'challenges', track: '关键能力与评测拐点', stage: 'proto', title: 'MCP 权限沙箱墙', paper_tags: ['ai/alignment'] }),
+  makeItem(2, 60, 70, { board: 'products', track: 'AI 科研与生命科学', stage: 'early', title: 'Isomorphic AI 制药引擎' }),
 ];
 assert.equal(filterRadarItems(sample, { board: 'products' }).length, 2);
 assert.equal(filterRadarItems(sample, { board: 'challenges' }).length, 1);
-assert.equal(filterRadarItems(sample, { track: 'Browser & OS' }).length, 1);
+assert.equal(filterRadarItems(sample, { track: 'AI 科研与生命科学' }).length, 1);
 assert.equal(filterRadarItems(sample, { stage: 'proto' }).length, 1);
 assert.equal(filterRadarItems(sample, { query: 'alignment mcp' }).length, 1);
+assert.equal(filterRadarItems(sample, { query: 'AI新应用 制药' }).length, 1);
 assert.equal(filterRadarItems(sample, { query: '不存在的关键词' }).length, 0);
 
 // 3. Paper tag links & score bars

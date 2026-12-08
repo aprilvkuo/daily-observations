@@ -1988,6 +1988,12 @@ tbody tr:hover { background: var(--bg-subtle); }
 }
 .radar-svg-node, .radar-svg-label { cursor: pointer; }
 .radar-svg-node text, .radar-svg-label text { user-select: none; }
+.radar-svg-text {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
 .radar-svg-node:focus { outline: none; }
 
 /* 筛选控制台 */
@@ -2015,6 +2021,12 @@ tbody tr:hover { background: var(--bg-subtle); }
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 12px;
+}
+.radar-deck-tracks {
+  align-items: flex-start;
+}
+.radar-deck-tracks .radar-deck-label {
+  padding-top: 5px;
 }
 .radar-deck-bottom {
   justify-content: space-between;
@@ -2815,6 +2827,9 @@ tbody tr:hover { background: var(--bg-subtle); }
   }
   .radar-seg-btn { padding: 5px 6px; font-size: 11.5px; }
   .radar-deck-row { flex-direction: column; align-items: stretch; gap: 6px; }
+  .radar-deck-tracks .radar-deck-label { padding-top: 0; }
+  .radar-pills { gap: 5px; }
+  .radar-pill { padding: 3.5px 8.5px; font-size: 11.5px; gap: 4px; }
   .radar-deck-left { flex-direction: column; align-items: stretch; gap: 6px; }
   .radar-search-box { flex: 1 1 100%; width: 100%; min-width: 0; }
   .radar-card { padding: 15px 14px; }
