@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 68,
+    "research": 72
+  },
+  "date": "2026-12-09",
+  "detail": {
+    "architecture_or_setup": "核心架构为有向消息传递(D-MPNN)，将 SMILES 分子图转化为原子特征矩阵，通过多轮邻居信息聚合学习分子级表征，末端接全连接层输出性质预测值，支持分类与回归任务。",
+    "bottleneck_and_next": "当前瓶颈在于训练数据分布偏差导致对新化学空间外推能力弱；下一步需结合生成模型探索合成可及的化学空间，并用实验闭环验证预测可靠性，构建真正的干湿一体药物发现循环。",
+    "why_now": "深度学习药物预测进入工程化阶段，MPNN 在多个公开基准上达到 SOTA 且推理速度快；制药行业降本压力驱动虚拟筛选替代部分湿实验，工具链成熟度到达临界点。"
+  },
+  "generated_at": "2026-12-09T08:53:01+08:00",
+  "paper_tags": [
+    "rsi/model",
+    "rsi/data"
+  ],
+  "product_insight": {
+    "highlight": "将 MPNN 的分子图表征能力封装为开箱即用的预测工具，制药团队无需深度学习背景即可对候选分子库进行大规模虚拟筛选，将湿实验轮次前移过滤无效分子。",
+    "opportunity": "围绕 Chemprop 构建端到端 AI 制药 SaaS——从靶点识别到分子生成再到性质预测全链路打通，以订阅制服务中小型 biotech 公司与 CRO 机构。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "融合等变图神经网络(E(3)-GNN)与预训练分子基础模型，在保持计算效率的同时引入 3D 几何信息；利用主动学习策略从实验反馈中持续迭代模型，逼近量子化学精度。",
+    "wall": "MPNN 对三维构象与量子化学效应的捕捉能力有限；训练数据集中在小分子药物空间，对大环化合物、 PROTAC 等新型模态的泛化能力不足。"
+  },
+  "score": 78,
+  "short_label": "Chemprop 分子预测",
+  "signals": "GitHub 2,543 Stars / 768 Forks，Python 实现，被药物发现领域广泛引用与集成",
+  "slug": "chemprop-mpnn-molecule-prediction",
+  "sources": [
+    {
+      "name": "GitHub Search (AI Science & Bio)",
+      "title": "chemprop/chemprop: Message Passing Neural Networks for Molecule Property Prediction",
+      "url": "https://github.com/chemprop/chemprop"
+    }
+  ],
+  "stage": "scale",
+  "summary": "用消息传递神经网络(MPNN)学习分子图结构中的原子-键交互表征，实现高精度分子性质预测，已成为计算药物发现管线中分子筛选与 ADMET 预测的标准组件。",
+  "title": "Chemprop: 消息传递神经网络做分子性质预测，从学术工具成长为药物发现基础设施",
+  "track": "AI 科研与生命科学"
+}

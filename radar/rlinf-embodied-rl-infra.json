@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 28,
+    "research": 88
+  },
+  "date": "2026-12-09",
+  "detail": {
+    "architecture_or_setup": "提供分布式 Rollout 采集 + 集中式策略更新的异步架构，内置仿真器接口（Isaac/MuJoCo）、多机器人并行训练调度与安全约束层，支持 PPO/SAC 等主流算法。",
+    "bottleneck_and_next": "当前瓶颈在于真机数据采集成本极高且 Sim-to-Real 迁移损失显著；下一步需融合世界模型预测与在线微调，实现仿真中完成 90% 策略优化的目标。",
+    "why_now": "VLA 模型（如 Pi0、OpenVLA）的快速迭代暴露了训练基础设施的缺口——现有 RL 框架多面向游戏或离散控制，缺乏对连续动作空间、多模态感知输入与真机安全约束的原生支持。"
+  },
+  "generated_at": "2026-12-09T08:57:01+08:00",
+  "paper_tags": [
+    "embodied/vla",
+    "embodied/control",
+    "agent/harness"
+  ],
+  "product_insight": {
+    "highlight": "将 RL 训练基础设施抽象为可复用平台层，降低具身智能团队从算法研究到真机部署的工程门槛，形成机器人领域的'PyTorch 时刻'。",
+    "opportunity": "基于 RLinf 构建垂直场景的机器人技能市场——抓取、导航、装配等预训练策略可被下游企业快速微调复用，创造 R2D2 式的技能交易平台。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "探索基于视频世界模型的无监督奖励学习与自动域适应策略，结合大规模多机器人数据采集实现零样本技能迁移，将 RL 训练效率提升一个数量级。",
+    "wall": "仿真到真机的 Sim-to-Real Gap 仍是核心瓶颈；奖励函数设计高度依赖领域知识，缺乏跨任务泛化的通用奖励模型与自动化课程学习机制。"
+  },
+  "score": 86,
+  "short_label": "RLinf 机器人训练",
+  "signals": "GitHub 5,805 Stars / 900 Forks，Python 实现，社区增速显著",
+  "slug": "rlinf-embodied-rl-infra",
+  "sources": [
+    {
+      "name": "GitHub Search (Embodied & Robotics AI)",
+      "title": "RLinf/RLinf: RLinf: Reinforcement Learning Infrastructure for Embodied and Agentic AI",
+      "url": "https://github.com/RLinf/RLinf"
+    }
+  ],
+  "stage": "proto",
+  "summary": "提供面向具身智能的分布式强化学习训练框架，将 VLA 模型从仿真到真机的策略优化流程标准化，让机器人技能学习从实验室手工调参走向可规模化的工程管线。",
+  "title": "RLinf: 为具身智能与 Agentic AI 打造强化学习基础设施，5.8K Star 验证需求",
+  "track": "具身智能与硬件 AI"
+}

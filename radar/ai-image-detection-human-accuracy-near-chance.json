@@ -1,0 +1,42 @@
+{
+  "board": "challenges",
+  "coords": {
+    "maturity": 72,
+    "research": 63
+  },
+  "date": "2026-12-09",
+  "detail": {
+    "architecture_or_setup": "技术栈分两层：主动层（生成时嵌入不可见水印/元数据凭证）和被动层（事后统计分析与深度学习检测器）。当前瓶颈是主动水印在图像压缩、裁剪和社交传播中易丢失，被动检测器对新模型泛化不足。理想架构需两层协同，并支持实时流式检测。",
+    "bottleneck_and_next": "核心瓶颈：检测与生成的对抗博弈中，生成方始终占优——因为攻击面远大于防御面。下一步演进方向包括：基于因果推理的内容溯源（判断图像是'生成自什么'而非'是否AI生成'）、以及将检测嵌入内容分发协议层使其成为不可绕过的默认环节。",
+    "why_now": "2025年后发布的图像生成模型在细节纹理、光影一致性和语义合理性上实现质的飞跃，使得人类识别准确率从71%骤降至54%。这不是渐进改善，而是跨越了感知阈值——意味着依赖人工审核的内容安全策略已结构性失效，自动化检测成为唯一可行路径。"
+  },
+  "generated_at": "2026-12-09T08:55:01+08:00",
+  "paper_tags": [
+    "ai/reasoning",
+    "rsi/verifier"
+  ],
+  "product_insight": {
+    "highlight": "生成质量跨越人类感知阈值后，传统水印和肉眼鉴别同时失效。产品机会在于将不可见水印、内容凭证与实时检测API嵌入浏览器、社交平台和内容管理系统，形成'信任层'基础设施。",
+    "opportunity": "产品经理可切入三个场景：媒体平台自动标注AI内容、电商/广告素材合规审核、以及面向监管的内容溯源SaaS。关键是把检测能力包装为低延迟API而非独立工具。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究者应探索基于生成过程内在指纹（而非表面统计特征）的检测方法，以及利用对抗训练构建对未知生成器泛化的检测器。主动水印与被动检测的融合架构也值得推进。",
+    "wall": "当前卡点在于生成模型迭代速度远超检测模型泛化能力——每代新模型的伪影特征不同，检测器面临严重的分布漂移问题。跨模型、跨架构的鲁棒检测仍是开放难题。"
+  },
+  "score": 82,
+  "short_label": "AI图像真伪拐点",
+  "signals": "Epoch AI 数据洞察：早期Midjourney模型人类识别率约71%，2025年后新模型降至54%",
+  "slug": "ai-image-detection-human-accuracy-near-chance",
+  "sources": [
+    {
+      "name": "Epoch AI",
+      "title": "People spot AI-generated images from recent models 54% of the time, close to chance",
+      "url": "https://epoch.ai/data-insights/ai-image-detection-accuracy"
+    }
+  ],
+  "stage": "scale",
+  "summary": "Epoch AI数据显示，美国成年人对2025年后模型生成的图像识别准确率仅54%，接近随机猜测水平。当肉眼失效，AI内容溯源从'锦上添花'变成刚性基础设施需求，催生全新检测与认证赛道。",
+  "title": "人类识别AI生成图像准确率跌至54%，检测拐点已至",
+  "track": "关键能力与评测拐点"
+}

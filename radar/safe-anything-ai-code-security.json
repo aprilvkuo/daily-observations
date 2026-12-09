@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 42,
+    "research": 62
+  },
+  "date": "2026-12-09",
+  "detail": {
+    "architecture_or_setup": "核心是高性能规则匹配引擎 + 多格式依赖解析器，通过 MCP Server 协议与 Claude Code 插件接口嵌入 Agent 运行时，在工具调用前进行安全判定并阻断高危操作。",
+    "bottleneck_and_next": "当前瓶颈在于规则覆盖度有限且无法理解上下文语义；下一步需引入 LLM 辅助的语义分析与动态行为监测，实现从静态规则到动态意图理解的升级。",
+    "why_now": "MCP 协议与 Claude Code 等 Agent 框架爆发式增长，Agent 可自主执行文件操作、网络请求与代码修改，安全审查从'可选'变为'刚需'；Rust 性能保证实时扫描不拖慢开发节奏。"
+  },
+  "generated_at": "2026-12-09T08:55:01+08:00",
+  "paper_tags": [
+    "ai/alignment",
+    "agent/harness",
+    "rsi/verifier"
+  ],
+  "product_insight": {
+    "highlight": "精准卡位 AI Agent 安全盲区——当 Agent 可自主调用工具时，传统 SAST 无法覆盖提示注入与权限逃逸风险；Safe-Anything 将安全审查左移至 Agent 行为层。",
+    "opportunity": "为 MCP 生态构建企业级安全网关产品，在 Agent 调用链中实时拦截危险操作，形成 AI 时代的'防火墙'品类，按 Agent 数量或调用量计费。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "将符号执行与 LLM 语义理解结合，构建能推理 Agent 多步工具调用链意图的形式化验证器，同时建立针对 MCP 协议的安全攻防评测数据集。",
+    "wall": "规则引擎无法覆盖语义级漏洞（如逻辑后门与对抗性提示注入），对 LLM 生成代码的幻觉依赖缺乏形式化验证手段，评测基准几乎空白。"
+  },
+  "score": 80,
+  "short_label": "Agent 安全审计",
+  "signals": "GitHub 1,070 Stars / 137 Forks，Rust 实现，支持 MCP Server 与 GitHub Action 集成",
+  "slug": "safe-anything-ai-code-security",
+  "sources": [
+    {
+      "name": "GitHub Search",
+      "title": "erkamyaman/safe-anything: Find the holes before someone else does. A security reviewer for your code and your AI agent: 110 rules · 9 languages · 15 lockfile formats · MCP server, Claude Code plugin and GitHub Action. 100% Rust.",
+      "url": "https://github.com/erkamyaman/safe-anything"
+    }
+  ],
+  "stage": "early",
+  "summary": "用静态分析引擎对代码和 AI Agent 的工具调用链进行安全审查，110 条规则覆盖 9 种语言与 15 种锁文件格式，以 MCP Server 和 Claude Code 插件形态嵌入开发工作流。",
+  "title": "Safe-Anything: Rust 实现的 AI Agent 安全审计器，110 条规则覆盖 9 语言与 MCP 生态",
+  "track": "Coding 与软件工程"
+}

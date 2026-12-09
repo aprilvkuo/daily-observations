@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 82,
+    "research": 55
+  },
+  "date": "2026-12-09",
+  "detail": {
+    "architecture_or_setup": "核心是 LLM 推理引擎 + 工具调用循环（文件读写、Shell 执行、Git 操作），通过沙箱隔离保障安全，支持多轮对话式迭代编辑与自主错误修复。",
+    "bottleneck_and_next": "当前瓶颈在于复杂跨模块重构的规划能力与对企业私有框架的理解深度；下一步需融合静态分析信号与动态测试反馈，实现真正的工程级自主开发。",
+    "why_now": "代码大模型在 HumanEval/SWE-Bench 等基准上逼近专业工程师水平，推理成本下降使终端级实时 Agent 变得经济可行；Rust + 轻量 CLI 架构让部署门槛降至零。"
+  },
+  "generated_at": "2026-12-09T08:59:01+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "把编码 Agent 嵌入终端而非 IDE，零 UI 摩擦即可触发完整开发流程；Rust 实现保证低延迟与跨平台一致性，降低开发者切换成本。",
+    "opportunity": "围绕终端 Agent 构建企业级安全沙箱、代码审计流水线与团队协作层，将个人效率工具升级为组织级研发基础设施。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "引入增量式代码图谱索引与分层记忆机制，让 Agent 在百万行级仓库中维持精确的局部-全局一致性推理，同时建立面向多步编辑的评测协议。",
+    "wall": "长上下文仓库理解仍受窗口限制，跨文件重构的依赖图推理准确率在大型单体仓库中显著下降，评测基准缺乏真实工程复杂度。"
+  },
+  "score": 91,
+  "short_label": "Codex 终端编程",
+  "signals": "GitHub 137,670 Stars / 21,786 Forks，Rust 实现，OpenAI 官方维护",
+  "slug": "openai-codex-terminal-agent",
+  "sources": [
+    {
+      "name": "GitHub Search (Coding Agents)",
+      "title": "openai/codex: Lightweight coding agent that runs in your terminal",
+      "url": "https://github.com/openai/codex"
+    }
+  ],
+  "stage": "scale",
+  "summary": "基于 OpenAI 代码大模型的推理与工具调用能力，将 AI 编程从 IDE 插件升维为终端原生的自主编码 Agent，开发者用自然语言描述意图即可驱动多步代码生成、调试与重构。",
+  "title": "OpenAI Codex: 终端原生 Coding Agent 以 137K Star 重新定义开发者工作台",
+  "track": "Coding 与软件工程"
+}
