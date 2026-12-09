@@ -1,0 +1,73 @@
+{
+  "category": "rsi",
+  "content_type": "paper",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T08:42:05+08:00",
+  "markdown": "# NVIDIA Nemotron 3.5：用混合 Mamba-Transformer MoE 架构做高效 Agent 模型，12B 激活参数逼近 Ultra 级性能\n\n摘要：NVIDIA 发布 Nemotron 3.5 Super（120B 总参/12B 激活）与 Lightning（30B 总参/3B 激活），采用 Hybrid Mamba-Transformer MoE 架构，结合大规模蒸馏、多教师在线策略蒸馏（MOPD）、NVFP4 量化与原生投机解码，在 SWE-bench Pro 上以约 1/4.6 的激活参数超越 Nemotron 3 Ultra。论文为 arXiv 预印本，尚未经同行评审，但提供了完整的开源 checkpoint、训练配方与数据集，工程参考价值较高。\n\n## 问题与缺口\n\n当前大模型在 Agent 工作负载（长时间代码编写、工具调用、多模态推理）中面临两个核心矛盾：**能力密度**与**推理效率**。一方面，Agent 任务要求模型具备长上下文理解（100K+ token）、跨模态推理和复杂软件工程能力；另一方面，部署成本要求极低的激活参数量和极高的吞吐量。\n\n现有方案各有短板：纯 Transformer MoE 模型（如 DeepSeek-V3）在长上下文场景下 KV cache 开销巨大；纯 Mamba 架构在需要精确检索的任务上表现受限；而密集模型虽然性能稳定但推理成本过高。NVIDIA 此前的 Nemotron 3 Ultra 虽然能力强，但激活参数规模较大，部署效率不够理想。\n\n此外，投机解码（speculative decoding）在实际部署中往往需要额外的 draft model，增加了系统复杂度；量化方案在 Agent 场景下的精度损失也缺乏系统性评估。这篇论文试图在一个统一的模型设计中同时解决架构效率、训练策略和推理优化三个层面的问题。\n\n## 方法\n\n### 架构设计：Hybrid Mamba-Transformer MoE\n\nNemotron 3.5 Super 基于 Nemotron 3 Super Base 初始化，采用 Hybrid Mamba-Transformer 架构结合 Mixture-of-Experts（MoE），总参数 120B，激活参数 12B。Lightning 则从 Nano 3 Base 初始化，总参 30B、激活 3B，为纯文本模型。\n\n关键架构创新在于 **MTP（Multi-Token Prediction）头的递归共享设计**：Super 将原有的两个非共享 MTP head 合并为单个递归共享 head，Lightning 则通过架构感知的投影融合与剪枝从 Super 的 MTP head 初始化。这种设计使得模型原生支持投机解码，无需额外的 draft model。\n\n### 预训练流程\n\n整体预训练分为多个阶段：\n\n**1. MTP Warmup（100B token）**：冻结 backbone，仅优化 MTP head。针对递归推理时 train–inference conditioning mismatch 问题，Super 引入 **hidden-state mixing** 策略——在训练第 k 步时，输入 hidden state 从前序步骤 1,…,k−1 的产出中采样，而非仅依赖第 k−1 步，从而增强深层 draft step 的鲁棒性。\n\n**2. 大规模蒸馏（1T token）**：Super 以 Ultra 3 Base 为教师，使用 Skew Reverse KL divergence（α=0.1）；Lightning 以 Super 3 Base 为教师，使用标准 forward KL + cross-entropy（权重 0.9:0.1），并额外添加 sink token 捕获 top-128 logits 之外的概率质量。学习率采用渐进式策略：从最低值缓慢爬升至峰值再线性衰减。\n\n**3. Indic 继续预训练（100B token）**：使用 NeMo Data Designer 生成覆盖 22 种印度语言、34 种语言-脚本配置的约 2.83T 合成输出 token，结合自然 Indic 语料，增强多语言能力。\n\n**4. 长上下文扩展与 Agentic Mid-training**：先用 35B token 将上下文长度扩展至 1M token，再用 65.4B token 在 256K 上下文中进行软件工程 mid-training，数据包含完整仓库、issue-PR 对、commit 历史、CI 日志和 agent trajectories。最后用 9B token 恢复长上下文能力（RULER-1M 从 33.5 恢复至 81.0）。\n\n### 后训练流程\n\nSuper 的后训练管线极为完整：\n\n- **两阶段 SFT**：将纯文本 base model 转化为视觉-语言模型，同时发展推理、对话、安全、长上下文和 Agent 能力\n- **RLVR + RLHF**：覆盖 Olympiad 级竞赛编程和金融 Agent 任务（SEC filing 搜索、文档解析、证据检索）\n- **多教师在线策略蒸馏（MOPD）**：分别训练视频推理与追踪、视觉工具使用、对齐等专项教师，再通过 MOPD 整合能力\n\nLightning 采用更轻量的管线：单阶段文本 SFT + RLVR。\n\n### 推理优化\n\n- **NVFP4 量化**：覆盖权重、cache 和 MTP drafter 的混合精度方案，配合量化感知蒸馏，36 个 benchmark 上中位精度恢复率达 99.62%（相对 BF16）\n- **Post-training MTP boosting**：提升投机解码接受长度，greedy decoding 下从 4.287 提升至 4.718，概率 draft sampling 下从 3.787 提升至 4.612\n- **独立并行投机 drafter**：发布 LiLiCorr（Super）、DFlash 和 DSpark（Lightning）三个独立 drafter\n\n## 实验与结果\n\n以下为论文自报的关键数据点（均为作者报告，未经独立验证）：\n\n**Agent 与软件工程能力：**\n- SWE-bench Pro：51.78%，超越 Nemotron 3 Ultra（激活参数约少 4.6×）\n- Agentic mid-training 使 DeepSWE pass@1 从 6.4% 提升至 10.4%，SWE-bench Verified（Codex harness）从 48.4% 提升至 61.8%\n- Test-time scaling（并行 Agent 执行 + 自验证）：Terminal-Bench 2.1 从 62.7% 提升至 71.9%，DeepSWE 从 24.6% 提升至 34.5%\n\n**多语言能力：**\n- Indic benchmark 提升最高达 9.82 个百分点\n\n**推理效率：**\n- 单块 GB200 GPU 上，20-turn Agent 代理工作负载下达到 4,856 output tokens/s/GPU，同时维持至少 50 tokens/s/user\n- NVFP4 相比 BF16 吞吐量提升 2.43×\n- Super 相比 Qwen3.5 122B-A10B 吞吐量 2.34×，相比 Qwen3.8 Flash-Next 吞吐量 1.90×\n\n**长上下文恢复：**\n- RULER-1M 从 mid-training 后的 33.5 恢复至 81.0\n\n论文在 Figure 1 中将 Super 与六个领先开源模型在 Agent、代码生成、数学推理、多模态理解、长上下文和对话偏好等维度进行了对比，但具体数值需参考完整表格（Table 10）。\n\n## 局限与未验证之处\n\n**1. 预印本状态，缺乏同行评审。** 风险标签标记为 `preprint_only`，可信度评分中 T2_peer_review=0，意味着尚无任何同行评审证据。所有实验结果均为作者自报，未经独立复现或第三方验证。\n\n**2. 基线对比的公平性存疑。** 与 Qwen3.5、Qwen3.8 Flash-Next 的吞吐量对比中，论文未详细说明对方的推理配置（batch size、并行策略、量化方案等），这种\"our setup vs their default\"的对比方式可能高估实际优势。\n\n**3. 消融实验覆盖不完整。** 虽然论文提到了多个训练阶段的效果（如 mid-training 对 SWE-bench 的提升、MTP boosting 对接受长度的改善），但缺乏对关键设计选择的系统消融——例如 Hybrid Mamba-Transformer vs 纯 Transformer 的对比、hidden-state mixing 的具体贡献量化、MOPD vs 简单多任务 SFT 的对比等。\n\n**4. 可信度信号分析。** 综合评分 35/50（D1=15/20, D2=14/20, D3=6/10），credibility_score=42，quality_score=4。T1_repro_adoption=20 表明有一定的复现和采用信号，T3_engineering=20 反映工程实现质量较高，但 T4_cross_source=0 说明缺乏跨来源交叉验证。被引 20 次、有官方实现和 4 个 HuggingFace artifacts，这些都是积极信号。\n\n**5. Agent 评测的局限性。** SWE-bench Pro 等 benchmark 主要考察代码修复能力，但真实 Agent 工作负载涉及更复杂的规划、错误恢复和多轮交互。论文提到的 test-time scaling 改进（并行执行 + 自验证）虽然有效，但其通用性和可扩展性尚未在更多样化的任务上验证。\n\n**6. 计算成本披露不足。** 论文描述了多个训练阶段的数据量（1T token 蒸馏、100B MTP warmup 等），但未提供完整的 GPU 小时数、训练时间和总计算预算，难以评估方法的可复现性和成本效益。\n\n## 对 RSI 的启发\n\n**可复现工程价值：**\n\n1. **开源完整度极高**：论文发布了 base、BF16 post-trained、NVFP4-quantized 三种 checkpoint，以及独立投机 drafter（LiLiCorr、DFlash、DSpark）、模型卡、预训练和后训练数据集、cookbooks 和训练配方。这为复现和二次开发提供了罕见的全链路开源资源。\n\n2. **MTP 递归共享 + hidden-state mixing**：这种设计模式可直接迁移到其他需要投机解码的模型中，降低 draft model 的系统复杂度。hidden-state mixing 策略对解决 train-inference mismatch 具有通用价值。\n\n3. **Agentic Mid-training 范式**：将完整仓库、issue-PR 对、CI 日志和 agent trajectories 作为 mid-training 数据，是提升模型 Agent 能力的有效手段。DeepSWE pass@1 从 6.4% 到 10.4% 的提升说明这种\"领域特化预训练\"比单纯 SFT 更有效。\n\n4. **MOPD（多教师在线策略蒸馏）**：先训练专项教师再统一蒸馏的思路，为构建多模态 Agent 提供了可扩展的训练范式，避免了单一模型在所有能力上的妥协。\n\n**对 Agent 自进化的启示：**\n\n- Test-time scaling 中的并行 Agent 执行和自验证机制（Terminal-Bench 从 62.7% 到 71.9%）暗示了一种\"推理时自我改进\"的路径——模型通过多次尝试和交叉验证提升输出质量，这与 RSI 中 verifier-guided search 的理念相通。\n- NVFP4 量化在 Agent 场景下仅损失 0.38% 精度但带来 2.43× 吞吐提升，这意味着未来 Agent 系统可以用更低成本进行更多次的推理尝试，间接支持 test-time compute scaling。\n\n**尚未验证的假设：**\n\n- 模型是否能在更长时间跨度（数小时至数天）的自主 Agent 任务中保持鲁棒性\n- MOPD 蒸馏后的能力是否存在\"遗忘\"或冲突\n- 投机解码在极端长输出场景下的接受率衰减曲线\n\n## 来源\n\n- [arXiv 论文页面](https://arxiv.org/abs/2610.38095)\n- [PDF 全文](https://arxiv.org/pdf/2610.38095v1.pdf)\n- 代码仓库：有官方实现（has_official_implementation=True），具体链接未在输入中提供\n- HuggingFace artifacts：4 个模型 checkpoint 已发布\n",
+  "paper": {
+    "arxiv_id": "2610.38095v1",
+    "authors": [
+      "NVIDIA"
+    ],
+    "pdf_url": "https://arxiv.org/pdf/2610.38095v1.pdf",
+    "published": "2026-10-28",
+    "title": "Nemotron 3.5 Super and Lightning: Open, Efficient Mixture-of-Experts Hybrid Mamba-Transformer Models for Agentic AI",
+    "url": "https://arxiv.org/abs/2610.38095"
+  },
+  "recommendation": {
+    "breakdown": {
+      "community": {
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；机构/项目页完整(+2)",
+        "score": 6
+      },
+      "credibility": {
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；含held-out/OOD或榜单验证(+4)；已有外部引用(21)(+4)",
+        "score": 14
+      },
+      "novelty": {
+        "max": 20,
+        "reason": "Hybrid Mamba-Transformer + 递归共享 MTP head + hidden-state mixing 是架构层面的实质性改进，但整体仍是已有技术（MoE、蒸馏、投机解码）的系统性组合创新",
+        "score": 13
+      },
+      "practicality": {
+        "max": 15,
+        "reason": "全链路开源（checkpoint + 数据 + 训练配方 + drafter），NVFP4 量化和 MTP boosting 可直接复用，Agentic mid-training 范式对工程团队有明确参考价值",
+        "score": 14
+      },
+      "reproducibility": {
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×11(+4)；公开Benchmark评测(+3)",
+        "score": 15
+      },
+      "rigor": {
+        "max": 15,
+        "reason": "预印本无同行评审，缺乏关键消融（如 Hybrid vs 纯 Transformer），基线对比配置未完全披露，计算成本不透明；但实验覆盖面广、开源完整度高部分弥补了严谨性不足",
+        "score": 8
+      }
+    },
+    "deductions": [],
+    "max": 100,
+    "objective_score": 35,
+    "rubric_score": 35,
+    "tier": "值得精读",
+    "total": 70
+  },
+  "schema_version": 1,
+  "slug": "rsi-2610-38095",
+  "source": {
+    "producer": "free-pool"
+  },
+  "summary": "NVIDIA 发布 120B/12B-active 的 Nemotron 3.5 Super，采用 Hybrid Mamba-Transformer MoE + MTP 递归投机解码 + MOPD 多教师蒸馏，SWE-bench Pro 达 51.78% 同时激活参数仅为 Ultra 的 1/4.6，全链路开源但缺乏同行评审。",
+  "tags": [
+    "domain:ai",
+    "sub:architecture",
+    "evidence:A",
+    "Hybrid Mamba-Transformer MoE",
+    "Multi-teacher On-Policy Distillation",
+    "NVFP4 Quantization",
+    "Agentic Mid-training"
+  ],
+  "title": "NVIDIA Nemotron 3.5：混合 Mamba-Transformer MoE 架构做高效 Agent 模型"
+}
