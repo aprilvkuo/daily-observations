@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 58,
+    "research": 72
+  },
+  "date": "2026-12-10",
+  "detail": {
+    "architecture_or_setup": "Orca 在用户已有订阅之上构建编排层，支持桌面、移动端和远程运行时三种部署形态，核心是将编码任务拆解后分发给不同 Agent 实例并行执行，再汇总结果供开发者审核合并。",
+    "bottleneck_and_next": "当前瓶颈在于任务拆分粒度和 Agent 间依赖管理仍偏手动；下一步可引入自动任务图分析与动态负载均衡，甚至让 Agent 之间自主协商分工，实现真正的自组织编码舰队。",
+    "why_now": "Claude Code、Codex、Grok 等编码 Agent 在 2025-2026 年快速成熟，单个 Agent 能力已触及瓶颈，但缺乏多 Agent 编排层将并行能力释放出来；同时订阅制 API 成本下降使得舰队化运行的经济账首次算得过来。"
+  },
+  "generated_at": "2026-12-10T08:54:43+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "核心巧思在于把多个异构编码 Agent 抽象为可编排资源池，用户用一份订阅即可调度多模型并行工作，将编码从对话式辅助升级为舰队级自动化执行。",
+    "opportunity": "产品经理可围绕任务分解与 Agent 路由做差异化：按代码仓库规模自动分配 Agent 数量、按任务类型选择最优模型，打造企业级 AI 研发流水线产品。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究轻量级跨 Agent 共享记忆与冲突消解协议，或在模型层面训练能感知其他 Agent 工作状态的协作编码模型，从根本上降低协调开销。",
+    "wall": "多 Agent 并行时的上下文一致性仍是硬卡点——不同 Agent 对同一代码库产生冲突修改时缺乏可靠的合并与仲裁机制，token 成本也随舰队规模线性膨胀。"
+  },
+  "score": 90,
+  "short_label": "Agent 舰队编排",
+  "signals": "GitHub Trending 日增 3020 stars，当日热度极高",
+  "slug": "orca-fleet-coding-agents",
+  "sources": [
+    {
+      "name": "GitHub Trending TS",
+      "title": "stablyai/orca: Orca lets you run a fleet of bots with your own subscription (e.g. Claude Code, Grok, Agy, Codex). Available on desktop, mobile and remote runtime.",
+      "url": "https://github.com/stablyai/orca"
+    }
+  ],
+  "stage": "early",
+  "summary": "Orca 将多个 LLM 编码 Agent（Claude Code、Codex 等）统一编排为一支可并行执行的舰队，开发者从单点问答跃迁到多 Agent 协同完成复杂工程任务的新范式。",
+  "title": "Orca: 用自有订阅驱动编码 Agent 舰队，桌面移动远程全覆盖",
+  "track": "Coding 与软件工程"
+}

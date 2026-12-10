@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 28,
+    "research": 82
+  },
+  "date": "2026-12-10",
+  "detail": {
+    "architecture_or_setup": "项目以 Jupyter Notebook 为载体，逐步拆解 VLA 核心组件：视觉编码器、语言模型骨干、动作头的设计与训练，覆盖 OpenVLA/SmolVLA/Pi0 三种主流架构的实现细节，配合仿真环境完成端到端验证。",
+    "bottleneck_and_next": "瓶颈在于真实硬件部署的复杂度和数据获取成本；下一步需要更标准化的开源硬件平台与共享数据集生态，同时 VLA 模型本身需要在泛化性和安全性上取得突破才能进入实际应用场景。",
+    "why_now": "2025-2026 年 OpenVLA、Pi0 等开源 VLA 模型密集发布，视觉-语言-动作统一架构首次具备可复现性；同时社区对具身智能的关注从学术圈溢出到工程实践者，教育型开源项目恰逢其时。"
+  },
+  "generated_at": "2026-12-10T08:50:43+08:00",
+  "paper_tags": [
+    "embodied/vla",
+    "embodied/world-model"
+  ],
+  "product_insight": {
+    "highlight": "VLA（Vision-Language-Action）模型首次将视觉感知、语言理解和机器人动作统一到一个端到端架构中，every-embodied 降低了这个赛道的入门门槛，使具身智能从论文走向动手实验。",
+    "opportunity": "产品经理可基于 VLA 开源栈打造消费级桌面机器人套件或教育硬件产品，瞄准 STEM 教育与创客市场，让 VLA 成为机器人领域的 Raspberry Pi 时刻。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究基于视频预训练的零样本 VLA 迁移方法，减少对遥操作数据的依赖；或探索用世界模型生成合成训练数据来填补 sim-to-real gap，实现真正的规模化具身学习。",
+    "wall": "VLA 模型在仿真到真实世界的迁移（sim-to-real gap）上仍有显著鸿沟，且训练数据高度依赖遥操作采集，规模化成本极高；SmolVLA 等轻量模型的性能与安全性尚未充分验证。"
+  },
+  "score": 85,
+  "short_label": "VLA 开源教育",
+  "signals": "GitHub 4707 stars / 449 forks，Datawhale 社区出品，中文具身智能学习资源标杆",
+  "slug": "every-embodied-vla-open-source",
+  "sources": [
+    {
+      "name": "GitHub Search (Embodied & Robotics AI)",
+      "title": "datawhalechina/every-embodied: 仅需Python基础，从0构建自己的具身智能机器人；从0逐步构建VLA/OpenVLA/SmolVLA/Pi0， 深入理解具身智能",
+      "url": "https://github.com/datawhalechina/every-embodied"
+    }
+  ],
+  "stage": "proto",
+  "summary": "every-embodied 项目让仅需 Python 基础的开发者从零搭建 VLA 模型与具身智能机器人，将 OpenVLA、SmolVLA、Pi0 等前沿架构拉下神坛变为可动手实践的开源工程。",
+  "title": "Datawhale every-embodied: 从零构建 VLA/OpenVLA/Pi0，具身智能开源教育拐点",
+  "track": "具身智能与硬件 AI"
+}

@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 72,
+    "research": 55
+  },
+  "date": "2026-12-10",
+  "detail": {
+    "architecture_or_setup": "AG-UI 定义了 Agent 与前端之间的标准事件流协议，CopilotKit 提供 React/Angular/Mobile SDK 实现该协议，开发者通过声明式组件将 Agent 能力嵌入现有应用，支持流式输出、工具调用可视化和多轮对话状态管理。",
+    "bottleneck_and_next": "当前瓶颈是协议生态尚早期，第三方集成有限；下一步需要推动 AG-UI 成为行业标准，同时解决复杂 Agent 工作流（多步骤、多 Agent）在 UI 层的可视化与用户控制问题。",
+    "why_now": "2025-2026 年 AI Agent 从命令行走向 GUI，但每个团队都在重复造 Agent-UI 集成的轮子；CopilotKit 凭借早期社区积累推出 AG-UI 协议，正好填补了 Agent 原生应用缺乏前端标准的空白。"
+  },
+  "generated_at": "2026-12-10T08:48:43+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "AG-UI 协议的核心突破在于标准化了 Agent 与前端 UI 之间的通信层，使生成式 UI 不再是各框架各自为政的私有实现，而是可跨 React/Angular/Mobile/Slack 复用的开放标准。",
+    "opportunity": "产品经理可在 AG-UI 之上快速构建行业垂直 Copilot：客服、法务、金融分析等场景无需从零搭建 Agent-UI 交互层，专注业务逻辑即可交付生产级 AI 原生应用。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究面向生成式 UI 的形式化验证方法，在 Agent 输出渲染前进行语义安全检查；或训练专门理解 UI 上下文的多模态模型，使 Agent 能根据界面状态动态调整交互策略。",
+    "wall": "协议层解决了 UI 通信问题，但 Agent 生成内容的可靠性与一致性仍是瓶颈——生成式 UI 中幻觉导致的错误操作比纯文本更危险，缺乏针对 GUI Agent 的可靠评测体系。"
+  },
+  "score": 86,
+  "short_label": "Agent 前端协议",
+  "signals": "GitHub 39213 stars / 4891 forks，TypeScript 生态，AG-UI Protocol 发起者",
+  "slug": "copilotkit-ag-ui-protocol",
+  "sources": [
+    {
+      "name": "GitHub Search (Browser & GUI Agents)",
+      "title": "CopilotKit/CopilotKit: The Frontend Stack for Agents & Generative UI. React, Angular, Mobile, Slack, and more. Makers of the AG-UI Protocol",
+      "url": "https://github.com/CopilotKit/CopilotKit"
+    }
+  ],
+  "stage": "scale",
+  "summary": "CopilotKit 推出 AG-UI 协议，将 AI Agent 的后端能力与 React/Angular/Mobile 前端深度打通，让任意业务应用都能原生嵌入 Agent 驱动的生成式交互界面。",
+  "title": "CopilotKit AG-UI 协议: 为 Agent 与生成式 UI 定义前端标准栈",
+  "track": "垂直行业 AI 应用"
+}

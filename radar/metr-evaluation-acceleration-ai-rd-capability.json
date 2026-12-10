@@ -1,0 +1,48 @@
+{
+  "board": "challenges",
+  "coords": {
+    "maturity": 35,
+    "research": 80
+  },
+  "date": "2026-12-10",
+  "detail": {
+    "architecture_or_setup": "核心架构为'评测驱动的能力发现'范式：METR通过部署前独立评估量化模型在AI研发相关任务上的表现边界，同时追踪预训练损失时间序列作为宏观能力代理指标。两者结合形成从微观任务到宏观趋势的完整观测体系。",
+    "bottleneck_and_next": "当前瓶颈在于评测独立性与可复现性——METR承认Anthropic有文本审查权，且不同实验室损失曲线定义不一致。下一步需要建立标准化跨模型能力基准，并将评测结果直接转化为产品可用的能力边界声明，驱动AI-for-AI应用的合规部署。",
+    "why_now": "2026年预训练损失下降速度出现可观测加速，Anthropic与OpenAI双双确认曲线斜率变化。METR作为独立第三方同步发布Claude Mythos 5.2的AI R&D能力评估，两条信号线交汇形成拐点判断——模型不仅更大，而且开始能加速自身研发迭代。"
+  },
+  "generated_at": "2026-12-10T08:50:43+08:00",
+  "paper_tags": [
+    "agent/eval",
+    "ai/reasoning",
+    "rsi/harness"
+  ],
+  "product_insight": {
+    "highlight": "当模型在AI R&D任务上展现可测量加速能力时，意味着AI辅助科研、自动实验设计、代码自优化等闭环产品从概念验证走向可用基线，产品形态可从Copilot升级为自主研究Agent。",
+    "opportunity": "产品经理可围绕'模型自我改进循环'构建垂直工具：自动超参搜索Agent、论文复现流水线、算法瓶颈诊断助手，利用评测拐点释放的能力窗口抢占AI-for-AI赛道。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "科学家可构建跨实验室的可复现损失曲线对比框架，分离数据/架构/算力三因素贡献；同时设计针对AI R&D自主能力的细粒度评测基准，从单一任务成功率升级为研究效率倍增系数。",
+    "wall": "预训练损失加速的因果归因仍不清晰——是数据质量跃迁、架构改进还是算力规模效应主导？METR评估也承认与Anthropic存在协作审查，独立评测的严格性有待更高透明度验证。"
+  },
+  "score": 82,
+  "short_label": "METR评测拐点",
+  "signals": "METR Blog发布Claude Mythos 5.2部署前评估报告及预训练损失加速分析；Anthropic随后公开自身预训练损失曲线作为交叉验证。",
+  "slug": "metr-evaluation-acceleration-ai-rd-capability",
+  "sources": [
+    {
+      "name": "METR Blog",
+      "title": "Summary of METR's predeployment evaluation of Claude Mythos 5.2",
+      "url": "https://metr.org/blog/2026-11-09-claude-mythos-5-2"
+    },
+    {
+      "name": "METR Blog",
+      "title": "Interpreting a recent acceleration in pretraining loss",
+      "url": "https://metr.org/blog/2026-11-24-interpreting-a-recent-acceleration-in-pretraining-loss"
+    }
+  ],
+  "stage": "proto",
+  "summary": "METR对Anthropic Claude Mythos 5.2的独立部署前评估与预训练损失加速曲线同时出现，指向模型自主AI研发能力正跨越关键阈值，催生新一代AI-for-AI应用形态。",
+  "title": "METR评估Claude Mythos 5.2叠加预训练损失加速，AI研发能力拐点信号密集释放",
+  "track": "关键能力与评测拐点"
+}

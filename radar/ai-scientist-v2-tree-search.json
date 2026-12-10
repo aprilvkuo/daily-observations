@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 35,
+    "research": 88
+  },
+  "date": "2026-12-10",
+  "detail": {
+    "architecture_or_setup": "系统以 Agentic Tree Search 为骨架：根节点是研究问题，每个分支代表一个假设-实验-分析循环，Agent 在节点上自主决策下一步动作（查文献、写代码、跑实验），通过评估函数剪枝并保留最优路径，最终输出完整论文。",
+    "bottleneck_and_next": "当前瓶颈是评估函数的可靠性和实验执行域的狭窄；下一步需要构建可验证的研究质量评分体系，并将框架扩展到需要物理交互的实验科学领域，同时解决计算成本控制问题。",
+    "why_now": "LLM 推理能力在 2025-2026 年跨过可用阈值，使得 Agent 能独立完成文献综述、代码实验和论文写作；同时树搜索（如 MCTS）与 LLM 结合的方法论成熟，让多路径并行探索成为可行的科研自动化范式。"
+  },
+  "generated_at": "2026-12-10T08:52:43+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning",
+    "rsi/verifier"
+  ],
+  "product_insight": {
+    "highlight": "树搜索让 Agent 不再线性执行单一假设，而是同时探索多条研究路径并剪枝收敛，这种搜索式科研范式使 AI 从辅助工具跃升为独立研究者角色。",
+    "opportunity": "产品经理可将该框架产品化为面向药企或材料实验室的自动化发现平台：用户定义目标约束，系统自主跑实验闭环，大幅压缩早期探索阶段的人力与时间成本。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "引入外部可验证信号（如自动化实验平台反馈、独立评审模型）替代纯 LLM 自评作为搜索奖励，同时将树搜索框架与机器人实验室对接，打通从假设到物理实验的全自动闭环。",
+    "wall": "树搜索的评估函数仍依赖 LLM 自评，存在自我强化偏差；且实验执行环节对物理世界（湿实验、材料合成）的闭环能力几乎为零，目前仅覆盖计算型研究。"
+  },
+  "score": 91,
+  "short_label": "AI 自动科研",
+  "signals": "GitHub 7615 stars / 1022 forks，Sakana AI 出品，科研社区高度关注",
+  "slug": "ai-scientist-v2-tree-search",
+  "sources": [
+    {
+      "name": "GitHub Search (AI Science & Bio)",
+      "title": "SakanaAI/AI-Scientist-v2: The AI Scientist-v2: Workshop-Level Automated Scientific Discovery via Agentic Tree Search",
+      "url": "https://github.com/SakanaAI/AI-Scientist-v2"
+    }
+  ],
+  "stage": "proto",
+  "summary": "AI-Scientist-v2 用树搜索驱动 Agent 自主完成从假设生成、实验设计到论文撰写的全链路，首次将自动化科学发现推进到 Workshop 论文可发表水平。",
+  "title": "Sakana AI-Scientist-v2: Agentic Tree Search 实现 Workshop 级自动科学发现",
+  "track": "AI 科研与生命科学"
+}
