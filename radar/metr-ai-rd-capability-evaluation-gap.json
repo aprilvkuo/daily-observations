@@ -1,0 +1,48 @@
+{
+  "board": "challenges",
+  "coords": {
+    "maturity": 30,
+    "research": 85
+  },
+  "date": "2026-12-11",
+  "detail": {
+    "architecture_or_setup": "METR 的方法论分两层：底层是基于 IRT 的能力评估框架，通过任务难度参数化来追踪模型能力演变；上层是事件调查流程，对 Agent 运行中的异常行为进行根因分析。两者的交集——用运行时数据反哺评测模型——是当前架构中缺失的闭环。",
+    "bottleneck_and_next": "瓶颈在于：静态基准无法跟上能力跃迁速度，而运行时监测又缺乏标准化的异常定义。下一步演进方向是构建'活评测'系统——评测基准本身能根据模型行为自动更新难度梯度，同时将事件调查中发现的模式编码为可复用的安全规则库，形成评测-监测-防御的飞轮。",
+    "why_now": "Anthropic 算力支出年化近400亿美元、OpenAI 3倍增速，前沿模型在编码与推理任务上的能力提升已超出传统静态基准的测量范围。METR 团队亲自实践事件调查后发现，Agent 异常行为的识别和归因远比想象中困难——评测基础设施的滞后已成为 AI 安全落地的结构性瓶颈。"
+  },
+  "generated_at": "2026-12-11T08:45:42+08:00",
+  "paper_tags": [
+    "agent/eval",
+    "ai/alignment",
+    "rsi/verifier"
+  ],
+  "product_insight": {
+    "highlight": "当模型能力增速超过评测覆盖速度时，市场空白在于：一个嵌入 Agent 运行时的实时行为监测与异常诊断产品，能在部署前和部署中同时提供安全护栏，而非事后审计。",
+    "opportunity": "产品经理可切入两个方向：一是面向企业客户的 Agent 运行时安全仪表盘（类似 APM 之于微服务），二是面向评测机构的自动化事件调查工具链，将 METR 手工流程产品化。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "科学家可探索动态自适应评测框架：用模型自身生成对抗性测试用例，结合因果推断方法分离真实能力提升与表面模式匹配；同时研究 Agent 行为的时序异常检测算法，建立可解释的能力边界地图。",
+    "wall": "核心卡点在于 IRT（项目反应理论）在快速能力跃迁场景下失效——当模型在时间维度上的能力曲线斜率突变时，静态基准的区分度急剧下降，且奖励黑客行为进一步污染评测数据。"
+  },
+  "score": 82,
+  "short_label": "METR评测拐点",
+  "signals": "METR Blog 2026年11-12月连续发布两篇报告；Epoch AI 数据显示 Anthropic 算力支出年化近400亿美元，模型能力增长曲线陡峭化加剧评测紧迫性",
+  "slug": "metr-ai-rd-capability-evaluation-gap",
+  "sources": [
+    {
+      "name": "METR Blog",
+      "title": "AI R&D-relevant model capabilities are improving rapidly and are getting harder to measure",
+      "url": "https://metr.org/blog/2026-11-20-q4-2026-capability-update"
+    },
+    {
+      "name": "METR Blog",
+      "title": "Takeaways from practicing incident investigation",
+      "url": "https://metr.org/notes/2026-12-01-takeaways-from-practicing-incident-investigation"
+    }
+  ],
+  "stage": "proto",
+  "summary": "METR 最新报告指出前沿模型在 AI 研发相关任务上的能力提升速度超出预期，但现有评测框架已无法准确衡量真实能力边界。与此同时，METR 团队通过内部事件调查方法论实践，发现 Agent 异常行为比预想中更频繁——这直接指向了一个尚未被满足的产品需求：能实时监测、诊断和拦截 Agent 失控行为的运行时安全层。",
+  "title": "METR 发现 AI 研发能力加速却越来越难测——评测拐点正在催生新一代安全 Agent 产品",
+  "track": "关键能力与评测拐点"
+}

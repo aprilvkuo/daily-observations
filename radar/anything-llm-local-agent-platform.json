@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 68,
+    "research": 45
+  },
+  "date": "2026-12-11",
+  "detail": {
+    "architecture_or_setup": "底层支持Ollama等本地推理引擎与OpenAI等云端API的统一接入层，中间层内置向量数据库做文档RAG，上层提供可视化Agent工作流编排与多用户权限管理。",
+    "bottleneck_and_next": "瓶颈在于本地模型能力天花板限制了复杂Agent任务的完成率。下一步可引入更智能的任务分解策略，让简单子任务走本地、复杂推理按需调用云端，实现能力与隐私的动态平衡。",
+    "why_now": "开源模型能力已覆盖多数个人场景需求，但部署碎片化仍是痛点。AnythingLLM将模型管理、知识库构建与Agent工作流统一为单一产品界面，恰逢用户对数据主权意识觉醒的时间窗口。"
+  },
+  "generated_at": "2026-12-11T08:43:42+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "agent/memory"
+  ],
+  "product_insight": {
+    "highlight": "'Stop renting your intelligence'精准击中SaaS化AI的信任焦虑。将Agent编排、向量检索与多模型路由打包为可自托管产品，降低了企业私有化部署的认知门槛。",
+    "opportunity": "产品经理可借鉴其'本地优先+云端可选'的混合架构思路：为核心场景提供开箱即用的本地Agent体验，同时保留云模型扩展接口，兼顾隐私与能力上限。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究端云协同的投机执行架构：本地小模型做快速草稿生成，云端大模型做验证与修正，在不牺牲隐私的前提下逼近云端体验。",
+    "wall": "本地小模型的推理能力与云端大模型仍有显著差距，RAG检索质量在复杂多跳推理场景下容易退化，端侧Agent的规划能力是核心瓶颈。"
+  },
+  "score": 82,
+  "short_label": "本地Agent自有化",
+  "signals": "GitHub累计69,077星、7,842次Fork（截至2026-12-11）",
+  "slug": "anything-llm-local-agent-platform",
+  "sources": [
+    {
+      "name": "GitHub Search (Browser & GUI Agents)",
+      "title": "Mintplex-Labs/anything-llm: Stop renting your intelligence. Own it with AnythingLLM. Everything you need for a powerful local-first agent experience",
+      "url": "https://github.com/Mintplex-Labs/anything-llm"
+    }
+  ],
+  "stage": "scale",
+  "summary": "以本地优先架构整合RAG、多模型接入与Agent编排能力，让个人和小团队无需云端依赖即可构建私有AI助理，重新定义'智能所有权'的产品哲学。",
+  "title": "AnythingLLM: 6.9万星本地优先Agent平台，让用户真正'拥有自己的智能'",
+  "track": "浏览器与终端 Agent"
+}

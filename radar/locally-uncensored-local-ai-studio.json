@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 35,
+    "research": 72
+  },
+  "date": "2026-12-11",
+  "detail": {
+    "architecture_or_setup": "底层大概率采用Ollama或llama.cpp做LLM推理、ComfyUI或Diffusers管线做图像视频生成，上层用Electron/Tauri统一交互界面，通过内部路由将用户意图分发至对应模型后端。",
+    "bottleneck_and_next": "当前瓶颈是多模型资源争抢与长上下文下的显存溢出。下一步可引入模型热切换、LoRA动态加载以及端侧小模型做意图路由来降低资源峰值。",
+    "why_now": "开源模型能力快速溢出（Flux、SDXL、Qwen等），消费级显卡算力已过可用门槛，但普通用户仍被Docker/Python环境劝退。集成化桌面产品恰好填补'模型已就绪但部署体验极差'的空白。"
+  },
+  "generated_at": "2026-12-11T08:49:42+08:00",
+  "paper_tags": [
+    "ai/architecture",
+    "agent/harness"
+  ],
+  "product_insight": {
+    "highlight": "核心在于将多模型调度、推理后端与UI层做深度集成，用户不再需要分别部署Stable Diffusion、LLM和编码助手，一个安装包覆盖全场景创作流。",
+    "opportunity": "产品经理可关注'本地AI全家桶'这一整合形态：对隐私敏感的企业用户和创作者，把多模型能力打包成零配置桌面产品是清晰的差异化切入点。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究动态专家卸载（Expert Offloading）与投机解码在异构硬件上的协同策略，使单卡也能流畅运行图像+语言+代码的多模态流水线。",
+    "wall": "消费级GPU显存仍是硬约束，多模型并行推理时的内存调度与量化精度损失尚未被很好解决，影响生成质量上限。"
+  },
+  "score": 86,
+  "short_label": "本地AI全能工作台",
+  "signals": "GitHub Trending日榜，单日新增1102星（2026-12-11）",
+  "slug": "locally-uncensored-local-ai-studio",
+  "sources": [
+    {
+      "name": "GitHub Trending TS",
+      "title": "PurpleDoubleD/locally-uncensored: The all-in-one local AI studio for your desktop: chat, image and video generation and a coding agent in one free, open source app. Windows and Linux. No Docker, no terminal, no cloud required.",
+      "url": "https://github.com/PurpleDoubleD/locally-uncensored"
+    }
+  ],
+  "stage": "proto",
+  "summary": "将多个开源大模型统一封装进桌面端，无需Docker、终端或云端即可在本地完成对话、图像生成、视频合成与代码编写，把分散的AI工具链压缩为一次安装即用的体验。",
+  "title": "Locally Uncensored: 零依赖本地AI全家桶，聊天/绘图/视频/编码一站打通",
+  "track": "AI 图像与视频创作"
+}

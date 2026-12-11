@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 52,
+    "research": 78
+  },
+  "date": "2026-12-11",
+  "detail": {
+    "architecture_or_setup": "以MCP技能或Agent Skill形式嵌入现有编码工具链：接收设计参考图作为风格锚点，在代码生成后自动启动浏览器渲染截图，再用VLM对比参考与产出进行迭代修正。",
+    "bottleneck_and_next": "瓶颈在于审美判断的主观性与多轮修正的成本。下一步可探索将审美约束前置到代码生成prompt中，或通过微调编码模型直接输出高质量UI代码来减少后处理轮次。",
+    "why_now": "Claude Code和Codex等编码Agent已能稳定输出复杂前端代码，但'最后一公里'的视觉质量问题成为用户弃用的主因。市场终于从'能不能生成'转向'生成得好不好看'的新竞争维度。"
+  },
+  "generated_at": "2026-12-11T08:47:42+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "精准命中AI编码最大痛点之一：功能正确但视觉粗糙。将设计评审流程拆解为可被Agent调用的技能模块，是'AI质量层'产品化的标杆案例。",
+    "opportunity": "产品经理可将此模式复制到更多垂直生成场景——如PPT生成加排版审美校验、邮件营销加品牌一致性检查，核心公式是'生成能力+质量守门Agent'。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "训练专门的前端UI美学奖励模型（Aesthetic Reward Model），用设计师标注的偏好数据做RLHF，使Agent能在生成阶段就内化审美约束而非事后修补。",
+    "wall": "视觉审美判断本身缺乏可靠的自动化评测标准，当前浏览器截图比对仍依赖规则或简单VLM打分，对设计细微差别的感知力不足。"
+  },
+  "score": 89,
+  "short_label": "Agent审美技能层",
+  "signals": "GitHub累计128,008星、8,696次Fork（截至2026-12-11）",
+  "slug": "taste-skill-coding-agent-aesthetics",
+  "sources": [
+    {
+      "name": "GitHub Search (Coding Agents)",
+      "title": "Leonxlnx/taste-skill: Agent skills that give coding agents taste: art direction, reference images and a browser check instead of generic AI pages",
+      "url": "https://github.com/Leonxlnx/taste-skill"
+    }
+  ],
+  "stage": "early",
+  "summary": "通过为Claude Code、Codex等编码Agent外挂艺术指导、参考图匹配与浏览器视觉校验三项技能，让AI生成的前端代码从'能跑但丑'跃迁到具备设计品味的可用产出。",
+  "title": "Taste-Skill: 12.8万星验证，给编码Agent注入审美判断力告别AI垃圾页面",
+  "track": "Coding 与软件工程"
+}

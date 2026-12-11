@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 40,
+    "research": 88
+  },
+  "date": "2026-12-11",
+  "detail": {
+    "architecture_or_setup": "基于OpenBMB MiniCPM架构扩展，将语音信号直接在梅尔频谱或潜在空间建模，跳过VQ-VAE等离散化模块，用连续条件生成实现端到端的文本到语音映射。",
+    "bottleneck_and_next": "当前瓶颈是推理延迟与长句生成的稳定性。下一步可通过蒸馏加速、流式分块生成以及引入说话人嵌入的解耦训练来提升实用性与克隆一致性。",
+    "why_now": "扩散模型与流匹配技术在图像领域验证了连续空间生成的可行性，语音领域正迎来类似范式迁移。同时市场对声音克隆的合规需求催生了'创意音色设计'这一合法化替代场景。"
+  },
+  "generated_at": "2026-12-11T08:45:42+08:00",
+  "paper_tags": [
+    "ai/architecture",
+    "rsi/model"
+  ],
+  "product_insight": {
+    "highlight": "Tokenizer-Free架构消除了离散化带来的音质损失与信息瓶颈，使声音克隆的相似度和情感表现力显著优于主流VITS/CosyVoice方案。",
+    "opportunity": "产品经理可关注'创意声音设计'这一新品类：用户不仅能克隆已有音色，还能通过参数组合创造全新虚拟声线，适用于播客、游戏NPC和有声书等场景。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "探索Flow Matching或Consistency Model在语音连续空间的加速应用，结合语言解耦的损失函数设计，实现实时低延迟的多语种高保真合成。",
+    "wall": "连续空间建模的推理速度仍慢于离散Token方案，且多语种混合训练时的语言干扰问题尚未完全解决，跨语种零样本克隆质量波动较大。"
+  },
+  "score": 85,
+  "short_label": "无分词器语音合成",
+  "signals": "GitHub累计43,893星、5,015次Fork（截至2026-11-09）",
+  "slug": "voxcpm2-tokenizer-free-tts",
+  "sources": [
+    {
+      "name": "GitHub Search (Voice & Audio AI)",
+      "title": "OpenBMB/VoxCPM: VoxCPM2: Tokenizer-Free TTS for Multilingual Speech Generation, Creative Voice Design, and True-to-Life Cloning",
+      "url": "https://github.com/OpenBMB/VoxCPM"
+    }
+  ],
+  "stage": "early",
+  "summary": "抛弃传统语音Token离散化步骤，直接在连续空间建模多语种语音生成，实现高保真声音克隆与创造性音色设计，为实时语音交互和虚拟人场景打开新可能。",
+  "title": "VoxCPM2: 去Tokenizer化TTS新范式，多语种语音克隆与创意声音设计兼得",
+  "track": "AI 语音与实时交互"
+}
