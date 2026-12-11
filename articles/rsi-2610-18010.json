@@ -1,0 +1,88 @@
+{
+  "category": "rsi",
+  "content_type": "paper",
+  "date": "2026-12-11",
+  "generated_at": "2026-12-11T08:42:36+08:00",
+  "markdown": "# Fish Audio Drama 3：用 MoE + Codebook-MTP 解码器做\"可导演\"的开源语音生成\n\n摘要：Fish Audio Drama 3 是一个 35B 参数（每 token 激活 3B）的 MoE 语音生成模型，核心目标不是\"读对文字\"而是实现\"可导演的表演\"——支持多轮修改、多角色场景配音、infilling 编辑和流式合成。架构上采用 hybrid linear-attention backbone + codebook-MTP decoder，后训练仅用单一学习奖励模型做 GRPO。本文为技术报告（preprint），尚未经同行评审，可信度评分 37/50，但已开源权重与推理引擎，工程参考价值较高。\n\n## 问题与缺口\n\n当前大规模 TTS 模型在可懂度和说话人相似度上已接近人类水平，但真正的应用场景——有声书、音频剧、影视游戏配音、交互式角色——需要的不只是\" faithful reading\"，而是**表演（performance）**。表演由导演指令塑造：一句台词怎么念、用什么情绪、在多角色场景中如何衔接、某个词念错了怎么局部修正。\n\n作者在前作 Fish Audio S2 中首次引入了 inline natural-language instructions 和 native multi-speaker generation，但留下四个明确缺口：\n\n1. **长会话架构瓶颈**：S2 的 full-attention backbone 对所有参考音频和历史 take 做全注意力，当 references 和 earlier takes 累积到数千 audio tokens 时，计算开销不可接受。\n2. **单轮控制**：指令只影响一次生成，无法对已产出的 take 给出修改意见后重做。\n3. **全量重生成**：修正一个词需要重新生成整段 take，周围音频全部改变。\n4. **代理指标与表现力的矛盾**：TTS 的 RL 通常奖励低 WER 和高 speaker similarity，但一次笑、一段长停顿或耳语恰恰会偏离这些指标。\n\nDrama 3 的设计正是围绕这四个缺口展开。\n\n## 方法\n\n### 整体架构\n\nDrama 3 保持 S2 的离散 audio tokenizer（基于 Descript Audio Codec，44.1 kHz → 每帧 10 个 codebook，约 21.5 fps），但重新设计了 backbone、codebook 融合方式和解码器。\n\n**Backbone**：初始化自 [Qwen3.5-35B-A3B](https://huggingface.co/fishaudio/drama-3)，40 层 hybrid 架构——每 4 层中 3 层是 Gated DeltaNet（线性注意力，恒定大小 state），1 层是 gated full attention（保留 KV cache，用于精确检索参考音频音色或远处脚本行）。每层使用 MoE FFN（256 experts 中选 8 + 1 shared expert），总参数 35B，每 token 激活约 3B。\n\n**Partial Codebook Fusion**：S2 将全部 10 个 codebook embedding 求和反馈给 backbone；Drama 3 只反馈 semantic code（codebook 0）和第一个 acoustic code（codebook 1），其余 8 个 bypass backbone 直接进入 decoder。这样做的目的是限制 exposure bias——backbone 只看到粗粒度的声学信息，减少自身采样误差的累积。\n\n### Codebook-MTP Decoder\n\n这是 Drama 3 最核心的架构创新，替代了 S2 的 per-frame Fast AR（Dual-AR 设计）。\n\n解码器共 13 层：4 个 shared layers + 9 个 per-codebook MTP layers。关键设计点：\n\n- **沿 codebook 轴堆叠而非沿时间轴**：不同于预测多个未来帧的 MTP，这里每层预测一个 acoustic codebook 的 code，但所有层都对整个序列做 causal self-attention（包括参考音频），因此细粒度 code 是从完整上下文预测的，而非从一个 summary vector。\n- **Shared layers** 接收 backbone hidden state + 当前帧的 codes 2–9（bypass 过来的），为后续 MTP layers 提供条件。\n- **MTP Layers 1–9** 逐个预测剩余 acoustic codes，每层做一次 transformer block（gated full attention + dense SwiGLU FFN）。\n\n推理时，codebook-MTP decoder 每帧只运行一次（而非每个 codebook 一次），这是速度提升的关键。\n\n### 任务统一：对话格式\n\n多轮修改、场景配音、infilling 编辑、流式文本输入——这些 S2 不支持的任务在 Drama 3 中被统一写为**同一条 token stream 上的对话**。模型的所有 turn（包括参考音频、导演指令、生成的语音）共享同一个序列，loss 只施加在模型自己的 turn 上。这意味着：\n\n- **多轮修改**：第一轮生成 take，第二轮给出 note（如 `[softer and warmer versus previous]`），模型重做 take，之前的 take 保留在 context 中。\n- **场景配音**：多个 reference clips 分配不同角色，模型在单次 pass 中完成多说话人对话，显式控制行边界。\n- **Infilling 编辑**：替换已有语音中的某个词或句子，保持周围音频不变。\n- **流式文本输入**：文本到达时即开始合成。\n\n### 后训练：单一奖励模型 + GRPO\n\nDrama 3 完全抛弃了 rule-based rewards（WER、speaker similarity），原因是表现力表演天然会偏离这些代理指标。取而代之的是：\n\n- **单一学习奖励模型**：一个较小的 speech language model，在人类偏好判断上微调得到，输出 calibrated and bounded reward，使 reward hacking 可观测。\n- **GRPO（Group Relative Policy Optimization）**：无 KL penalty，使用非常大的 batch。作者报告这在开发中比小 batch 多步更稳定。\n\n训练流程为三阶段预训练 → instruction fine-tuning → large-batch RL。\n\n### 推理引擎\n\n针对 hybrid backbone + codebook-MTP decoder 专门设计：\n\n- Codebook-MTP decoder 每帧运行一次\n- Experts 使用 block-scaled FP8（与 RL rollout 一致）\n- 消除 CUDA graphs 中残留的 kernel launches\n- 在 live serving shapes 上优化 kernels\n- Prefill 与 decode 分离，新请求不阻塞正在运行的流\n\n**作者自报**：单张 H200 上单流解码 271 frames/s（S2 为 177 frames/s），尽管 Drama 3 参数量超过 S2 的 7 倍。\n\n## 实验与结果\n\n论文在多个公开 benchmark 上进行了评估（以下为作者自报结果，未经独立验证）：\n\n**Directable Performance**：在 Step-Audio-Edit benchmark 上，每轮 revision 都提升了 emotion 和 style accuracy。\n\n**Voice Cloning**：在 MiniMax Multilingual Testset 上，中文、荷兰语、英语、德语、土耳其语的 error rate 在所有对比系统中最低。\n\n**Editing**：在 [Ming-Freeform-Audio-Edit](https://arxiv.org/abs/2610.18010) benchmark 上，英文和中文的 error rate 低于 Cartesia Sonic-3 的 infill API；中文的 insertion 和 substitution speaker similarity 高于专用 editing models。\n\n**多语言评测覆盖**：Open TTS Leaderboard 上的 Dutch、Finnish、Thai、Romanian。\n\n需要强调的是，以上均为论文作者自报数据，目前无独立第三方复现结果。\n\n## 局限与未验证之处\n\n### 可信度信号分析\n\n根据多源交叉评估，Drama 3 的可信度评分为 **37/50**（objective_score_50 = 35/50），具体拆解：\n\n- **T1 复现与采用（15）**：有 1 个代码仓库、2 个 HuggingFace artifacts，官方实现已开源，这是正面信号。\n- **T2 同行评审（0）**：**零分**。论文标记为 `preprint_only`，无 OpenReview 审稿记录，未经任何会议或期刊评审。所有实验结论均为作者自报。\n- **T3 工程（20）**：满分，说明代码开源、模型权重可下载、推理引擎可用。\n- **T4 跨源验证（0）**：无独立来源交叉验证。\n- **T5 组织热度（2）**：Fish Audio 有一定知名度但非顶级研究机构。\n\n### 具体局限\n\n1. **无消融实验细节**：从摘要和正文节选中，未看到对 Partial Codebook Fusion（只反馈 2/10 codebooks vs 全部 10 个）、GRPO batch size、奖励模型规模等关键设计选择的系统消融。这些选择对最终性能的影响不明。\n\n2. **基线公平性存疑**：与 Cartesia Sonic-3 的对比使用的是其 infill API，而非完整模型；与 S2 的速度对比中参数量差异巨大（7x），但未提供同等参数量的 baseline。\n\n3. **奖励模型的可靠性**：整个 RL 阶段依赖单一学习奖励模型，论文未披露该奖励模型的训练数据规模、标注者数量、inter-annotator agreement 等关键信息。如果奖励模型本身有偏差，RL 可能放大这些偏差。\n\n4. **多轮修改的上下文长度**：虽然 hybrid backbone 用 DeltaNet 处理长序列，但多轮累积的 audio tokens 最终仍会触及某种长度上限，论文未讨论这一限制。\n\n5. **主观评估缺失**：表演质量本质上是主观的，但摘要中未见 MOS（Mean Opinion Score）或其他人类主观评估结果。\n\n6. **35B MoE 的部署门槛**：尽管单张 H200 可运行，但 35B 参数的模型对大多数研究者和开发者来说仍然偏重。\n\n## 对 RSI 的启发\n\n### 可复现的工程价值\n\n1. **Codebook-MTP Decoder 模式**：沿 codebook 轴而非时间轴堆叠 MTP layers，每层对全序列做 causal attention——这个设计思路可以迁移到任何需要多层级离散表示的生成任务（如音乐生成、分子序列生成）。代码已开源在 [fish-speech](https://github.com/fishaudio/fish-speech)。\n\n2. **Partial Codebook Fusion 的 exposure bias 控制**：只将部分 codebook 反馈给 backbone，其余 bypass 到 decoder——这是一种通用的\"信息瓶颈\"策略，可用于任何 autoregressive + hierarchical token 的系统。\n\n3. **单一奖励模型替代 rule-based rewards**：在表现力任务中，rule-based metrics（WER、similarity）与真实目标冲突时，用学习到的 preference model 作为唯一 reward 是一个值得借鉴的范式。这对 RSI 中\"如何定义不可直接量化的目标\"有启发。\n\n4. **对话格式统一多任务**：将修改、编辑、配音等异质任务统一为同一 token stream 上的对话，loss 只在模型 turn 上——这种 task unification 思路对 Agent 系统中的多工具调用、多轮交互设计有参考价值。\n\n### 尚未验证的假设\n\n- GRPO + 无 KL penalty + 大 batch 的稳定性是否在不同任务/规模下依然成立？\n- 单一奖励模型在更长时间尺度（如整本书的有声书生成）上是否会 drift？\n- Hybrid backbone 的 DeltaNet state 在极端长序列上的信息保留能力。\n\n### 对 AI 工程 harness 的启示\n\nDrama 3 的推理引擎设计（prefill/decode 分离、FP8 experts、kernel shape 优化）是一个针对特定架构深度优化的案例，展示了当模型架构与 serving 需求紧密耦合时，通用推理框架（如 vLLM）可能不够用。SGLang-Omni 作为专用推理引擎的开源，为类似 hybrid-attention + MoE 模型的部署提供了参考实现。\n\n## 来源\n\n- 论文原文：[Fish Audio Drama 3 Technical Report (arXiv:2610.18010)](https://arxiv.org/abs/2610.18010)\n- PDF：[arxiv.org/pdf/2610.18010v2.pdf](https://arxiv.org/pdf/2610.18010v2.pdf)\n- 代码仓库：[github.com/fishaudio/fish-speech](https://github.com/fishaudio/fish-speech)\n- 模型权重：[huggingface.co/fishaudio/drama-3](https://huggingface.co/fishaudio/drama-3)\n- 推理引擎：[github.com/sgl-project/sglang-omni](https://github.com/sgl-project/sglang-omni)\n- 官方演示：[fish.audio](https://fish.audio)\n\n**说明**：本文基于 arXiv 预印本正文节选与摘要撰写，未经同行评审。所有实验数据为作者自报，无独立验证。OpenReview 上暂无审稿记录。\n",
+  "paper": {
+    "arxiv_id": "2610.18010v2",
+    "authors": [
+      "Dawei Han",
+      "Shidong Li",
+      "Shijia Liao",
+      "Jiahua Liu",
+      "Songting Liu",
+      "Qingzheng Wang",
+      "Yuxuan Wang",
+      "Xin Chen",
+      "Yifan Cheng",
+      "Tianyu Li",
+      "Gangin Park",
+      "Xuehao Yang",
+      "Chang Zeng",
+      "Haoyang Zhang",
+      "Ruoyi Zhang",
+      "Xiangyu Zhang"
+    ],
+    "pdf_url": "https://arxiv.org/pdf/2610.18010v2.pdf",
+    "published": "2026-10-13",
+    "title": "Fish Audio Drama 3 Technical Report",
+    "url": "https://arxiv.org/abs/2610.18010"
+  },
+  "recommendation": {
+    "breakdown": {
+      "community": {
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；初期关注(stars=0,upvotes=19)(+2)；机构/项目页完整(+2)",
+        "score": 8
+      },
+      "credibility": {
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；含held-out/OOD或榜单验证(+4)；早期引用(6)(+2)",
+        "score": 12
+      },
+      "novelty": {
+        "max": 20,
+        "reason": "Codebook-MTP decoder 沿 codebook 轴堆叠 + partial fusion 控制 exposure bias 是实质性架构改进，但整体仍是 S2 的渐进迭代而非新范式",
+        "score": 14
+      },
+      "practicality": {
+        "max": 15,
+        "reason": "代码、权重、推理引擎全部开源，codebook-MTP decoder 和单一奖励模型范式可直接迁移到其他生成任务",
+        "score": 13
+      },
+      "reproducibility": {
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×69(+4)；公开Benchmark评测(+3)",
+        "score": 15
+      },
+      "rigor": {
+        "max": 15,
+        "reason": "纯 preprint 无同行评审，缺少关键消融实验和主观评估，基线对比公平性存疑，所有结果均为作者自报",
+        "score": 7
+      }
+    },
+    "deductions": [],
+    "max": 100,
+    "objective_score": 35,
+    "rubric_score": 34,
+    "tier": "选择性浏览",
+    "total": 69
+  },
+  "schema_version": 1,
+  "slug": "rsi-2610-18010",
+  "source": {
+    "producer": "free-pool"
+  },
+  "summary": "Fish Audio Drama 3 是 35B MoE 语音生成模型，通过 hybrid linear-attention backbone、codebook-MTP decoder 和单一奖励模型 GRPO，实现多轮修改、多角色配音、infilling 编辑与流式合成，已开源权重但尚未经同行评审。",
+  "tags": [
+    "domain:ai",
+    "sub:architecture",
+    "evidence:B",
+    "Mixture of Experts",
+    "Multi-Token Prediction",
+    "GRPO",
+    "Linear Attention (DeltaNet)"
+  ],
+  "title": "Fish Audio Drama 3：用 MoE + Codebook-MTP 解码器做可导演的开源语音生成"
+}
