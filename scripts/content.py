@@ -54,6 +54,12 @@ def score_tier_label(total, tier=''):
     if total>=55: return '选择性浏览'
     return '谨慎参考'
 
+def audio_link(a):
+    u=a.get('audio_url')
+    if not isinstance(u,str) or not u:
+        return ''
+    return '<p class="audio-link"><a href="'+html.escape(u,quote=True)+'">🎧 听解读</a></p>'
+
 def paper_scorecard(a):
     rec=a.get('recommendation')
     if not isinstance(rec,dict): return ''
@@ -213,7 +219,7 @@ def build_articles(root,out,base,shell,markdown):
                 tag_parts.append('<span class="tag">'+html.escape(t)+'</span>')
         tags=''.join(tag_parts)
         summary='<p class="article-summary">'+html.escape(a['summary'])+'</p>' if a.get('summary') else ''
-        body=f'<main class="article reading"><a class="eyebrow" href="../{collection}.html">← {kind}</a><h1>{html.escape(a["title"])}</h1><div class="meta">{date_label} {a["date"]} · {category} · {kind}</div>{summary}<div class="tags">{tags}</div>{paper_metadata(a)}{paper_scorecard(a)}<div class="downloads"><a href="{slug}.md">Markdown ↓</a><a href="{slug}.json">JSON ↓</a></div><div class="reading-layout">{render_toc(outline)}<article>{rendered}</article></div><a class="back-top" href="#main-content">返回顶部 ↑</a></main><script src="../assets/reading.js" defer></script>'
+        body=f'<main class="article reading"><a class="eyebrow" href="../{collection}.html">← {kind}</a><h1>{html.escape(a["title"])}</h1><div class="meta">{date_label} {a["date"]} · {category} · {kind}</div>{summary}<div class="tags">{tags}</div>{paper_metadata(a)}{paper_scorecard(a)}<div class="downloads"><a href="{slug}.md">Markdown ↓</a><a href="{slug}.json">JSON ↓</a></div>{audio_link(a)}<div class="reading-layout">{render_toc(outline)}<article>{rendered}</article></div><a class="back-top" href="#main-content">返回顶部 ↑</a></main><script src="../assets/reading.js" defer></script>'
         (out/'articles'/(slug+'.html')).write_text(shell(a['title'],body,base,'../'))
         for ext in ('md','json'):shutil.copy(root/'articles'/(slug+'.'+ext),out/'articles'/(slug+'.'+ext))
     (out/'data/articles.json').write_text(json.dumps([{k:v for k,v in a.items() if k!='markdown'} for a in articles],ensure_ascii=False,indent=2)+'\n')
