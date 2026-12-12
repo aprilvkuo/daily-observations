@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 28,
+    "research": 90
+  },
+  "date": "2026-12-12",
+  "detail": {
+    "architecture_or_setup": "系统采用多阶段 Agent 编排：第一阶段检索相关文献并提取研究空白；第二阶段生成候选假设并评估可行性；第三阶段自动编写实验代码并在沙箱中执行；第四阶段统计分析结果；第五阶段生成 LaTeX 论文草稿。各阶段通过结构化中间表示传递状态。",
+    "bottleneck_and_next": "当前最大瓶颈是生成质量——AI 产出的论文在顶会审稿标准下仍有明显差距，尤其在实验设计的严谨性和讨论深度上。下一步可引入多 Agent 辩论机制提升推理质量，或聚焦'AI 辅助而非替代'定位，将产品形态从全自动降级为智能科研助手以降低用户预期落差。",
+    "why_now": "2026 年 LLM 的代码生成和工具调用能力已足够支撑'假设-实验-分析'的基本闭环，同时计算资源成本下降使得自动化实验的运行门槛降低。Sakana AI 选择这个方向正是看到了 Agent 能力溢出编码领域后在科研场景的落地窗口。"
+  },
+  "generated_at": "2026-12-12T08:40:35+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "AI Scientist 的核心产品巧思在于将科研流程拆解为可编排的 Agent 子任务链：文献调研、假设生成、实验设计、代码执行、结果分析、论文撰写，每个环节由 LLM 驱动并可插入人类审核节点，形成'人机协作科研流水线'。",
+    "opportunity": "产品经理可借鉴其任务分解思路构建垂直领域的'AI Researcher'产品：针对特定学科（如材料科学或临床试验设计）预置领域知识图谱和实验模板，让 Agent 在受控范围内自主推进研究，企业研发部门可作为第一批用户。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "引入形式化验证模块对 AI 生成的假设进行逻辑一致性检查；构建跨模态科研知识库（论文+实验数据+失败记录）让 Agent 从负面结果中学习，避免重复无效路径；探索与自动化实验室硬件对接实现物理世界的闭环验证。",
+    "wall": "LLM 生成的研究假设缺乏真正的因果推理能力，容易产出'看似合理但不可证伪'的伪科学结论；自动实验设计的搜索空间受限于已有代码库和计算资源，难以突破范式级创新。"
+  },
+  "score": 84,
+  "short_label": "AI-Scientist",
+  "signals": "GitHub 15115 stars / 2097 forks（SakanaAI/AI-Scientist）",
+  "slug": "sakana-ai-scientist-automated-discovery",
+  "sources": [
+    {
+      "name": "GitHub Search (AI Science & Bio)",
+      "title": "SakanaAI/AI-Scientist: The AI Scientist: Towards Fully Automated Open-Ended Scientific Discovery ‍",
+      "url": "https://github.com/SakanaAI/AI-Scientist"
+    }
+  ],
+  "stage": "proto",
+  "summary": "基于 LLM 构建端到端科研自动化管线——自主提出研究假设、设计实验、运行代码、分析结果并撰写完整论文，将 AI 从科研辅助工具推进到独立研究者角色。",
+  "title": "Sakana AI Scientist：从假设生成到论文撰写的全自动开放科研 Agent，15k stars 验证可行性",
+  "track": "AI 科研与生命科学"
+}

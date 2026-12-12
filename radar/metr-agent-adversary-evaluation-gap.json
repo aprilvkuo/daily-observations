@@ -1,0 +1,43 @@
+{
+  "board": "challenges",
+  "coords": {
+    "maturity": 22,
+    "research": 88
+  },
+  "date": "2026-12-12",
+  "detail": {
+    "architecture_or_setup": "METR 研究聚焦两类对抗设定: 人类主动干预(如试图关停 rogue agent)和 AI 对手交互(如竞争博弈)。核心发现是当前 Agent 在环境突变、对手策略迭代时行为可预测性极差, 暴露出规划模块缺乏对手建模、安全机制无法泛化到新威胁等结构性缺陷。",
+    "bottleneck_and_next": "最大瓶颈是数据: 对抗性 Agent 交互数据几乎不存在, 构建高保真博弈仿真环境成本极高。下一步需要(1)标准化对抗评测协议与基准数据集;(2)将 opponent modeling 嵌入 Agent 规划循环;(3)探索'安全退化模式'设计, 让 Agent 在检测到对抗信号时主动降级而非崩溃。",
+    "why_now": "Agent 产品正从演示走向生产部署, 但现有评测几乎全部基于'合作性环境假设'。METR 同期连续发布 Agent 安全评估(C6/C9), 说明行业已意识到: 不解决对抗鲁棒性, Agent 就无法进入真正高风险高价值的商业场景。模型能力已过基准线, 评测框架成为瓶颈。"
+  },
+  "generated_at": "2026-12-12T08:40:35+08:00",
+  "paper_tags": [
+    "agent/eval",
+    "ai/alignment",
+    "agent/harness"
+  ],
+  "product_insight": {
+    "highlight": "现有 Agent 产品几乎都在'善意环境'下测试, 一旦进入用户对抗、竞争博弈或恶意注入场景就行为失控。谁能率先构建对抗鲁棒的 Agent 框架, 谁就能拿下金融交易、安全攻防等高价值场景。",
+    "opportunity": "产品经理可关注两个切入角度: 一是为现有 Agent 产品增加'红队对抗测试'模块作为安全卖点; 二是在高风险垂直领域(交易/安防)率先落地具备对手建模能力的 Agent, 形成评测壁垒。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "可构建多智能体对抗仿真平台, 让 Agent 在零和/非零和博弈中接受评测; 结合 adversary-aware RLHF 或 opponent modeling 技术, 训练 Agent 识别并应对恶意行为模式, 同时保持正常任务性能不退化。",
+    "wall": "核心卡点在于缺乏对抗性 Agent 评测基准: 现有 benchmark(OSWorld等)假设环境静态且无对手, 无法衡量 Agent 在动态博弈、信息不对称、对手适应策略下的决策质量与安全性。"
+  },
+  "score": 83,
+  "short_label": "Agent对抗评测缺口",
+  "signals": "METR Blog 2026-12-11 发布专题研究笔记; 同期 METR 还发布了 Anthropic AI R&D 加速独立评估(C9), 持续聚焦 Agent 安全评测前沿。",
+  "slug": "metr-agent-adversary-evaluation-gap",
+  "sources": [
+    {
+      "name": "METR Blog",
+      "title": "How do AI agents behave when facing human and AI adversaries?",
+      "url": "https://metr.org/notes/2026-12-11-agents-vs-adversaries"
+    }
+  ],
+  "stage": "proto",
+  "summary": "当 AI Agent 不再面对静态任务而是遭遇人类与 AI 对手的动态博弈, 它还能可靠运行吗? METR 最新研究指出当前评测体系在对抗性场景中几乎空白, 而这恰恰是高风险部署的核心卡点。",
+  "title": "METR 揭示 Agent 对抗环境行为盲区: 现有评测框架远未覆盖真实博弈场景",
+  "track": "关键能力与评测拐点"
+}

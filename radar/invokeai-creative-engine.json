@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 75,
+    "research": 62
+  },
+  "date": "2026-12-12",
+  "detail": {
+    "architecture_or_setup": "核心架构为插件化的创意引擎：底层是模型加载与推理运行时（支持本地 GPU 和云端），中间层是工作流编排器管理节点间数据流转，上层提供 Canvas 编辑器、批量处理队列和团队协作界面。开源策略吸引社区贡献自定义节点和模型适配。",
+    "bottleneck_and_next": "瓶颈在于专业创作者对生成结果可控性的要求远高于消费级用户——精确的局部编辑、品牌色彩一致性、分辨率与细节平衡仍需大量手动调参。下一步可向'AI 原生设计工具'演进，将生成能力深度嵌入图层系统而非作为独立步骤存在。",
+    "why_now": "2026 年开源图像/视频生成模型（FLUX、Stable Diffusion 系列等）质量已接近商业可用水平，但原始模型缺乏面向创作者的产品化包装。InvokeAI 抓住'模型能力过剩、产品体验不足'的落差，通过专业 UI 和工作流编排将技术能力转化为生产力工具。"
+  },
+  "generated_at": "2026-12-12T08:38:35+08:00",
+  "paper_tags": [
+    "ai/architecture",
+    "rsi/model"
+  ],
+  "product_insight": {
+    "highlight": "InvokeAI 的产品差异化在于不做单点生成工具而是构建'创意引擎'平台：节点式工作流编排、模型热切换、批量生成管线，让设计师能在可控范围内迭代视觉方案，而非依赖单次 prompt 的随机输出。",
+    "opportunity": "产品经理可参考其'引擎+界面'分离架构：底层接入最新扩散/视频生成模型，上层为特定行业（电商素材、游戏资产、广告创意）预置工作流模板，以 SaaS 形式交付给非技术用户，同时保留 API 供企业定制集成。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究基于参考图/视频的轻量微调方案（如 IP-Adapter 系列演进），使模型在保持主体风格一致的同时支持场景变换；探索将扩散模型的中间表征与 3D 感知模块耦合以提升空间理解能力。",
+    "wall": "扩散模型在细粒度风格一致性和多物体空间关系控制上仍有局限；视频生成中时序连贯性与长片段叙事的平衡尚未解决，高质量商业级输出仍依赖大量人工后期。"
+  },
+  "score": 82,
+  "short_label": "InvokeAI 创作引擎",
+  "signals": "GitHub 29329 stars / 3165 forks（invoke-ai/InvokeAI）",
+  "slug": "invokeai-creative-engine",
+  "sources": [
+    {
+      "name": "GitHub Search (Image & Video AI)",
+      "title": "invoke-ai/InvokeAI: Invoke is a leading creative engine that uses image and video generation models to empower professionals, artists, and enthusiasts to generate and create visual media using the latest AI-driven technologies. The solution",
+      "url": "https://github.com/invoke-ai/InvokeAI"
+    }
+  ],
+  "stage": "scale",
+  "summary": "将扩散模型封装为面向专业创作者的可视化工作台，支持图像与视频生成、img2img 编辑和自定义工作流编排，从玩具级 Demo 进化为可商用的 AI 创意基础设施。",
+  "title": "InvokeAI 以开源创意引擎定位切入专业视觉生产，29k stars 验证 AI 图像工作流产品化路径",
+  "track": "AI 图像与视频创作"
+}

@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 72,
+    "research": 88
+  },
+  "date": "2026-12-12",
+  "detail": {
+    "architecture_or_setup": "核心是等变扩散网络（equivariant diffusion）在原子坐标空间直接去噪生成 3D 结构，配对表征模块捕获跨分子类型的进化与几何约束。推理管线封装了 MSA 搜索、模板检索、扩散采样和置信度评估的完整流程。",
+    "bottleneck_and_next": "主要瓶颈是计算成本——单次大规模筛选仍需多卡 GPU 数小时；此外训练数据中蛋白质-配体复合物覆盖不均导致对新靶点的泛化能力待验证。下一步方向包括蒸馏为更轻量的推理模型、引入主动学习闭环让模型从实验反馈中持续改进。",
+    "why_now": "AlphaFold 3 采用扩散模型替代了 AF2 的 Evoformer+结构模块架构，这一范式转换使其能处理更广泛的生物分子类型。推理管线开源标志着 DeepMind 从'论文发布'转向'工具交付'策略，配合 GPU 推理成本持续下降，学术实验室和中小药企现在可以本地部署完整预测流程。"
+  },
+  "generated_at": "2026-12-12T08:42:35+08:00",
+  "paper_tags": [
+    "rsi/model",
+    "ai/architecture"
+  ],
+  "product_insight": {
+    "highlight": "AlphaFold 3 的扩散模型架构使其能预测蛋白质与小分子药物、核酸的相互作用界面，这直接改变了 AI 制药早期靶点验证流程——从单一蛋白结构预测升级为复合物级别的结合模式推断。",
+    "opportunity": "产品经理可切入'开源推理管线 + 云端加速'模式：为中小药企提供基于 AlphaFold 3 的 SaaS 化虚拟筛选平台，重点解决大规模分子对接的计算编排和结果可视化，降低药物发现早期阶段的技术门槛。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "探索将 AlphaFold 3 的扩散骨架与分子动力学模拟耦合：先用扩散模型生成初始构候，再用物理力场进行短时精修；或引入多序列比对之外的进化约束信号提升孤儿蛋白预测精度。",
+    "wall": "扩散模型在超大复合物（>2000 残基）上的采样效率和精度仍受限；对柔性蛋白区域（intrinsically disordered regions）的构象集合预测能力不足，置信度校准在非经典靶点上偏差较大。"
+  },
+  "score": 89,
+  "short_label": "AlphaFold3 开源",
+  "signals": "GitHub 8867 stars / 1429 forks（google-deepmind/alphafold3）",
+  "slug": "alphafold3-open-inference",
+  "sources": [
+    {
+      "name": "GitHub Search (AI Science & Bio)",
+      "title": "google-deepmind/alphafold3: AlphaFold 3 inference pipeline.",
+      "url": "https://github.com/google-deepmind/alphafold3"
+    }
+  ],
+  "stage": "scale",
+  "summary": "AlphaFold 3 将扩散模型架构引入生物分子结构预测，首次统一处理蛋白质、DNA、RNA、配体和离子的复合物结构，推理管线开源后研究者可本地复现药物靶点预测。",
+  "title": "DeepMind AlphaFold 3 推理管线开源，蛋白质-配体-核酸复合物结构预测进入可复现时代",
+  "track": "AI 科研与生命科学"
+}

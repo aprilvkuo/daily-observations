@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 42,
+    "research": 58
+  },
+  "date": "2026-12-12",
+  "detail": {
+    "architecture_or_setup": "架构分三层：底层是 .docx/.xlsx/.pptx/.pdf 的本地解析与渲染引擎；中间层是 AI Agent 运行时，负责将自然语言指令转化为文件操作序列；上层提供 CLI 和 IDE Agent Skill 两种接入方式，支持 macOS/Windows/Linux。",
+    "bottleneck_and_next": "当前瓶颈在复杂格式（嵌套表格、条件格式、宏）的生成保真度和多轮编辑时的上下文一致性。下一步可引入视觉反馈循环——Agent 生成文件后截图回传模型进行 self-correction，或接入协作场景实现多人实时 AI 辅助编辑。",
+    "why_now": "Claude Code、Codex CLI、Cursor 等编码 Agent 在 2026 年已形成成熟的工具调用生态，开发者习惯通过终端/IDE 驱动 AI 完成复杂任务。GenOffice 抓住这一范式迁移，将 Agent 能力从代码生成扩展到办公文档，而开源 + BYOK 模式精准命中对数据隐私敏感的中小企业需求。"
+  },
+  "generated_at": "2026-12-12T08:44:35+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "核心突破在于让 LLM Agent 直接操作二进制办公文件格式而非仅输出纯文本，Agent Skill 接口使 Claude Code/Codex/Cursor 等编码助手获得文档生成能力，打通了开发者工具链到办公场景的最后一公里。",
+    "opportunity": "产品经理可关注'AI 原生办公'赛道：将 Agent 嵌入企业已有 Office 工作流（合同生成、财报模板、周报自动化），以 CLI + Skill 双入口降低集成门槛，优先切入对格式保真度要求高的金融/法务文档场景。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究结构化输出与格式模板的联合建模：将 Office 文件 schema 作为约束注入解码过程，或训练专门的 layout-aware 模型在生成内容时同步规划页面布局与样式映射。",
+    "wall": "LLM 对复杂表格结构、合并单元格、图表嵌入等 OOXML 细粒度控制的生成准确率仍是瓶颈；长文档多页排版一致性缺乏可靠的结构化约束解码方案。"
+  },
+  "score": 86,
+  "short_label": "GenOffice 办公Agent",
+  "signals": "GitHub Trending 日增 445 stars（2026-12-12）",
+  "slug": "genoffice-ai-native-office-suite",
+  "sources": [
+    {
+      "name": "GitHub Trending TS",
+      "title": "genspark-ai/genoffice: Free, open-source AI Office suite: Docs, Sheets, Slides, PDF, Markdown and HTML editors with a built-in AI agent, plus a `genoffice` CLI and agent skill so Claude Code, Codex and Cursor can create and edit real .docx/",
+      "url": "https://github.com/genspark-ai/genoffice"
+    }
+  ],
+  "stage": "early",
+  "summary": "将 AI Agent 能力嵌入原生 Office 文件格式生成流程，开发者通过 CLI 或 IDE Agent Skill 即可让模型直接输出可编辑的 .docx/.xlsx/.pptx，跳过复制粘贴环节。",
+  "title": "GenOffice: AI Agent 直接生成 .docx/.xlsx/.pptx，开源办公套件接入 Claude Code 与 Cursor",
+  "track": "Coding 与软件工程"
+}
