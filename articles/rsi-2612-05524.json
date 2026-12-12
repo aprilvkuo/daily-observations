@@ -88,5 +88,6 @@
     "Continuous Curvature Parameterization",
     "Fake Score Estimation"
   ],
-  "title": "AnyFlow 2.0：NVIDIA 用分布轨迹回归解决少步视频扩散蒸馏的多样性坍塌"
+  "title": "AnyFlow 2.0：NVIDIA 用分布轨迹回归解决少步视频扩散蒸馏的多样性坍塌",
+  "audio_url": "https://aprilvkuo.github.io/paper-podcast-audio-2026/episodes/rsi-2612-05524-dual-20261208.mp3"
 }
