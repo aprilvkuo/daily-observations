@@ -69,5 +69,6 @@
     "NVFP4 Quantization",
     "Agentic Mid-training"
   ],
-  "title": "NVIDIA Nemotron 3.5：混合 Mamba-Transformer MoE 架构做高效 Agent 模型"
+  "title": "NVIDIA Nemotron 3.5：混合 Mamba-Transformer MoE 架构做高效 Agent 模型",
+  "audio_url": "https://aprilvkuo.github.io/paper-podcast-audio-2026/episodes/rsi-2610-38095-dual-20261209.mp3"
 }
