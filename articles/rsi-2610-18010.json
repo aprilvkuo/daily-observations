@@ -84,5 +84,6 @@
     "GRPO",
     "Linear Attention (DeltaNet)"
   ],
-  "title": "Fish Audio Drama 3：用 MoE + Codebook-MTP 解码器做可导演的开源语音生成"
+  "title": "Fish Audio Drama 3：用 MoE + Codebook-MTP 解码器做可导演的开源语音生成",
+  "audio_url": "https://aprilvkuo.github.io/ai-podcast/episodes/rsi-2610-18010-dual-20261211.mp3"
 }
