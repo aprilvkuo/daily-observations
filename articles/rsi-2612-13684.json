@@ -80,5 +80,6 @@
     "LoRA Adaptation for Multimodal",
     "Asynchronous Delegation"
   ],
-  "title": "AmphionLive：开源全双工语音交互 Agent 的数据、模型与工程栈"
+  "title": "AmphionLive：开源全双工语音交互 Agent 的数据、模型与工程栈",
+  "audio_url": "https://aprilvkuo.github.io/paper-podcast-audio-2026/episodes/rsi-2612-13684-dual-20261210.mp3"
 }
