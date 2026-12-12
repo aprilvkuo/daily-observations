@@ -82,5 +82,6 @@
     "Mixture of Experts",
     "Bi-Encoder"
   ],
-  "title": "WeMM-Embedding-Omni：腾讯全模态嵌入模型的工程实践与边界"
+  "title": "WeMM-Embedding-Omni：腾讯全模态嵌入模型的工程实践与边界",
+  "audio_url": "https://aprilvkuo.github.io/paper-podcast-audio-2026/episodes/rsi-2612-15097-dual-20261212.mp3"
 }
