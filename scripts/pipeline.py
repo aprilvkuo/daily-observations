@@ -272,7 +272,7 @@ def build(root, base):
 <div class="downloads">
 <a href="{prefix}.md">Markdown ↓</a>
 <a href="{prefix}.json">JSON ↓</a>
-</div>{toc}<article>{markdown(r['markdown'])}</article>
+</div>{('<p class="audio-link"><a href="'+html.escape(r['audio_url'],quote=True)+'">🎧 听解读（双人播客）</a></p>') if r.get('audio_url') else ''}{toc}<article>{markdown(r['markdown'])}</article>
 </main>'''
         (out/'reports'/(r['date']+'.html')).write_text(shell(r['title'],body,base,'../'))
     (out/'data/index.json').write_text(json.dumps({'timezone':'Asia/Shanghai','reports':index},ensure_ascii=False,indent=2)+'\n')
