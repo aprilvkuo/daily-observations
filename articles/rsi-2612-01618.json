@@ -1,0 +1,83 @@
+{
+  "category": "rsi",
+  "content_type": "paper",
+  "date": "2026-12-13",
+  "generated_at": "2026-12-13T08:42:30+08:00",
+  "markdown": "# WeGen2：用非对称 MoT 在原生像素空间统一多模态理解与生成\n\n**摘要：** WeGen2 是腾讯微信视觉团队与上海交通大学、中科院深圳先进院联合提出的原生统一多模态基础模型，核心思路是在不依赖预训练视觉编码器或 VAE 的纯像素空间中，通过非对称 Mixture-of-Transformer（A-MoT）架构同时完成图像理解与生成任务。61B 总参数 / 7B 激活参数的 MoE 设计使其在 11 个生成/编辑基准上取得作者自报的顶级性能。该工作已开源代码与权重，但目前为未经同行评审的预印本，引用数为零，实验细节仅基于摘要与正文节选，部分结论待独立验证。\n\n## 问题与缺口\n\n当前视觉生成领域存在一个核心矛盾：扩散模型（如 Stable Diffusion、DALL·E 系列）擅长生成高保真图像，但在理解复杂组合指令方面能力不足；而视觉语言模型（VLM）虽然具备强大的语义理解能力，却难以直接进行像素级图像合成。\n\n现有的统一多模态模型尝试弥合这一鸿沟，但面临两个结构性问题：\n\n**第一，编码器不一致。** 以 BAGEL 为代表的 MoT（Mixture-of-Transformers）方案用视觉编码器做理解、用 VAE 做生成，两套表征空间天然割裂，破坏了跨任务统一性。SenseNova-U1 等工作开始探索原生像素空间建模，但尚未在 MoT 框架下解决这一问题。\n\n**第二，Transformer 结构不灵活。** 现有 MoT 模型对理解和生成分支使用相同的标准 Transformer 结构——固定权重的残差连接无法根据内容自适应选择跨层特征，且两个分支共享相同架构忽略了理解与生成任务的本质差异。\n\nWeGen2 的核心问题定义是：**能否在原生像素空间中统一理解与生成，同时保留各任务所需的独特归纳偏置？**\n\n## 方法\n\n### A-MoT：非对称 Mixture-of-Transformer\n\nWeGen2 的架构核心是一个双分支 Transformer，文本和干净图像 token 进入理解分支，噪声图像 token 和时间步进入生成分支。两个分支拥有独立参数，通过联合注意力（joint attention）交换信息。关键创新在于两个非对称设计：\n\n**A-AttnRes（非对称注意力残差）。** 标准 Transformer 的残差连接以固定权重 1 累加每层输出。WeGen2 引入 Attention Residuals 机制，让模型学习从早期计算中选择性地复用特征。具体地，将连续层分组为 block，在每个 token 位置对输入嵌入和各 block 累积和进行 softmax 加权混合。理解分支仅混合深度特征；生成分支额外保留噪声图像嵌入（$v_{\\text{img}}$）和时间步嵌入（$v_t$）作为独立残差项，使模型能根据噪声水平自适应调整对空间内容和时间步信息的依赖程度。这是首次将 Attention Residuals 引入原生统一多模态 MoT 模型。\n\n**A-MoE（非对称 Mixture-of-Experts）。** 原始 MoE 在双分支 MoT 结构中容易学到冗余专家模式。WeGen2 借鉴 DeepSeekMoE 的思路，为每个分支设置一个始终激活的共享专家（shared expert），其余专家通过路由选择。理解分支配置 8 个路由专家，生成分支配置 24 个路由专家——反映了生成任务需要更多计算容量的设计直觉。\n\n### PHT：渐进异构训练范式\n\n训练分为两个阶段：\n\n1. **对齐阶段（Alignment）：** 混合文本、视觉和多模态任务，赋予模型基础对齐能力，同时使用 REPA（Representation Alignment）监督去噪器特征与预训练视觉表征的一致性。\n2. **创作阶段（Creation）：** 引入多样化创作任务（生成、编辑、多参考组合），逐步提升输入分辨率，关闭 REPA，将重点转向生成质量。\n\n整个模型在约 4.65T tokens 上训练，总参数 61B，每个生成 token 激活 7B 参数。\n\n### 像素空间原生建模\n\n与依赖 VAE 的方案不同，WeGen2 使用可训练的卷积直接将 RGB 图像转为 patch token，预测目标也是干净像素而非潜变量。这消除了编码器-解码器之间的表征鸿沟，使理解和生成共享同一像素级表征空间。\n\n## 实验与结果\n\n根据论文摘要与正文节选，WeGen2 在以下维度报告了结果：\n\n**基准覆盖：** 11 个生成/编辑基准，包括 OneIG-EN、OneIG-ZH 等（从评估元数据可见）。\n\n**作者自报的关键对比数字：**\n- 在英文 PRISM-Bench 上，复杂指令跟随能力超过 Qwen-Image 6.13 分\n- 在 MICo-Bench 上，多图组合能力超过 UniCustom 12.51 分\n\n这些数字来自论文作者自报，目前无独立第三方验证。\n\n**定性展示：** 论文展示了混合风格肖像生成、对话式图像编辑、建筑草图真实渲染、跨轮次场景编辑等商业应用场景（Figure 2, Figure 21）。\n\n**值得注意的实验设计：** 评估覆盖了指令跟随（instruction following）、编辑保真度（editing fidelity）和参考组合（reference composition）三个维度，并包含中英双语排版和连续编辑的定性结果。\n\n## 局限与未验证之处\n\n**同行评审缺失。** 该工作目前为 arXiv 预印本（标记 `preprint_only`），未经任何会议或期刊的同行评审，引用数为零（`uncited`）。所有实验结论均为作者自报，缺乏独立复现和审稿质疑。\n\n**可信度信号分析。** 从多源交叉评估来看：工程复现信号较强（T3=20/25，有官方代码仓库、GitHub 527 stars、HuggingFace 61 upvotes、2 个 HF artifacts），但同行评审证据为零（T2=0），跨源匹配有限（T4=4）。综合客观评分 34/50，处于中等偏上水平。\n\n**消融实验可见性不足。** 从正文节选中可以看到 A-AttnRes 和 A-MoE 的设计动机，但未能完整阅读到消融实验部分——例如：理解分支 8 个路由专家 vs. 生成分支 24 个的选择依据是否经过充分消融？A-AttnRes 中时间步残差的独立贡献有多大？PHT 两阶段训练中 REPA 开关的影响如何量化？这些关键问题需要阅读完整论文或等待独立复现。\n\n**基线公平性存疑。** Qwen-Image、UniCustom 等对比模型的参数量、训练数据量和训练策略是否与 WeGen2 可比，从摘要中无法判断。61B 总参数 / 7B 激活的 MoE 架构在推理成本上与传统 7B 密集模型有本质差异，论文是否披露了计算预算对比尚待核实。\n\n**可扩展性与泛化风险。** 4.65T tokens 的训练规模和数据构成未详细披露，模型在其他语言、其他视觉域（如医学图像、遥感）的泛化能力未知。\n\n## 对 RSI 的启发\n\nWeGen2 的核心架构思想——**在统一表征空间中通过非对称专家分配解决任务冲突**——对递归自我改进系统有直接借鉴价值：\n\n**可复现的工程组件：**\n- **A-MoT 架构模式：** 为不同能力分支（如推理 vs. 执行、规划 vs. 操作）设计非对称 Transformer 结构，通过联合注意力共享信息但保留各自归纳偏置。这一模式可直接迁移到 Agent 系统中需要同时具备\"理解环境\"和\"生成动作\"能力的场景。\n- **A-AttnRes 的深度特征选择机制：** 让模型自适应决定复用哪些中间层特征，而非固定残差连接。对于需要跨多步推理的 RSI 系统，这种内容感知的深度聚合可能比标准 Transformer 更高效。\n- **渐进异构训练（PHT）的课程设计思路：** 先对齐基础能力再逐步增加任务复杂度和分辨率，这一范式可推广到 Agent 的技能课程设计中——先学会基本工具使用，再组合为复杂工作流。\n\n**尚未验证的假设：**\n- 非对称专家分配的最优比例（8:24）是否在不同任务组合下仍然成立？\n- 原生像素空间建模在具身智能场景中（如机器人视觉）是否能保持优势，还是会被专用视觉编码器超越？\n- MoE 的路由策略在多轮对话式自我改进中是否会退化？\n\n**落地门槛：** 代码已开源（[GitHub](https://github.com/WeChatCV/WeGen2)），权重已发布在 [HuggingFace](https://huggingface.co/GrayShine/WeGen2)，但 61B 参数的模型对推理硬件要求较高，7B 激活参数意味着实际部署仍需 A100 级别 GPU。\n\n## 来源\n\n- [arXiv 论文页面](https://arxiv.org/abs/2612.01618)\n- [PDF 全文](https://arxiv.org/pdf/2612.01618v1.pdf)\n- [GitHub 代码仓库](https://github.com/WeChatCV/WeGen2)（527 stars）\n- [项目主页](https://wechatcv.github.io/WeGen2/)\n- [HuggingFace 权重](https://huggingface.co/GrayShine/WeGen2)\n\n**说明：** 本文基于 arXiv HTML 正文节选与摘要撰写，未能完整阅读论文全文（特别是消融实验、训练细节和附录部分）。所有性能数字均为作者自报，未经独立验证。该工作目前无 OpenReview 审稿记录。\n",
+  "paper": {
+    "arxiv_id": "2612.01618v1",
+    "authors": [
+      "Shaobin Zhuang",
+      "Zhipeng Huang",
+      "Canmiao Fu",
+      "Xiaoqiang Zhou",
+      "Hao Lu",
+      "Ying Zhang",
+      "Chen Li",
+      "Jing Lyu",
+      "Yali Wang"
+    ],
+    "code_url": "https://github.com/WeChatCV/WeGen2",
+    "pdf_url": "https://arxiv.org/pdf/2612.01618v1.pdf",
+    "published": "2026-12-01",
+    "title": "WeGen2: Native Pixel-Space Modeling for Unified Multimodal Creation",
+    "url": "https://arxiv.org/abs/2612.01618"
+  },
+  "recommendation": {
+    "breakdown": {
+      "community": {
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；社区关注(stars=527,upvotes=61)(+3)；机构/项目页完整(+2)",
+        "score": 9
+      },
+      "credibility": {
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；含held-out/OOD或榜单验证(+4)",
+        "score": 10
+      },
+      "novelty": {
+        "max": 20,
+        "reason": "首次将 Attention Residuals 引入原生像素空间 MoT，非对称专家分配是实质性架构改进，但各组件（MoT、AttnRes、MoE）均有先前工作基础",
+        "score": 14
+      },
+      "practicality": {
+        "max": 15,
+        "reason": "代码权重已开源可复现，A-MoT 架构模式对多任务统一模型设计有直接借鉴价值，但 61B 参数部署门槛较高",
+        "score": 11
+      },
+      "reproducibility": {
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×2(+4)；公开Benchmark评测(+3)",
+        "score": 15
+      },
+      "rigor": {
+        "max": 15,
+        "reason": "预印本无同行评审，引用为零，消融实验和基线公平性从节选中无法完整核验，仅有作者自报数字",
+        "score": 8
+      }
+    },
+    "deductions": [],
+    "max": 100,
+    "objective_score": 34,
+    "rubric_score": 33,
+    "tier": "选择性浏览",
+    "total": 67
+  },
+  "schema_version": 1,
+  "slug": "rsi-2612-01618",
+  "source": {
+    "producer": "free-pool"
+  },
+  "summary": "腾讯 WeGen2 提出 A-MoT 架构，在无需视觉编码器/VAE 的原生像素空间中通过非对称注意力残差和专家分配统一图像理解与生成，61B 总参数在 11 个基准上自报顶级性能，已开源但未经同行评审。",
+  "tags": [
+    "domain:ai",
+    "sub:architecture",
+    "evidence:A",
+    "Mixture-of-Transformers",
+    "Attention Residuals",
+    "Mixture-of-Experts",
+    "Progressive Training Curriculum",
+    "Native Pixel-Space Modeling"
+  ],
+  "title": "WeGen2：用非对称 MoT 在原生像素空间统一多模态理解与生成"
+}
