@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 28,
+    "research": 55
+  },
+  "date": "2026-12-13",
+  "detail": {
+    "architecture_or_setup": "基于TypeScript构建，核心是一个Agent编排引擎：支持将Claude Code、Codex等作为子Agent接入，通过群聊协议实现多Agent消息路由。本地优先设计确保数据不出设备，风险操作触发人工确认流程。",
+    "bottleneck_and_next": "963 Stars说明仍处于早期验证阶段。瓶颈在于多Agent协作的效率——简单任务被过度分解反而变慢。下一步需要智能判断何时启动团队模式、何时单Agent即可，并优化Agent间的上下文共享机制。",
+    "why_now": "Claude Code、Codex等单Agent编程工具已验证可行性，但复杂任务需要多角色协作（规划、执行、审查）。同时MCP协议的普及让本地Agent能安全调用系统资源，手机遥控需求则来自移动办公趋势。PiBot踩中了这些拐点的交汇处。"
+  },
+  "generated_at": "2026-12-13T08:05:17+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "agent/memory",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "多Agent协作+本地执行+手机遥控的组合创造了新交互范式：用户像给团队派活一样下达指令，Agent间自动分工且危险操作会主动请示。",
+    "opportunity": "产品经理可借鉴'群聊即控制台'的设计——将Agent团队的中间状态以对话流形式呈现给用户，既保持透明感又降低监控负担。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究轻量级多Agent协调协议：让Agent通过结构化消息传递自主发现最优分工，而非依赖中心调度器；同时探索端侧小模型+云端大模型的混合推理架构。",
+    "wall": "多Agent协作中的任务分解与冲突解决仍依赖硬编码规则，缺乏涌现式协调能力；本地算力限制也制约了可用模型规模与推理深度。"
+  },
+  "score": 82,
+  "short_label": "PiBot多Agent",
+  "signals": "GitHub 963 Stars / 138 Forks，TypeScript开发，开源无遥测",
+  "slug": "pibot-local-first-agent-team",
+  "sources": [
+    {
+      "name": "GitHub Search",
+      "title": "w01fb0ss/PiBot: Tell Pi what you need: a local-first AI agent team works on your own computer (macOS, Windows, Linux) and asks before anything risky, even from your phone. Group chats, Claude Code & Codex as Bots, computer use, browser, MCP",
+      "url": "https://github.com/w01fb0ss/PiBot"
+    }
+  ],
+  "stage": "proto",
+  "summary": "PiBot将多个AI Agent编组为协作团队在本地计算机运行，支持手机远程下发任务、群聊式交互与风险操作确认，把'一个人盯一个Agent'升级为'一个团队自主完成复杂工作流'。",
+  "title": "PiBot: 本地优先的多Agent团队，从手机遥控你的电脑干活",
+  "track": "浏览器与终端 Agent"
+}

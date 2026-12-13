@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 72,
+    "research": 60
+  },
+  "date": "2026-12-13",
+  "detail": {
+    "architecture_or_setup": "核心架构分四层：Skills层封装可复用的编程子任务；Instincts层定义条件触发规则（如检测到删除操作时暂停）；Memory层维护跨会话的项目上下文；Security层提供沙箱隔离与权限控制。各层通过事件总线解耦通信。",
+    "bottleneck_and_next": "瓶颈在于instincts的覆盖率——用户遇到的新场景无法被已有规则覆盖时会退化为裸Agent体验。下一步应引入轨迹挖掘自动发现新规则，并建立社区共享的规则市场生态。",
+    "why_now": "Claude Code、Codex等编程Agent在2025-2026年爆发后暴露出信任问题——代码质量不稳定、危险操作无拦截。市场急需一个中间层来弥合'模型能力强'与'工程可信赖'之间的鸿沟，ECC恰好填补了这个生态位。"
+  },
+  "generated_at": "2026-12-13T08:09:17+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "agent/memory",
+    "ai/alignment"
+  ],
+  "product_insight": {
+    "highlight": "ECC把Agent的'能跑通'变成'敢上线'——通过instincts机制让Agent在关键节点自动触发安全检查与回退策略，而非依赖人工审查。",
+    "opportunity": "产品经理可参考ECC的分层架构，将自家Agent产品拆为能力层、记忆层、安全层，用可插拔设计满足不同企业客户的合规需求。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究基于强化学习的harness自适应策略：让系统在大量Agent执行轨迹中学习'什么情况下需要人工确认'，实现安全规则的自动发现与进化。",
+    "wall": "当前instincts规则仍靠手工编写，缺乏从执行轨迹中自动学习何时该介入的元策略能力，泛化到新任务时容易失效。"
+  },
+  "score": 93,
+  "short_label": "ECC Agent优化层",
+  "signals": "GitHub 321,847 Stars / 47,103 Forks，JavaScript生态头部项目",
+  "slug": "ecc-agent-harness-performance-optimization",
+  "sources": [
+    {
+      "name": "GitHub Search (Coding Agents)",
+      "title": "affaan-m/ECC: The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond.",
+      "url": "https://github.com/affaan-m/ECC"
+    }
+  ],
+  "stage": "scale",
+  "summary": "ECC在Claude Code、Codex等编程Agent之上叠加技能调度、 instincts触发、持久记忆与安全沙箱四层能力，将原始LLM代码生成升级为可信赖的全流程研发自动化系统。",
+  "title": "ECC: 32万Star的Agent Harness优化层，让编程智能体真正可用",
+  "track": "Coding 与软件工程"
+}

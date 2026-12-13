@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 30,
+    "research": 68
+  },
+  "date": "2026-12-13",
+  "detail": {
+    "architecture_or_setup": "评测体系可能涵盖多个维度：情绪识别准确性、语调适当性、共情表达自然度、对话节奏把控等。通过设计标准化场景（如客户投诉、焦虑咨询）让不同模型在同一情境下对比表现，输出雷达图式的能力画像。",
+    "bottleneck_and_next": "当前挑战在于评测的场景覆盖度与生态效度——实验室高分不等于真实通话中表现好。下一步需要引入真实对话数据的离线回放评测，以及建立持续更新的动态测试集防止过拟合。",
+    "why_now": "全双工语音AI在2025-2026年进入大规模商用阶段，企业客户从'能不能用'转向'好不好用'。情感智能成为付费意愿的关键分水岭，但市场上缺乏标准化评测工具，Cekura基于两年服务经验精准切入这个空白。"
+  },
+  "generated_at": "2026-12-13T08:03:17+08:00",
+  "paper_tags": [
+    "agent/eval",
+    "ai/alignment",
+    "rsi/verifier"
+  ],
+  "product_insight": {
+    "highlight": "将模糊的'语音体验好'拆解为可对比的情商维度分数，企业选型时不再凭感觉试听，而是看数据决策——这是B2B语音AI市场走向成熟的关键基础设施。",
+    "opportunity": "产品经理可将Cekura类评测嵌入产品验收流程：不只测识别准确率，还测客服机器人的共情得分、情感安抚场景的应对质量，建立差异化竞争壁垒。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究跨文化情感语音评测框架：构建多语言、多文化的平行测试集，并探索用大模型做情感响应的细粒度归因分析（是语调问题还是措辞问题）。",
+    "wall": "情感智能本身缺乏统一定义与标注标准——不同文化对'共情语气'的理解差异巨大，现有基准可能偏向英语语境的表达习惯。"
+  },
+  "score": 78,
+  "short_label": "Cekura情商评测",
+  "signals": "Show HN 81 Points / 50 Comments，团队两年语音AI评测经验积累",
+  "slug": "cekura-voice-ai-emotional-intelligence-benchmark",
+  "sources": [
+    {
+      "name": "Show HN",
+      "title": "Show HN: Cekura – Benchmarking emotional intelligence in voice AI",
+      "url": "https://news.ycombinator.com/item?id=50840628"
+    }
+  ],
+  "stage": "proto",
+  "summary": "Cekura构建了专门衡量语音AI情感智能的基准测试体系，从语调共情、情绪识别到对话节奏控制多维度打分，让'声音好听'进化为'声音懂你'的可量化标准。",
+  "title": "Cekura: 给语音AI装上情商标尺，填补情感智能评测空白",
+  "track": "AI 语音与实时交互"
+}

@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 35,
+    "research": 72
+  },
+  "date": "2026-12-13",
+  "detail": {
+    "architecture_or_setup": "采用文本编码器将自然语言描述映射为潜在表示，通过扩散过程逐步去噪生成音频频谱图，再经声码器还原为波形。Flash版本可能采用了更高效的采样策略或更轻量的骨干网络来压缩延迟。",
+    "bottleneck_and_next": "当前生成音乐在时长、风格多样性与版权安全性上仍有局限。下一步需要解决长程结构一致性（超过30秒不跑调）、引入用户反馈的在线学习机制，以及建立训练数据的版权合规框架。",
+    "why_now": "音频扩散模型在2025-2026年快速成熟，推理效率的突破（如蒸馏、量化）让text-to-music从'等几分钟出结果'进化到近实时生成。同时短视频与播客市场对个性化配乐的需求爆发，供需两端同时到位。"
+  },
+  "generated_at": "2026-12-13T08:07:17+08:00",
+  "paper_tags": [
+    "ai/architecture",
+    "rsi/data",
+    "agent/harness"
+  ],
+  "product_insight": {
+    "highlight": "从'文本描述'到'可播放歌曲'一步到位，跳过了传统音乐制作中编曲、混音等中间环节，极大降低了内容创作门槛。",
+    "opportunity": "产品经理可探索场景化音乐生成——用户输入情绪、场景、时长即可获得配乐，嵌入短视频编辑、播客制作、游戏音效等工作流。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究将音乐理论结构编码为显式条件信号注入扩散模型，或采用分层生成策略先生成和弦骨架再填充细节，提升可控性与结构一致性。",
+    "wall": "文本指令到音乐结构的映射仍粗糙：复杂曲式（如奏鸣曲式）、多乐器编排的精确控制、以及歌词与旋律的对齐质量是主要瓶颈。"
+  },
+  "score": 84,
+  "short_label": "ACE音乐生成",
+  "signals": "Hugging Face Trending 431 Likes / 1,251 Downloads / Trending Score 380.0",
+  "slug": "ace-music-v1-flash-text-to-audio",
+  "sources": [
+    {
+      "name": "HF Models Trending",
+      "title": "HF Model · ACE-Music/ACE-Music-V1-Flash (text-to-audio)",
+      "url": "https://huggingface.co/ACE-Music/ACE-Music-V1-Flash"
+    }
+  ],
+  "stage": "early",
+  "summary": "ACE-Music-V1-Flash基于扩散架构实现文本到完整歌曲的端到端生成，Flash版本在保持旋律连贯性的同时将推理速度提升至实时交互级别，让音乐创作从专业工具走向人人可用。",
+  "title": "ACE-Music-V1-Flash: 文本直出音乐，Flash版本把生成延迟压到可用阈值",
+  "track": "AI 语音与实时交互"
+}

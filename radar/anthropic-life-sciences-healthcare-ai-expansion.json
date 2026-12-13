@@ -1,0 +1,48 @@
+{
+  "board": "challenges",
+  "coords": {
+    "maturity": 32,
+    "research": 80
+  },
+  "date": "2026-12-13",
+  "detail": {
+    "architecture_or_setup": "典型架构为「LLM推理核心 + 领域工具层」：模型负责假设生成与实验方案规划，通过函数调用对接分子动力学模拟器、基因组数据库和电子实验记录本，形成闭环迭代。Anthropic 的岗位扩张暗示其正构建内部生物领域评测集与专用微调管线。",
+    "bottleneck_and_next": "核心瓶颈在于从计算预测到湿实验验证的转化率极低，且监管路径不清晰；下一步需要建立「AI假设-自动化实验-数据反馈」的高频迭代基础设施，让模型在真实实验噪声中持续校准，同时行业需形成可复用的生物安全评测标准。",
+    "why_now": "2026年基础模型在长链推理与工具使用上达到可用阈值，使 LLM 首次能编排真实科学工作流而非仅做文本摘要；同时医疗AI融资环境回暖，Menlo Ventures 数据显示支出已超$3.7B，资本与人才同步涌入。"
+  },
+  "generated_at": "2026-12-13T08:05:17+08:00",
+  "paper_tags": [
+    "rsi/data",
+    "ai/reasoning",
+    "agent/harness"
+  ],
+  "product_insight": {
+    "highlight": "Anthropic 将 Claude 的长上下文推理与工具调用能力直接嵌入生物信息管线，从文献挖掘到分子假设生成形成端到端工作流，而非仅做问答式辅助。",
+    "opportunity": "产品经理可关注「模型即管线」范式：将 LLM 作为编排层串联实验设计、数据分析与假设验证，在临床试验文本自动化和靶点发现两个高价值环节切入。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "构建可验证的多模态生物推理基准——将湿实验结果作为 ground truth 反馈回路，训练模型在假设生成阶段就内嵌可证伪性判断，而非仅做文本层面的相关性推断。",
+    "wall": "生命科学数据高度碎片化且标注成本极高，蛋白质-药物相互作用的因果推理仍缺乏可靠基准；模型在真实实验闭环中的泛化能力远未验证。"
+  },
+  "score": 84,
+  "short_label": "生命科学AI拐点",
+  "signals": "Epoch AI 追踪 Anthropic 生命科学岗位数据；Menlo Ventures 2026 State of AI in Healthcare 报告披露医疗AI支出$3.7B（同比增2.5倍）",
+  "slug": "anthropic-life-sciences-healthcare-ai-expansion",
+  "sources": [
+    {
+      "name": "Epoch AI",
+      "title": "Anthropic’s life sciences job postings have grown 6× since March",
+      "url": "https://epoch.ai/data-insights/anthropic-life-sciences-hiring"
+    },
+    {
+      "name": "Menlo Ventures",
+      "title": "2026: The State of AI in Healthcare",
+      "url": "https://menlovc.com/perspective/2026-the-state-of-ai-in-healthcare"
+    }
+  ],
+  "stage": "early",
+  "summary": "Anthropic 生命科学岗位从2026年3月到12月增长超6倍并超越OpenAI；Menlo Ventures 数据显示医疗AI整体支出翻至$3.7B，超过法务与金融之和——基础模型公司正将通用推理能力注入药物发现与临床决策。",
+  "title": "Anthropic 生命科学岗位暴涨6倍，医疗AI支出翻倍至$3.7B——基础模型巨头与垂直应用同时押注",
+  "track": "AI 科研与生命科学"
+}
