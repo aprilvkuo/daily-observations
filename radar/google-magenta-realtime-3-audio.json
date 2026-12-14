@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 35,
+    "research": 82
+  },
+  "date": "2026-12-14",
+  "detail": {
+    "architecture_or_setup": "模型采用 audio-to-audio 架构，接收输入音频流并实时生成风格化输出。支持 text-to-audio 条件控制，可通过文本提示引导生成方向。TFLite 格式使其可部署到手机、树莓派等边缘设备。",
+    "bottleneck_and_next": "当前瓶颈在于端侧算力限制下的模型规模与音质天花板；下一步可通过知识蒸馏压缩模型、引入硬件感知神经架构搜索（HW-NAS），以及扩展多轨实时混音能力。",
+    "why_now": "音频生成模型（如 MusicGen 系列）的质量已接近可用水平，同时端侧推理框架（TFLite、ONNX Runtime）的优化使实时音频处理在消费级硬件上成为可能；Google DeepMind 将两者结合推出 Magenta Realtime 3。"
+  },
+  "generated_at": "2026-12-14T07:58:33+08:00",
+  "paper_tags": [
+    "ai/architecture",
+    "rsi/model"
+  ],
+  "product_insight": {
+    "highlight": "TFLite 格式意味着模型可跑在移动端和嵌入式设备，实时音频到音频的交互延迟极低，适合做现场演出工具或直播实时变声应用。",
+    "opportunity": "产品经理可切入音乐教育（实时伴奏风格切换）、播客后期（一键音色迁移）或游戏动态配乐等场景，利用端侧推理实现零延迟音频体验。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "探索流式 Transformer 与状态空间模型的混合架构以在有限算力下扩展上下文窗口，或引入分层生成策略让底层处理音色、上层控制曲式结构。",
+    "wall": "实时音频生成对推理延迟要求极高，模型容量受限导致长程音乐结构一致性和复杂和声编排能力不足；TFLite 量化后音质损失与伪影仍是核心挑战。"
+  },
+  "score": 87,
+  "short_label": "Magenta实时音频",
+  "signals": "Hugging Face Trending 榜，449 likes / 14969 downloads，trendingScore=267.0，pipeline_tag: audio-to-audio。",
+  "slug": "google-magenta-realtime-3-audio",
+  "sources": [
+    {
+      "name": "HF Models Trending",
+      "title": "HF Model · google/magenta-realtime-3 (audio-to-audio)",
+      "url": "https://huggingface.co/google/magenta-realtime-3"
+    }
+  ],
+  "stage": "early",
+  "summary": "Google DeepMind 的 audio-to-audio 实时模型，支持在消费级硬件上对音频流进行即时风格转换与生成，将音乐创作从离线渲染变为可交互的实时演奏体验，且已提供 TFLite 部署格式。",
+  "title": "Google Magenta Realtime 3: 端侧实时音频到音频生成，打开音乐创作新范式",
+  "track": "AI 语音与实时交互"
+}

@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 42,
+    "research": 71
+  },
+  "date": "2026-12-14",
+  "detail": {
+    "architecture_or_setup": "核心架构为 LLM Agent 接收自然语言指令后生成 HTML/CSS/JS 代码，再由内置渲染引擎将 HTML 逐帧截图并合成为 MP4。Studio App 提供可视化预览，降低非程序员的使用门槛。",
+    "bottleneck_and_next": "当前瓶颈在于复杂动画的时序控制和视频质量上限受限于浏览器渲染能力；下一步可引入 GPU 加速渲染、支持实时预览流，以及让 LLM 直接输出关键帧序列而非逐帧 HTML。",
+    "why_now": "Claude Code、Codex 等编程 Agent 的代码生成质量已足够可靠，能以 HTML/CSS 精确描述视觉布局；同时 HeyGen 自身在数字人视频领域的渲染基础设施成熟，两者结合催生了这一开源方案。"
+  },
+  "generated_at": "2026-12-14T08:00:33+08:00",
+  "paper_tags": [
+    "ai/reasoning",
+    "agent/harness"
+  ],
+  "product_insight": {
+    "highlight": "用 HTML/CSS/JS 作为视频中间表示层，让编程 Agent 天然具备视频创作能力，绕开了传统时间线编辑器的交互复杂度壁垒。",
+    "opportunity": "可切入电商短视频批量生成、教育课件动画化等场景，将 HTML-to-MP4 管线包装为垂直行业的模板化视频生产工具。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "在 HTML-to-MP4 管线中嵌入扩散模型做帧间插值与风格迁移，或训练多模态模型直接理解视频语义并生成结构化 HTML 指令。",
+    "wall": "HTML 中间表示对复杂运镜、粒子特效和物理模拟的表达力有限，且渲染帧间一致性依赖确定性规则而非生成模型。"
+  },
+  "score": 90,
+  "short_label": "HyperFrames视频编辑",
+  "signals": "GitHub Trending TypeScript 榜单日 +2731 stars，HeyGen 官方开源项目。",
+  "slug": "heygen-hyperframes-ai-video-editor",
+  "sources": [
+    {
+      "name": "GitHub Trending TS",
+      "title": "heygen-com/hyperframes: Open-source AI video editor: edit your own footage, or create and remake any video with Claude Code, Codex or the free Studio app. Write HTML, render MP4. By HeyGen.",
+      "url": "https://github.com/heygen-com/hyperframes"
+    }
+  ],
+  "stage": "early",
+  "summary": "将 LLM 代码生成能力与视频渲染管线打通，用户通过 Claude Code/Codex 等编程 Agent 以 HTML 描述视频帧，直接输出可播放的 MP4 文件，把视频剪辑从时间线拖拽变成自然语言驱动的创意流程。",
+  "title": "HeyGen HyperFrames: 用代码写 HTML 渲染 MP4，开源 AI 视频编辑器",
+  "track": "AI 图像与视频创作"
+}

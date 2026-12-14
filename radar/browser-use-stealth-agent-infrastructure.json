@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 68,
+    "research": 55
+  },
+  "date": "2026-12-14",
+  "detail": {
+    "architecture_or_setup": "底层基于 Playwright/Puppeteer 等浏览器自动化框架，在上层叠加隐身层——包括指纹随机化、行为模式模拟、TLS 层面的伪装等。提供 Python API 供上层 Agent 调用，与 LangChain/CrewAI 等 Agent 框架兼容。",
+    "bottleneck_and_next": "当前瓶颈在于反检测是持续性军备竞赛，维护成本高；下一步可探索分布式隐身策略池、基于强化学习的自适应反检测，以及推动建立更公正的 Agent-Web 交互标准协议替代对抗性博弈。",
+    "why_now": "LLM Agent（Claude、GPT-4o 等）的网页操控能力已接近可用，但大量生产网站部署了 Cloudflare、PerimeterX 等反bot系统，Agent 在真实环境中的成功率远低于演示环境；browser-use 正是为填补这一落地鸿沟而生。"
+  },
+  "generated_at": "2026-12-14T07:54:33+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "agent/eval"
+  ],
+  "product_insight": {
+    "highlight": "将浏览器自动化的核心痛点从'能否操控网页'升级为'能否不被识别为机器人'，这一层反检测能力是 Agent 从实验室走向生产环境的真正卡点。",
+    "opportunity": "产品经理可基于此基建构建需要登录态的端到端自动化服务——如跨平台价格监控、社交媒体运营 Agent、企业级 RPA 替代方案，隐身能力直接决定这些产品的可用率。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究将人类浏览行为的时序特征建模为可微分的对抗样本，训练能自适应不同检测系统的通用隐身策略；或探索基于因果推断的行为模拟方法，从根本上缩小 Agent 与真人的行为分布差异。",
+    "wall": "反检测本质是攻防博弈，网站端的 bot 检测模型持续迭代（行为分析、TLS 指纹、Canvas 指纹），静态的隐身策略会快速失效；同时评测基准本身也存在被过拟合的风险。"
+  },
+  "score": 89,
+  "short_label": "browser-use隐身Agent",
+  "signals": "GitHub 123392 stars / 13826 forks，Stealth Bench V2 评测中 7 个方案里排名第 1，通过率 90.5%。",
+  "slug": "browser-use-stealth-agent-infrastructure",
+  "sources": [
+    {
+      "name": "GitHub Search (Browser & GUI Agents)",
+      "title": "browser-use/browser-use: Stealth browser infrastructure for AI agents. 90.5% through bot walls on Stealth Bench V2, #1 of 7.",
+      "url": "https://github.com/browser-use/browser-use"
+    }
+  ],
+  "stage": "scale",
+  "summary": "为 AI Agent 提供专为自动化设计的隐身浏览器基础设施，在 Stealth Bench V2 上以 90.5% 的机器人墙通过率排名第一，让 LLM Agent 能像真实用户一样操控网页完成复杂任务而不被反爬机制拦截。",
+  "title": "browser-use: 12万星浏览器 Agent 基建，Stealth Bench 反检测通过率 90.5%",
+  "track": "浏览器与终端 Agent"
+}

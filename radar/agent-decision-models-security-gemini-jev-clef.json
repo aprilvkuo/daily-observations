@@ -1,0 +1,43 @@
+{
+  "board": "challenges",
+  "coords": {
+    "maturity": 30,
+    "research": 74
+  },
+  "date": "2026-12-14",
+  "detail": {
+    "architecture_or_setup": "评测架构: 在Agent执行流中插入独立决策模型, 对每次工具调用做'放行/拦截'判定。Gemini表现最优但Jev漏判率高、Clef成本翻倍, 说明当前没有兼顾安全与效率的通用方案。",
+    "bottleneck_and_next": "瓶颈在于攻击手法演化快于防御模型迭代, 且误拦合法操作的代价极高。下一步需要构建对抗性评测基准, 并探索轻量级专用安全模型替代通用大模型做决策层, 将成本压到可规模部署的水平。",
+    "why_now": "Agent大规模接入工具链后, prompt injection和tool-call hijacking成为真实攻击面。决策模型作为独立安全层的需求从理论变为刚需, 但现有方案在精度与成本间严重失衡, 催生新品类窗口。"
+  },
+  "generated_at": "2026-12-14T07:56:33+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/alignment",
+    "agent/eval"
+  ],
+  "product_insight": {
+    "highlight": "Agent自主调用工具时, 一个独立决策层充当'安全阀'——既不能误拦合法操作也不能放行恶意注入, 这是Agent从Demo走向生产的关键卡位。",
+    "opportunity": "产品经理可为企业Agent平台嵌入可插拔的安全决策中间件, 按拦截精度与延迟收费, 打造Agent时代的WAF品类。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "可探索将决策层与Agent执行轨迹联合建模, 用因果推断区分'合法多步操作'与'被劫持的多步操作', 而非仅做单轮分类。",
+    "wall": "核心卡点在于: 决策模型需同时理解工具调用语义上下文与安全意图, Jev漏判说明当前模型对间接注入和链式劫持的识别能力严重不足。"
+  },
+  "score": 82,
+  "short_label": "Agent安全决策层",
+  "signals": "Latent Space专题评测文章, 覆盖Gemini/Jev/Clef三款决策模型在工具调用劫持场景下的拦截表现与成本对比。",
+  "slug": "agent-decision-models-security-gemini-jev-clef",
+  "sources": [
+    {
+      "name": "Latent Space",
+      "title": "Decision Models for Security: Gemini Leads, Jev Is Leaky and Clef Costs Double",
+      "url": "https://latent.space/p/decision-models-security"
+    }
+  ],
+  "stage": "proto",
+  "summary": "当AI Agent被劫持执行工具调用时谁来拦截? Latent Space对Gemini、Jev、Clef三款决策模型做安全攻防实测, 结果揭示Agent安全层既是刚需也远未成熟。",
+  "title": "Agent安全决策模型实测: Gemini领先, Jev漏判严重, Clef成本翻倍",
+  "track": "关键能力与评测拐点"
+}

@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 28,
+    "research": 79
+  },
+  "date": "2026-12-14",
+  "detail": {
+    "architecture_or_setup": "系统接收论文文本或方法描述，由 LLM 理解学术概念后生成对应的绘图代码（可能基于 Matplotlib、TikZ 或 SVG），再渲染为出版级矢量图。支持从论文上下文中自动提取需要可视化的关键信息。",
+    "bottleneck_and_next": "当前瓶颈在于复杂实验结果图表（如多组对比的统计图）的自动化程度仍有限；下一步可接入结构化数据输入直接生成数据驱动的图表，并建立学术插图质量的自动评测基准。",
+    "why_now": "多模态 LLM（GPT-4o、Claude 3.5 等）的代码生成能力已能输出复杂的 TikZ/Matplotlib/SVG 代码，同时学术界对可复现、高质量图表的需求随开放科学运动持续增长，供需两端同时成熟。"
+  },
+  "generated_at": "2026-12-14T07:56:33+08:00",
+  "paper_tags": [
+    "ai/reasoning",
+    "rsi/data"
+  ],
+  "product_insight": {
+    "highlight": "精准切入学术写作中最耗时的插图环节，将 LLM 从文本生成扩展到视觉表达，且输出为可编辑的矢量格式而非位图，契合科研场景的专业需求。",
+    "opportunity": "可延伸为论文全流程可视化工具（从摘要到方法到结果的全套图表），或嵌入 Overleaf/LaTeX 工作流做实时插图建议，服务全球数千万科研工作者。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "构建学科专属的视觉知识图谱约束生成过程，或设计人机协作的迭代修正机制——模型生成初稿后由领域专家标注反馈，通过 RLHF 持续优化各学科的制图规范对齐。",
+    "wall": "学术插图的准确性要求极高，LLM 生成的示意图可能存在概念错误或不规范标注；不同学科的可视化惯例差异大，通用模型难以覆盖所有领域的专业制图标准。"
+  },
+  "score": 85,
+  "short_label": "PaperBanana学术图",
+  "signals": "GitHub 8043 stars / 605 forks，Python 项目，来自北京大学团队（dwzhu-pku）。",
+  "slug": "paperbanana-academic-illustration",
+  "sources": [
+    {
+      "name": "GitHub Search (AI Science & Bio)",
+      "title": "dwzhu-pku/PaperBanana: PaperBanana: Automating Academic Illustration For AI Scientists",
+      "url": "https://github.com/dwzhu-pku/PaperBanana"
+    }
+  ],
+  "stage": "proto",
+  "summary": "将多模态 LLM 的图表理解与代码生成能力结合，自动从论文内容生成符合学术出版标准的矢量插图，把研究者手动绘制架构图、流程图的时间成本压缩到分钟级。",
+  "title": "PaperBanana: 为 AI 科学家自动化论文插图，学术可视化进入 Agent 时代",
+  "track": "AI 科研与生命科学"
+}
