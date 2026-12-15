@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 25,
+    "research": 75
+  },
+  "date": "2026-12-15",
+  "detail": {
+    "architecture_or_setup": "该指南覆盖感知（视觉/触觉）、决策（VLA/规划）、控制（运动/灵巧手）全栈，按技术成熟度分层组织，同时收录开源数据集、仿真环境与基准测试资源，形成具身智能领域的知识中枢。",
+    "bottleneck_and_next": "当前瓶颈是具身智能硬件成本高、数据稀缺导致算法迭代慢；下一步需关注低成本硬件平台普及、合成数据生成质量提升，以及VLA模型在多任务泛化上的突破。",
+    "why_now": "大语言模型的成功正在向具身领域外溢，VLA（Vision-Language-Action）模型、机器人基础模型等方向密集突破；但领域缺乏系统性梳理，社区急需一份全景式技术指南来凝聚方向共识。"
+  },
+  "generated_at": "2026-12-15T07:50:43+08:00",
+  "paper_tags": [
+    "embodied/vla",
+    "embodied/world-model"
+  ],
+  "product_insight": {
+    "highlight": "在具身智能技术路线高度分散的当下，一份结构化指南本身就是产品——它降低了跨学科团队进入门槛，加速了从学术论文到工程原型的转化效率。",
+    "opportunity": "产品经理可围绕VLA模型部署、仿真-真实迁移等高频痛点构建模块化中间件产品，或基于此指南框架开发具身智能能力评估与选型工具。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "构建跨形态、跨任务的标准化具身智能评测框架，同时探索利用视频基础模型作为通用世界模型替代昂贵真实数据采集的可行性。",
+    "wall": "具身智能缺乏统一基准测试，不同团队的VLA模型、世界模型难以横向比较；仿真到真实的迁移鸿沟仍是核心瓶颈，灵巧操作的数据采集成本极高。"
+  },
+  "score": 78,
+  "short_label": "具身智能指南",
+  "signals": "GitHub 17228星、1108次fork，具身智能社区核心参考资源",
+  "slug": "embodied-ai-lumina-guide",
+  "sources": [
+    {
+      "name": "GitHub Search (Embodied & Robotics AI)",
+      "title": "TianxingChen/Embodied-AI-Guide: [Lumina具身智能社区] 具身智能技术指南 Embodied-AI-Guide",
+      "url": "https://github.com/TianxingChen/Embodied-AI-Guide"
+    }
+  ],
+  "stage": "proto",
+  "summary": "Lumina具身智能社区发布的系统性技术指南在GitHub获得17228星，梳理了从VLA模型、世界模型到机器人控制的全栈技术路线，为具身智能这一碎片化领域提供急需的知识图谱与方向共识。",
+  "title": "Lumina社区Embodied-AI-Guide: 17000星具身智能技术全景图加速领域共识形成",
+  "track": "具身智能与硬件 AI"
+}

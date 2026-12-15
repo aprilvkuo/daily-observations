@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 52,
+    "research": 48
+  },
+  "date": "2026-12-15",
+  "detail": {
+    "architecture_or_setup": "底层通过Chrome DevTools Protocol控制真实浏览器会话，中间层170+适配器将网站交互封装为语义化CLI命令，上层暴露标准接口供任意AI Agent通过MCP或直接调用完成网页任务。",
+    "bottleneck_and_next": "核心瓶颈是适配器的维护成本与泛化能力不足；下一步可融合视觉模型实现自适应页面解析，或引入Agent自我修复机制在适配器失效时自动回退到通用操控模式。",
+    "why_now": "AI编程助手（Claude Code、Cursor）已具备强大的工具调用能力，但缺乏可靠的浏览器操控层；同时网站自动化需求从简单爬虫演进为需要登录态的复杂工作流，OpenCLI恰好填补了这一空白。"
+  },
+  "generated_at": "2026-12-15T07:54:43+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "将浏览器操控抽象为CLI命令范式，AI Agent无需视觉理解即可通过结构化命令操控复杂网页，大幅降低Computer-Use Agent的实现门槛与出错率。",
+    "opportunity": "产品经理可针对高频企业SaaS场景（CRM、ERP、内部系统）开发专用适配器，构建面向特定行业的浏览器自动化Agent产品。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "用视觉-语言模型实时解析页面DOM与截图生成操作序列，实现零适配器的泛化网页操控能力，同时保持CLI接口的确定性输出优势。",
+    "wall": "170+适配器依赖手工维护，网站UI频繁变更导致适配失效；通用浏览器原语对动态渲染、复杂交互（拖拽、多步表单）的覆盖仍不完整。"
+  },
+  "score": 84,
+  "short_label": "浏览器Agent CLI",
+  "signals": "GitHub 33461星、3270次fork，JavaScript生态活跃项目",
+  "slug": "opencli-browser-agent-cli",
+  "sources": [
+    {
+      "name": "GitHub Search (Browser & GUI Agents)",
+      "title": "jackwener/OpenCLI: Make Any Website your CLI & automate your logged-in Chrome for AI agents (Claude Code, Cursor, MCP). 170+ built-in site adapters + general browser primitives.",
+      "url": "https://github.com/jackwener/OpenCLI"
+    }
+  ],
+  "stage": "early",
+  "summary": "OpenCLI通过170多个内置站点适配器和通用浏览器原语，将任何已登录网站转化为AI Agent可调用的CLI命令，让Claude Code、Cursor等编程助手直接操控真实网页完成自动化任务。",
+  "title": "OpenCLI: 170+站点适配器让AI Agent把任意网站变成命令行接口",
+  "track": "浏览器与终端 Agent"
+}

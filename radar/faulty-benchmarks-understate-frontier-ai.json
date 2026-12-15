@@ -1,0 +1,43 @@
+{
+  "board": "challenges",
+  "coords": {
+    "maturity": 22,
+    "research": 74
+  },
+  "date": "2026-12-15",
+  "detail": {
+    "architecture_or_setup": "Epoch AI 对比了基于不同质量基准构建的能力指数（ECI），发现使用低质量数据时评分为168而高质量数据下为172。核心方法论是量化'评测噪声对能力曲线拟合的扭曲程度'，揭示当前行业评测体系的系统性盲区。",
+    "bottleneck_and_next": "瓶颈在于：如何在不依赖人工标注的前提下持续生成高区分度评测？下一步方向包括自动化红队测试、跨模态能力对齐评估、以及建立'评测的评测'元基准体系来校准整个生态的认知偏差。",
+    "why_now": "前沿模型迭代速度已快到评测周期跟不上能力变化；同时数据污染问题日益严重，传统静态基准的区分度持续衰减。Epoch AI 的数据表明，仅因评测质量问题就丢失了约三个月等效进展的信号，这对投资和产品决策的影响已经不可忽视。"
+  },
+  "generated_at": "2026-12-15T07:52:43+08:00",
+  "paper_tags": [
+    "agent/eval",
+    "rsi/verifier",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "当评测本身存在系统性偏差时，所有依赖基准分数做产品决策的团队都在盲人摸象。真实能力被低估意味着某些看似'不可用'的场景其实已可落地。",
+    "opportunity": "产品经理应建立独立于公开基准的内部评测体系，用真实用户任务而非标准测试集衡量模型可用性，避免因评测失真而错过已成熟的应用窗口。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "构建动态对抗式评测框架——让模型生成新测试用例并互相博弈验证，同时引入过程性评估（推理链质量）替代纯结果打分，逼近真实能力上界。",
+    "wall": "核心卡点在于高质量、抗污染、区分度强的评测数据集极度稀缺；现有基准要么被训练数据污染，要么粒度太粗无法捕捉能力跃迁。"
+  },
+  "score": 82,
+  "short_label": "评测失真拐点",
+  "signals": "Epoch AI 于2026年12月发布分析，指出基于naive ECI指数的评分差异（168 vs 172）",
+  "slug": "faulty-benchmarks-understate-frontier-ai",
+  "sources": [
+    {
+      "name": "Epoch AI",
+      "title": "Faulty benchmarking could understate frontier AI progress",
+      "url": "https://epoch.ai/data-insights/naive-eci-frontier"
+    }
+  ],
+  "stage": "proto",
+  "summary": "用低质量基准数据构建的AI能力指数，将当前最强模型评分压低约三个等效月份的前沿进度。评测基础设施本身成了瓶颈——我们可能系统性误判了AI的真实天花板。",
+  "title": "Epoch AI: 低质量基准测试正在低估前沿AI约三个月真实进展",
+  "track": "关键能力与评测拐点"
+}

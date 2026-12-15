@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 32,
+    "research": 58
+  },
+  "date": "2026-12-15",
+  "detail": {
+    "architecture_or_setup": "核心架构为MCP Server封装94个Blender操作技能（几何体生成、材质分配、骨骼绑定等），AI编程助手通过标准tool_use接口按语义意图选择并串联技能，实现从自然语言描述到引擎可用资产的端到端输出。",
+    "bottleneck_and_next": "当前瓶颈在于复杂拓扑与有机建模仍需人工介入；下一步可引入扩散模型生成基础网格再由LLM精修参数，或让Agent通过渲染截图进行视觉迭代优化。",
+    "why_now": "MCP协议成为AI工具调用的事实标准，Claude Code、Cursor等编程助手已原生支持外部工具接入；同时3D游戏与数字内容产业对自动化建模需求激增，两者交汇催生了这一管线方案。"
+  },
+  "generated_at": "2026-12-15T07:56:43+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "将Blender复杂操作拆解为94个可组合的AI技能单元，通过MCP标准协议让任意支持工具调用的LLM都能操控专业3D软件，实现对话式建模。",
+    "opportunity": "产品经理可沿此路径将任何专业创意工具（CAD、DAW、视频编辑）拆解为MCP技能集，构建垂直领域的AI驱动创作工作流。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "训练多模态模型直接理解3D场景图与渲染结果，实现视觉反馈闭环驱动的自主建模决策，减少对手工技能库的依赖。",
+    "wall": "3D场景的语义理解仍依赖大量手工规则映射，LLM对空间关系、材质物理属性的推理能力有限，复杂场景下技能组合容易出错。"
+  },
+  "score": 86,
+  "short_label": "Blender MCP技能",
+  "signals": "GitHub Trending日增328星，TypeScript生态热门项目",
+  "slug": "blender-mcp-skills-pipeline",
+  "sources": [
+    {
+      "name": "GitHub Trending TS",
+      "title": "arjun988/blender-skills: 94 specialist Blender skills for Cursor, Claude Code, Kiro & Codex -> MCP-powered production pipeline from blockout to engine export.",
+      "url": "https://github.com/arjun988/blender-skills"
+    }
+  ],
+  "stage": "proto",
+  "summary": "94项专家级Blender技能通过MCP协议接入Cursor、Claude Code等AI编程工具，让开发者用自然语言驱动从白盒搭建到引擎导出的完整3D生产管线，彻底改变传统手工建模流程。",
+  "title": "blender-skills: MCP协议打通AI编程助手与Blender全流程管线",
+  "track": "Coding 与软件工程"
+}

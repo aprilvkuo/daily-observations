@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 22,
+    "research": 88
+  },
+  "date": "2026-12-15",
+  "detail": {
+    "architecture_or_setup": "研究通过对比分析不同热稳定性蛋白在基础模型隐空间中的表示模式，识别与热稳定性相关的结构-序列交互特征，并评估这些特征与其他蛋白质属性（如功能性、免疫原性）的纠缠程度。",
+    "bottleneck_and_next": "当前瓶颈是隐空间中概念的线性可分性假设可能不适用于复杂蛋白特性；下一步可探索非线性解耦方法，或设计受控实验验证提取规则的实际指导价值。",
+    "why_now": "ESM、ProGen等蛋白质基础模型已能生成稳定蛋白但缺乏可解释性，同时可解释AI方法（稀疏自编码器、概念瓶颈模型）日趋成熟，两者结合使得从黑盒模型中解码设计规则成为可能。"
+  },
+  "generated_at": "2026-12-15T07:52:43+08:00",
+  "paper_tags": [
+    "ai/reasoning",
+    "rsi/verifier"
+  ],
+  "product_insight": {
+    "highlight": "证明现有蛋白质基础模型已隐式编码了热稳定性设计规则，意味着不需要从头训练即可获得稳定蛋白，大幅降低AI制药中蛋白质工程化环节的数据与算力门槛。",
+    "opportunity": "产品经理可构建基于预训练蛋白模型的隐空间探针工具，让药物研发人员通过可视化界面探索、提取和组合特定稳定性特征用于抗体优化。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "开发针对特定生物物理概念的稀疏自编码器或概念激活向量方法，从大规模蛋白基础模型中精确提取可解释的热稳定性特征，并反向指导生成式蛋白质设计。",
+    "wall": "热稳定化交互与其他蛋白质概念在隐表示中高度纠缠，当前缺乏有效的解耦方法；不同基础模型学到的表征结构差异大，规则难以跨模型迁移验证。"
+  },
+  "score": 80,
+  "short_label": "蛋白ML可解释性",
+  "signals": "bioRxiv预印本发表，蛋白质设计领域前沿研究",
+  "slug": "protein-thermostability-interpretable-ml",
+  "sources": [
+    {
+      "name": "bioRxiv Bioinformatics",
+      "title": "Interpretable determinants of protein thermostability in protein design and foundation models",
+      "url": "https://www.biorxiv.org/content/10.64898/2026.12.11.773404v1?rss=1"
+    }
+  ],
+  "stage": "proto",
+  "summary": "研究发现蛋白质机器学习基础模型已在隐表示中学会了热稳定化的结构与序列交互规则，但这类关键概念与其他无关属性纠缠混合难以直接解读，为可解释AI驱动蛋白质设计开辟新路径。",
+  "title": "蛋白质热稳定性可解释研究: 从基础模型隐空间解码设计规则",
+  "track": "AI 科研与生命科学"
+}
