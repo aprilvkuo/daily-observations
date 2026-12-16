@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 58,
+    "research": 72
+  },
+  "date": "2026-12-16",
+  "detail": {
+    "architecture_or_setup": "Gemini Mac 版在本地运行视觉感知模块截屏理解界面状态，由云端大模型规划操作序列后下发点击/输入指令。后台模式通过虚拟显示或独立进程隔离实现不抢焦点，集成 Apple Mail 与文件系统扩展了操控边界。",
+    "bottleneck_and_next": "当前瓶颈在于复杂多步骤任务的容错率仍不够高，误操作回滚机制粗糙。下一步需要更强的视觉-动作对齐模型、操作前预演(simulation)能力，以及用户意图的持续追踪以防止长任务偏离目标。",
+    "why_now": "多模态大模型的 GUI 理解能力在 2025-2026 年跨过可用性门槛，Google 将 Computer Use 从实验功能推向免费开放，标志着桌面 Agent 进入大众化拐点。同时 OpenAI Skydive 的发布形成竞争压力，双方都在抢占'操作系统级 AI 入口'。"
+  },
+  "generated_at": "2026-12-16T07:52:00+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "后台执行模式让 AI 操控桌面时不再抢占用户焦点，用户可同时处理其他任务，从根本上解决了 Computer-Use Agent 的独占屏幕痛点。",
+    "opportunity": "产品经理可围绕'后台 Agent + 前台协作'设计通知流、审批节点与异常回退机制，切入企业办公自动化和批量表单处理场景。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究多 Agent 并发操控桌面时的操作锁机制与视觉状态同步协议，或引入轻量级世界模型预测 UI 变化以降低实时截图依赖。",
+    "wall": "后台操控需要精确的 GUI 状态感知与操作冲突仲裁，当多个 Agent 同时操作不同应用时，界面焦点争夺和状态一致性仍是未解难题。"
+  },
+  "score": 90,
+  "short_label": "Computer-Use后台化",
+  "signals": "The Decoder 报道；与 OpenAI Skydive 前后脚发布，形成桌面 Agent 竞争态势",
+  "slug": "google-computer-use-background-mac",
+  "sources": [
+    {
+      "name": "The Decoder",
+      "title": "Google opens background Computer Use to free Gemini Mac users",
+      "url": "https://the-decoder.com/google-opens-background-computer-use-to-free-gemini-mac-users"
+    }
+  ],
+  "stage": "early",
+  "summary": "Google 将 Gemini 的 Computer Use 能力开放至免费 Mac 用户，AI 可在后台自主填写网页表单、编辑照片，同时释放用户的屏幕与鼠标控制权，实现真正的并行人机协作。",
+  "title": "Google Computer Use 开放后台操控，Gemini Mac 用户免费解锁桌面 Agent",
+  "track": "浏览器与终端 Agent"
+}

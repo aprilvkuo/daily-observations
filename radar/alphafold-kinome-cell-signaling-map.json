@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 72,
+    "research": 88
+  },
+  "date": "2026-12-16",
+  "detail": {
+    "architecture_or_setup": "Kinome 项目将 AlphaFold 的结构预测应用于全激酶组成员，通过3D结构比对识别功能等价的结合口袋与催化域构型，再结合系统发育信息跨六个物种构建保守的信号传导网络拓扑图。",
+    "bottleneck_and_next": "当前图谱仍基于静态结构推断，缺乏对信号强度、时序和细胞类型特异性的建模。下一步需要整合单细胞组学数据验证预测连接，并开发可交互的通路探索工具让实验生物学家能直接查询特定激酶对的3D互作模式。",
+    "why_now": "AlphaFold 系列经过多代迭代已在单蛋白结构预测上达到实验级精度，积累的结构数据库规模与质量使得跨蛋白、跨物种的系统级分析成为可能。DeepMind 选择激酶组作为切入点，因为它是细胞信号传导的核心枢纽且结构多样性丰富。"
+  },
+  "generated_at": "2026-12-16T07:50:00+08:00",
+  "paper_tags": [
+    "rsi/data",
+    "rsi/model"
+  ],
+  "product_insight": {
+    "highlight": "从预测单个蛋白结构跃迁到绘制全细胞信号通路图谱，AI 正在成为系统生物学的核心发现引擎而非辅助工具，直接输出可验证的生物学假说。",
+    "opportunity": "药物研发团队可将 Kinome 图谱作为靶点发现的起点层，快速定位跨物种保守的信号节点；AI 制药平台可集成结构-功能映射数据构建虚拟筛选管线。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "将 AlphaFold 与分子动力学模拟或扩散模型结合，预测激酶在不同激活状态下的构象集合；或训练跨物种迁移模型，用模式生物数据推断人类信号网络的药物敏感性差异。",
+    "wall": "静态结构到动态信号传导的跨越仍是核心卡点——激酶-底物相互作用的时间维度、磷酸化状态变化及细胞环境依赖性等动态信息难以仅从结构预测中获得。"
+  },
+  "score": 89,
+  "short_label": "AF-Kinome信号图",
+  "signals": "Google DeepMind 官方博客发布；AlphaFold 系列在科研领域持续扩展应用边界",
+  "slug": "alphafold-kinome-cell-signaling-map",
+  "sources": [
+    {
+      "name": "Google DeepMind Blog",
+      "title": "AlphaFold Kinome: Mapping the internal wiring of the cell",
+      "url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell"
+    }
+  ],
+  "stage": "scale",
+  "summary": "Google DeepMind 将 AlphaFold 的蛋白质结构预测能力从单蛋白扩展到激酶组全谱，利用3D结构信息跨六个物种系统绘制细胞内信号传导网络，揭示传统序列方法无法捕捉的功能连接。",
+  "title": "AlphaFold Kinome：用蛋白质3D结构绘制六个物种的细胞信号通路图谱",
+  "track": "AI 科研与生命科学"
+}

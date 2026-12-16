@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 42,
+    "research": 80
+  },
+  "date": "2026-12-16",
+  "detail": {
+    "architecture_or_setup": "TARSBOT 的方案 likely 采用视觉-语言-动作模型作为高层规划器，结合力控与触觉反馈实现精细操作。产线部署需要任务编排层处理多工位协调，以及异常检测模块在偏差发生时触发安全停机或人工介入。",
+    "bottleneck_and_next": "核心瓶颈是工业场景的安全性与一致性要求远高于演示环境——99%成功率不够，需要99.9%以上。下一步需要在模型层面引入形式化验证与运行时监控，在产品层面建立'机器人运维'岗位与工具链。",
+    "why_now": "大模型驱动的机器人基础策略(VLA)在2025-2026年快速成熟，硬件成本下降使工业级部署经济可行。同时制造业面临劳动力短缺压力，对柔性自动化的需求从'可选'变为'刚需'，催生了具身智能的工业化拐点。"
+  },
+  "generated_at": "2026-12-16T07:48:00+08:00",
+  "paper_tags": [
+    "embodied/vla",
+    "embodied/control"
+  ],
+  "product_insight": {
+    "highlight": "将具身 AI 的价值锚点从'令人惊叹的演示'重新定义为'产线上的可靠运行'，这一叙事转变意味着行业开始用 ROI 和 MTBF 而非视频播放量来衡量进展。",
+    "opportunity": "工业场景产品经理可聚焦'人机协作工位'设计——不是替代工人而是让机器人处理重复性高、精度要求高的工序段，以渐进式部署降低工厂导入风险。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "构建工业场景专用的高保真仿真器与域随机化策略，或研究基于少量现场数据的快速适配方法(few-shot adaptation)，使 VLA 模型能在部署后数小时内学会新工位的操作技能。",
+    "wall": "工厂环境的非结构化程度远超实验室：光照变化、工件公差波动、传送带速度差异等因素导致 sim-to-real gap 在工业场景中急剧放大，策略泛化能力不足。"
+  },
+  "score": 87,
+  "short_label": "TARSBOT工厂化",
+  "signals": "IEEE Spectrum Robotics 专题报道；具身智能赛道热度持续上升",
+  "slug": "tarsbot-embodied-ai-factory",
+  "sources": [
+    {
+      "name": "IEEE Spectrum Robotics",
+      "title": "How TARSBOT Is Moving Embodied AI From Demonstrations to Factory Floors",
+      "url": "https://spectrum.ieee.org/tarsbot-embodied-ai-factory-robots"
+    }
+  ],
+  "stage": "early",
+  "summary": "当行业还在惊叹人形机器人舞台表演时，TARSBOT 将具身 AI 的战场转向真实生产线——让机器人在连续、非结构化的工业环境中稳定执行任务，验证从 Demo 到 Deployment 的关键跨越。",
+  "title": "TARSBOT 推动具身智能从舞台演示走向真实工厂产线落地",
+  "track": "具身智能与硬件 AI"
+}

@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 28,
+    "research": 52
+  },
+  "date": "2026-12-16",
+  "detail": {
+    "architecture_or_setup": "用户粘贴平台链接后，系统先通过视频下载与多模态分析提取内容结构(脚本节拍、镜头语言、音频节奏)，再由选定的 AI Agent 基于200+模板库生成适配新主题的翻拍方案，输出为可编辑的项目文件。",
+    "bottleneck_and_next": "当前瓶颈在于'爆款要素'的归因仍不准确——是内容本身还是发布时间/算法推荐带来的病毒传播难以区分。下一步需要建立内容效果预测模型，让系统不仅模仿结构还能优化传播潜力。",
+    "why_now": "多模态视频理解模型能力在2025-2026年快速提升，使得自动分析短视频的叙事结构与视觉语法成为可能。同时 AI Agent 框架的成熟让'拆解-规划-生成'的多步骤创作流程可以端到端自动化运行。"
+  },
+  "generated_at": "2026-12-16T08:41:00+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "不是从零生成内容，而是将'爆款结构'提取为可复用的创作模板——AI 做的是创意逆向工程而非原创生成，大幅降低了内容创作者的冷启动门槛。",
+    "opportunity": "营销团队可将此模式产品化为'竞品爆款分析-本地化翻拍'工作流；MCN 机构可构建内部模板库让初级编辑快速产出达到及格线的内容变体。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "训练专门的内容结构理解模型，将视频分解为叙事节拍、视觉语法与音频节奏的多层表示；研究跨文化/跨平台的创意迁移算法，使同一结构在不同语境下保持传播力。",
+    "wall": "视频内容的'创意结构'远比文本复杂——节奏、转场、情绪曲线、视觉钩子的时序组合难以被当前多模态模型精确解构，更不用说自动迁移到新主题。"
+  },
+  "score": 82,
+  "short_label": "Popost爆款再造",
+  "signals": "GitHub 1134 stars / 156 forks；支持本地免费运行，集成多种主流 AI Agent",
+  "slug": "popost-ai-viral-content-remake",
+  "sources": [
+    {
+      "name": "GitHub Search",
+      "title": "PopostAI/popost: Remake viral videos and image posts with AI agents. Turn links from 10+ platforms, including TikTok, Instagram, and YouTube, into editable projects. 200+ templates and support for 20+ agents including Codex and Claude Code.",
+      "url": "https://github.com/PopostAI/popost"
+    }
+  ],
+  "stage": "proto",
+  "summary": "Popost 将 TikTok、Instagram、YouTube 等平台的爆款内容链接输入后，由 AI Agent 自动拆解其创意结构并生成可编辑的翻拍项目，内置200+模板与 Codex/Claude Code 等20余种 Agent 支持。",
+  "title": "Popost：用 AI Agent 将爆款短视频一键转化为可编辑的二次创作项目",
+  "track": "AI 图像与视频创作"
+}
