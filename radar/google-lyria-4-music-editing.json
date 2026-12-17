@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 52,
+    "research": 75
+  },
+  "date": "2026-12-17",
+  "detail": {
+    "architecture_or_setup": "Lyria 4 支持上传用户录音作为条件输入，通过文本提示对指定段落或 stem 进行条件生成与替换，而非重新渲染整首曲目，架构上实现了生成与编辑的解耦。",
+    "bottleneck_and_next": "当前完整编辑能力尚未全面开放；下一步需解决实时协作编辑延迟、多用户风格一致性保持，以及版权合规的内容溯源机制。",
+    "why_now": "音频扩散模型在 2025-2026 年达到高保真实时生成水平，结合分轨分离技术(如 Demucs)的成熟，使得段落级精修编辑在技术上首次可行；Google 的平台分发能力加速了落地。"
+  },
+  "generated_at": "2026-12-17T08:38:31+08:00",
+  "paper_tags": [
+    "ai/architecture",
+    "rsi/model"
+  ],
+  "product_insight": {
+    "highlight": "段落级与分轨级文本编辑能力让非专业用户也能像操作文档一样修改音乐，用户上传一段哼唱或riff即可扩展为完整编曲，创作门槛从乐器技能降至自然语言描述。",
+    "opportunity": "音乐教育、短视频配乐、游戏动态音效等场景可接入段落编辑 API，实现用户实时调整情绪段落的交互式音乐生成产品，区别于市面上一键出曲的粗放方案。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "引入层次化潜在变量将歌曲分解为乐句-小节-音符三级表征，使文本编辑信号仅作用于目标层级而不扰动全局结构，同时探索基于音乐理论的约束解码提升和声合理性。",
+    "wall": "局部编辑需保持全局音乐一致性(和声走向、节奏连贯)，当前扩散模型在长序列音频的段落间过渡平滑度上仍有瑕疵，且缺乏音乐结构感知的位置编码。"
+  },
+  "score": 86,
+  "short_label": "Lyria音乐编辑",
+  "signals": "The Decoder 报道，Google DeepMind 官方发布，正在向多项 Google 服务推送",
+  "slug": "google-lyria-4-music-editing",
+  "sources": [
+    {
+      "name": "The Decoder",
+      "title": "Google's new music model Lyria 4 can weave your guitar riffs and hummed melodies into full songs",
+      "url": "https://the-decoder.com/googles-new-music-model-lyria-4-can-weave-your-guitar-riffs-and-hummed-melodies-into-full-songs"
+    }
+  ],
+  "stage": "early",
+  "summary": "Google DeepMind Lyria 4 突破全曲生成范式，支持用户按段落、歌词、分轨(stem)粒度用文本提示局部编辑，并可上传吉他riff作为创作起点，将 AI 音乐从一键生成推进到可迭代精修。",
+  "title": "Google Lyria 4: 用文本提示编辑歌曲段落与音轨，AI 音乐进入精修时代",
+  "track": "AI 语音与实时交互"
+}

@@ -1,0 +1,47 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 82,
+    "research": 45
+  },
+  "date": "2026-12-17",
+  "detail": {
+    "architecture_or_setup": "pi 提供统一多模型 API 与标准 Agent Loop；opencode 以 Rust 实现低延迟终端交互层，二者均支持 MCP 协议扩展工具调用，形成底座加应用的分层架构。",
+    "bottleneck_and_next": "瓶颈在于跨文件长程推理与测试验证闭环；下一步演进方向是 Agent 自主运行测试、根据失败反馈迭代修复，实现真正的端到端软件工程自动化。",
+    "why_now": "GPT-4o、Claude 3.5 等模型的代码生成准确率突破可用阈值，同时 Rust 与 TypeScript 生态的终端工具链成熟，使得独立于 IDE 的编程 Agent 产品首次具备生产级可靠性。"
+  },
+  "generated_at": "2026-12-17T08:42:31+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "将编程 Agent 从 IDE 附属功能提升为独立终端产品，以 TUI 交互降低使用门槛，用户无需离开命令行即可完成代码生成、调试与重构全流程。",
+    "opportunity": "企业可将开源 Coding Agent 封装为内部 DevOps 助手，接入私有代码库与 CI/CD 流水线，打造安全可控的 AI 编程工作台，替代高价 SaaS 方案。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究面向代码仓库的层次化检索与增量式上下文压缩算法，让 Agent 在百万行级项目中保持精准定位与一致性修改能力。",
+    "wall": "当前 Agent Loop 在多文件跨仓库重构、长上下文依赖追踪上仍频繁出错，模型对大型代码库的全局理解能力是核心瓶颈。"
+  },
+  "score": 92,
+  "short_label": "开源编程Agent",
+  "signals": "opencode 233590 stars / pi 127411 stars，均为 GitHub Coding Agents 赛道头部项目",
+  "slug": "opencode-pi-open-source-coding-agents",
+  "sources": [
+    {
+      "name": "GitHub Search (Coding Agents)",
+      "title": "anomalyco/opencode: The open source coding agent.",
+      "url": "https://github.com/anomalyco/opencode"
+    },
+    {
+      "name": "GitHub Search (Coding Agents)",
+      "title": "earendil-works/pi: AI agent toolkit: unified LLM API, agent loop, TUI, coding agent CLI",
+      "url": "https://github.com/earendil-works/pi"
+    }
+  ],
+  "stage": "scale",
+  "summary": "大模型代码生成能力成熟后，opencode 以 Rust 构建高性能终端编程 Agent、pi 提供统一 LLM API 与 Agent Loop 工具包，两者合计超 36 万 Star，标志着 AI 编程从 IDE 插件跃迁为独立 Agent 产品形态。",
+  "title": "opencode 与 pi: 开源 Coding Agent 生态爆发，Rust 性能底座撑起百万 Star",
+  "track": "Coding 与软件工程"
+}

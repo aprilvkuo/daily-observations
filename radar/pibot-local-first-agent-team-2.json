@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 25,
+    "research": 68
+  },
+  "date": "2026-12-17",
+  "detail": {
+    "architecture_or_setup": "采用 ACP 协议实现 Agent 间通信，支持将 Claude Code 与 Codex 作为子 Bot 接入，通过群聊界面统一调度，风险操作触发人工确认门控形成安全闭环。",
+    "bottleneck_and_next": "当前仅 996 stars 处于早期验证阶段；瓶颈在跨平台兼容性与 Agent 长期记忆持久化，下一步需构建可复用的任务模板库与跨会话状态管理机制。",
+    "why_now": "MCP 协议生态成熟使工具调用标准化，Computer Use 能力让 Agent 可操控任意桌面应用，而本地模型性能提升(如 DeepSeek、Qwen4)使端侧多 Agent 方案首次具备实用价值。"
+  },
+  "generated_at": "2026-12-17T08:36:31+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "agent/memory"
+  ],
+  "product_insight": {
+    "highlight": "多 Agent 群聊协作加本地优先隐私保护再加风险拦截确认，三重设计让个人用户首次能在不泄露数据的前提下获得团队级 AI 自动化体验，区别于云端单 Agent 方案。",
+    "opportunity": "产品经理可借鉴其 ACP(Agent Client Protocol)协议设计，构建面向中小企业的本地多 Agent 工作流平台，让用户自定义 Agent 角色分工与审批规则，替代昂贵的 RPA 订阅。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究去中心化多 Agent 博弈框架，让各 Agent 通过通信协议自主协商任务分配与资源竞争，同时探索小模型蒸馏策略在保持协作能力的同时降低本地算力需求。",
+    "wall": "多 Agent 协调中的任务分解粒度与冲突消解仍依赖硬编码规则，缺乏基于强化学习的动态协商机制，且本地模型能力上限制约了复杂推理质量。"
+  },
+  "score": 80,
+  "short_label": "PiBot多Agent",
+  "signals": "GitHub 996 stars / 149 forks，标签涵盖 agent-client-protocol、ai-team、computer use",
+  "slug": "pibot-local-first-agent-team-2",
+  "sources": [
+    {
+      "name": "GitHub Search",
+      "title": "pibotspace/PiBot: Tell Pi what you need: a local-first AI agent team works on your own computer (macOS, Windows, Linux) and asks before anything risky, even from your phone. Group chats, Claude Code & Codex as Bots, computer use, browser, M",
+      "url": "https://github.com/pibotspace/PiBot"
+    }
+  ],
+  "stage": "proto",
+  "summary": "PiBot 将多个 AI Agent 编组为本地团队，通过群聊协调任务分配，集成 Computer Use 与浏览器操控能力，同时内置风险操作确认机制，用户甚至可从手机远程指挥桌面 Agent 完成复杂工作流。",
+  "title": "PiBot: 本地优先的多 Agent 团队，手机遥控桌面 AI 协作并自动拦截风险操作",
+  "track": "浏览器与终端 Agent"
+}

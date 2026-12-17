@@ -1,0 +1,43 @@
+{
+  "board": "challenges",
+  "coords": {
+    "maturity": 35,
+    "research": 82
+  },
+  "date": "2026-12-17",
+  "detail": {
+    "architecture_or_setup": "Gemini Decision 2 大概率在 Gemini 基座上增加决策头或采用 RL fine-tuning，将语言表征与策略网络耦合。产品架构上可能以 API 形式提供，接收环境状态描述（文本/结构化），输出动作序列或价值估计，区别于传统 RL 需要显式环境建模。",
+    "bottleneck_and_next": "当前瓶颈：决策模型的泛化性未经验证——在训练分布外的新任务上能否零样本决策？安全性与可控性如何保障？下一步可能方向包括：多 Agent 协作决策、决策可解释性、以及与工具使用（tool-use）能力的深度融合，让模型既能想又能做。",
+    "why_now": "大模型在语言理解上已逼近天花板，业界亟需新的能力维度。DeepMind 选择将 Gemini 的表征能力迁移到决策域，恰逢 Agent 生态爆发但对「真正能做决策的模型」需求迫切——现有 LLM-based Agent 在多步规划中频繁出错，底层缺乏原生决策能力是根因。"
+  },
+  "generated_at": "2026-12-17T08:38:31+08:00",
+  "paper_tags": [
+    "ai/reasoning",
+    "agent/harness",
+    "rsi/verifier"
+  ],
+  "product_insight": {
+    "highlight": "决策模型不同于对话模型：它需要在不确定环境中做多步规划与资源分配，天然适配供应链调度、动态定价、自动化交易等「决策密集型」场景，产品形态从问答框变成策略引擎。",
+    "opportunity": "产品经理可关注将 Decision Model 嵌入现有工作流作为「隐形决策层」——不替代人，而是在审批、排期、库存等环节提供实时策略建议，以 Copilot 模式切入企业决策链路。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "可探索将 Decision Model 与世界模型结合，在内部模拟环境中大规模预训练策略，再用少量真实反馈做 alignment；同时构建跨领域决策 benchmark（如 OSWorld 之于桌面 Agent），推动评测标准化。",
+    "wall": "核心卡点在于决策模型的评测体系远未成熟：不同于 NLP 有标准 benchmark，真实决策场景的 reward signal 稀疏且延迟，离线评估与在线部署之间存在巨大 gap，sim-to-real transfer 仍是硬伤。"
+  },
+  "score": 84,
+  "short_label": "Gemini决策模型",
+  "signals": "Google DeepMind Blog 官方发布，定位为 frontier decision model",
+  "slug": "gemini-decision-2-frontier-decision-model",
+  "sources": [
+    {
+      "name": "Google DeepMind Blog",
+      "title": "Gemini Decision 2: A frontier decision model",
+      "url": "https://deepmind.google/blog/gemini-decision-2-a-frontier-decision-model"
+    }
+  ],
+  "stage": "proto",
+  "summary": "DeepMind 发布 Gemini Decision 2，将大模型能力从文本生成推向序列决策与策略优化，直指 Agent 自主行动的核心瓶颈——当模型能「决策」而不只是「回答」时，一整类新应用形态将被解锁。",
+  "title": "DeepMind Gemini Decision 2: 从语言推理到真正「做决策」的前沿拐点",
+  "track": "关键能力与评测拐点"
+}

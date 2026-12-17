@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 28,
+    "research": 88
+  },
+  "date": "2026-12-17",
+  "detail": {
+    "architecture_or_setup": "基于 safetensors 格式发布，pipeline_tag 为 robotics，同时标注 computer use 与 browser use，表明模型架构在视觉编码器后接统一动作头，支持屏幕坐标与关节指令双输出。",
+    "bottleneck_and_next": "当前瓶颈是跨形态数据稀缺导致长尾任务成功率低；下一步需构建大规模 GUI-机器人联合数据集，并研究动作空间的归一化与安全约束机制。",
+    "why_now": "视觉-语言模型的动作输出能力在 2025-2026 年快速成熟，RT-2、Octo 等先驱验证了 VLA 范式可行性；Dexter-1 进一步将参数压至亚 1B 级别，使端侧部署成为可能。"
+  },
+  "generated_at": "2026-12-17T08:40:31+08:00",
+  "paper_tags": [
+    "embodied/vla",
+    "agent/harness"
+  ],
+  "product_insight": {
+    "highlight": "单一模型同时具备屏幕操控与物理机器人控制能力，意味着企业可以用一套 AI 栈覆盖 RPA 数字流程与仓储物流实体操作，大幅降低多系统整合成本。",
+    "opportunity": "产品经理可关注轻量 VLA 在边缘设备上的部署机会，将 Dexter 类模型嵌入工业机器人或桌面机械臂，提供无需云端连接的本地智能操控方案。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "探索模态特定的适配器架构，让共享骨干网络为数字与物理动作分配独立解码头，同时引入跨具身形态的迁移学习策略提升泛化性。",
+    "wall": "0.8B 参数在复杂多步任务中的动作规划精度有限，且 GUI 操作与物理控制的观测空间差异大，统一表征学习仍缺乏充分数据支撑。"
+  },
+  "score": 85,
+  "short_label": "Dexter具身模型",
+  "signals": "HuggingFace Trending 364.0 分，565 likes / 2962 downloads，标签涵盖 computer use、browser use、gui agents、vla",
+  "slug": "dexter-1-vla-robotics-model",
+  "sources": [
+    {
+      "name": "HF Models Trending",
+      "title": "HF Model · SteelmanLabs/Dexter-1-0.8B (robotics)",
+      "url": "https://huggingface.co/SteelmanLabs/Dexter-1-0.8B"
+    }
+  ],
+  "stage": "proto",
+  "summary": "仅 0.8B 参数的视觉-语言-动作(VLA)模型 Dexter-1 将 GUI Agent 与机器人控制统一在同一权重中，在 HuggingFace 获 565 likes，证明小参数模型也能跨具身形态执行复杂任务。",
+  "title": "SteelmanLabs Dexter-1: 0.8B 参数 VLA 模型，让机器人同时操控电脑与物理世界",
+  "track": "具身智能与硬件 AI"
+}
