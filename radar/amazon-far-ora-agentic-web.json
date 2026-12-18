@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 45,
+    "research": 74
+  },
+  "date": "2026-12-18",
+  "detail": {
+    "architecture_or_setup": "Agent 接收任务描述后通过截图+DOM 解析理解页面状态，规划操作序列（点击/输入/滚动），执行后观察结果并迭代决策，形成感知-规划-行动闭环。",
+    "bottleneck_and_next": "当前 Demo 阶段成功率有限，复杂多步任务易陷入循环；下一步需引入任务分解验证器和回退机制，并通过大规模 Web 交互数据预训练提升泛化性。",
+    "why_now": "GPT-4o/Claude 的视觉理解能力已能准确解析复杂网页布局，同时 Computer-Use Agent 框架（如 Anthropic Computer Use）验证了桌面操控可行性，Amazon 顺势将战场扩展到开放 Web。"
+  },
+  "generated_at": "2026-12-18T08:31:25+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "将 Agent 操控范围从封闭桌面应用扩展到开放互联网，意味着未来用户只需描述目标（如「比价并下单」），Agent 可跨站完成浏览-比较-操作全链路，彻底重构电商和信息服务的交互入口。",
+    "opportunity": "产品经理应关注「Agent-Ready Web」趋势——为自家产品设计结构化语义层使 Agent 能高效解析，同时探索 Agent-as-a-Service 商业模式，将复杂网页任务封装为可售卖的自动化工作流。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "构建 Web 环境的 World Model，让 Agent 在执行前预测页面交互结果而非仅靠试错探索；结合视觉-语言联合预训练提升对非标准 UI 元素的泛化理解能力。",
+    "wall": "开放 Web 环境的动态性（弹窗、验证码、A/B测试变体）使 Agent 操控成功率远低于封闭环境；长序列任务中的错误累积和页面状态追踪仍是核心未解问题。"
+  },
+  "score": 80,
+  "short_label": "Ora网页Agent",
+  "signals": "Hugging Face Spaces Trending（2026-12-14），Amazon-FAR 出品，34 likes / trendingScore 34.0",
+  "slug": "amazon-far-ora-agentic-web",
+  "sources": [
+    {
+      "name": "HF Spaces Trending",
+      "title": "Amazon-FAR/Ora (Amazon-FAR/Ora)",
+      "url": "https://huggingface.co/spaces/Amazon-FAR/Ora"
+    }
+  ],
+  "stage": "early",
+  "summary": "Amazon 前沿 AI 研究院推出 Ora，探索让 AI Agent 像人类一样自主浏览网页、理解页面语义并完成复杂多步任务，将 Computer-Use Agent 从桌面应用扩展到开放 Web 环境的全场景操控。",
+  "title": "Amazon FAR Ora: Agentic Web 范式下的大厂级浏览器自主操控实验",
+  "track": "浏览器与终端 Agent"
+}

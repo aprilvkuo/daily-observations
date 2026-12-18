@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 25,
+    "research": 72
+  },
+  "date": "2026-12-18",
+  "detail": {
+    "architecture_or_setup": "Agent 接收自然语言创意描述后生成动画代码（CSS/Canvas/WebGL），经渲染管线输出帧序列或实时预览，核心在于将视觉意图分解为可执行的时序代码逻辑。",
+    "bottleneck_and_next": "当前瓶颈是 Agent 对视觉美学的隐式知识不足，导致输出风格单一；下一步需引入美学评分模型做闭环反馈，并支持多 Agent 协作分别负责镜头、配乐、节奏。",
+    "why_now": "编码 Agent（Claude、GPT-4o 等）的代码生成能力已接近专业前端水平，同时视频扩散模型在时间一致性上取得突破，两条技术曲线的交汇让「代码即影片」成为可能。"
+  },
+  "generated_at": "2026-12-18T08:37:25+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "把 Coding Agent 从纯代码输出扩展到视觉叙事层，产品发布视频不再依赖 After Effects 手动关键帧，一句 Prompt 即可生成可交付的动态设计资产。",
+    "opportunity": "产品经理可将此模式复制到电商主图、App Store 截图、SaaS 功能演示等高频视觉需求场景，用 Agent 编排替代外包动效团队，实现发布素材的即时量产。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "将视频扩散模型与代码执行环境深度耦合，训练能同时理解 AST 结构和视觉语义的多模态 Agent，使代码中间表示直接映射到帧级渲染指令而非仅生成脚本。",
+    "wall": "代码到电影级画面的质量鸿沟仍然显著——当前模型对镜头语言、节奏感、色彩心理学的理解停留在表层模式匹配，复杂运镜和情绪曲线难以精准控制。"
+  },
+  "score": 86,
+  "short_label": "Agent驱动影视",
+  "signals": "GitHub Trending TS 日增 812 stars（2026-12-18）",
+  "slug": "cinetic-agent-cinematic-motion",
+  "sources": [
+    {
+      "name": "GitHub Trending TS",
+      "title": "Leonxlnx/cinetic: Cinematic launch films and motion design from code, directed by your coding agent.",
+      "url": "https://github.com/Leonxlnx/cinetic"
+    }
+  ],
+  "stage": "proto",
+  "summary": "将编码 Agent 的代码生成能力延伸至视觉创作领域，开发者用自然语言描述镜头意图，Agent 即可输出电影级 Motion Design 与产品发布影片，彻底绕过传统动效工具链。",
+  "title": "Cinetic: 编码 Agent 直接执导电影级发布动画与动态设计",
+  "track": "AI 图像与视频创作"
+}

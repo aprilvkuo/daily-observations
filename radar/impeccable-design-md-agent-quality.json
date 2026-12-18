@@ -1,0 +1,47 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 78,
+    "research": 55
+  },
+  "date": "2026-12-18",
+  "detail": {
+    "architecture_or_setup": "DESIGN.md 将 Design Token、组件规范、布局原则编译为 Markdown 结构化文件；Impeccable 提供 polish/bolder/critique/audit 四级指令词汇，Agent 在生成时解析这些上下文约束输出代码。",
+    "bottleneck_and_next": "静态规则无法覆盖所有视觉判断场景；下一步需将设计规范嵌入模型权重（如 LoRA 微调）或构建视觉反馈闭环，让 Agent 在渲染后自检并迭代优化输出质量。",
+    "why_now": "编码 Agent 已能生成完整前端页面，但输出质量方差极大——同一 Prompt 可能产出专业级或垃圾级 UI。市场对「可控 AI 设计输出」的需求随 Agent 编程普及而爆发。"
+  },
+  "generated_at": "2026-12-18T08:35:25+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "将设计规范从 Figma 静态文档转化为 Agent 可消费的结构化 Prompt 上下文，AI 生成的 UI 不再是随机风格拼贴，而是精准匹配品牌 Design Token 的一致产出。",
+    "opportunity": "设计团队可将现有 Design System 编译为 DESIGN.md 格式直接注入编码 Agent 工作流，无需重写规范即可让 Cursor/Claude Code 等工具输出符合品牌调性的界面代码，大幅压缩设计-开发交接摩擦。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "训练专门的设计质量评估模型作为 Agent 的 Critic/Verifier，使其能在生成阶段实时检测对比度违规、间距不一致等问题并自动修正，而非仅依赖静态规则文件做后验审查。",
+    "wall": "当前方案本质是 Prompt Engineering 层面的约束注入，模型并未真正内化设计规范——遇到边界情况仍会生成「AI slop」，缺乏对视觉层次、可访问性的深层推理能力。"
+  },
+  "score": 92,
+  "short_label": "Agent设计护栏",
+  "signals": "Impeccable 127,775 stars / DESIGN.md 合集 142,021 stars（GitHub，2026-12）",
+  "slug": "impeccable-design-md-agent-quality",
+  "sources": [
+    {
+      "name": "GitHub Search (Coding Agents)",
+      "title": "pbakaus/impeccable: The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships.",
+      "url": "https://github.com/pbakaus/impeccable"
+    },
+    {
+      "name": "GitHub Search (Coding Agents)",
+      "title": "VoltAgent/awesome-design-md: A collection of DESIGN.md files analysis by popular brand design systems. Drop one into your project and let coding agents generate a matching UI.",
+      "url": "https://github.com/VoltAgent/awesome-design-md"
+    }
+  ],
+  "stage": "scale",
+  "summary": "当 AI 生成 UI 成为主流工作流，Impeccable 提供结构化设计词汇让 Agent 输出具备品牌一致性，DESIGN.md 则把设计规范编译为 Agent 可解析的上下文文件，两者合力解决 AI 界面「能用但丑」的核心痛点。",
+  "title": "Impeccable + DESIGN.md: 用设计词汇表为编码 Agent 装上审美护栏",
+  "track": "Coding 与软件工程"
+}

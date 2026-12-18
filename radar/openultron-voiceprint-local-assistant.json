@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 30,
+    "research": 68
+  },
+  "date": "2026-12-18",
+  "detail": {
+    "architecture_or_setup": "离线唤醒词检测 -> 声纹验证（仅注册用户通过）-> 意图路由至云端 LLM（Nemotron/OpenRouter）或本地 Ollama -> 语音合成输出，配合 Neural-Orb HUD 提供实时视觉反馈。",
+    "bottleneck_and_next": "当前缺乏多轮对话记忆和主动服务能力；下一步需集成长期记忆模块与日程/邮件等系统级 API 集成，从被动应答进化为主动个人助理。",
+    "why_now": "开源语音模型（Nemotron、Whisper）质量已够好且免费可用，声纹嵌入模型精度持续提升，端侧硬件算力过剩——三者叠加让「零成本私人语音助手」从概念变为可运行代码。"
+  },
+  "generated_at": "2026-12-18T08:33:25+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/alignment"
+  ],
+  "product_insight": {
+    "highlight": "声纹绑定解决了语音助手最大的信任痛点——误响应和隐私泄露。用户无需担心公共场景下的信息暴露，这比 Siri/Alexa 的「谁在说话」问题前进了一整代。",
+    "opportunity": "产品经理可将声纹认证层叠加到企业会议助手、车载系统或智能家居中枢中，用生物特征替代密码式唤醒，同时双通道架构（云端+本地）为付费分层定价提供天然切面。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "探索轻量级声纹验证模型（如基于 SincNet 或 ECAPA-TDNN 的压缩版本），结合说话人自适应技术使系统能在数秒交互内持续校准用户声纹，实现越用越准的个性化语音安全层。",
+    "wall": "离线声纹模型在远场、噪声环境下的鲁棒性仍不足；当前方案依赖较重的嵌入模型，端侧推理延迟和内存占用是实际部署的硬约束。"
+  },
+  "score": 82,
+  "short_label": "声纹本地助手",
+  "signals": "GitHub 1,223 stars / 218 forks（2026-12），基于 Stanford OpenJarvis 项目",
+  "slug": "openultron-voiceprint-local-assistant",
+  "sources": [
+    {
+      "name": "GitHub Search",
+      "title": "codeWithNitish01/OpenUltron: Your own voice AI assistant (\"Ultron\") for your PC, for $0. It knows your voice and answers only you, not the TV or a stranger. Live neural-orb HUD, offline wake word, free NVIDIA Nemotron/OpenRouter brain, loca",
+      "url": "https://github.com/codeWithNitish01/OpenUltron"
+    }
+  ],
+  "stage": "proto",
+  "summary": "通过声纹识别实现「只认主人」的隐私级语音交互，结合离线唤醒词检测与免费云端大脑（Nemotron/OpenRouter）加本地 Ollama 兜底的双通道架构，让个人语音助手首次做到零成本且不被电视或陌生人误触发。",
+  "title": "OpenUltron: 声纹锁定 + 离线唤醒词打造零成本个人语音 AI 助手",
+  "track": "AI 语音与实时交互"
+}

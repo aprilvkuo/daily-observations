@@ -1,0 +1,42 @@
+{
+  "board": "challenges",
+  "coords": {
+    "maturity": 28,
+    "research": 82
+  },
+  "date": "2026-12-18",
+  "detail": {
+    "architecture_or_setup": "评测基于 Slay the Spire 2 恐惧模式的完整对局数据，对比 AI 与不同段位人类玩家在胜率、卡牌选择序列、资源分配策略等维度的表现差异，构建了一套可复现的策略推理基准。",
+    "bottleneck_and_next": "当前瓶颈在于模型缺乏对随机性的有效建模和对对手策略的在线适应能力；下一步需要探索将强化学习微调与世界模型内化相结合，使模型能在脑内模拟多条决策路径后再行动。",
+    "why_now": "GPT-6.3 Astra 作为最新一代推理强化模型首次在该难度层级超越普通人类玩家，标志着大模型在需要多步前瞻与概率估计的复杂决策任务上跨过了一个可量化的能力阈值，但尚未触及专家水平。"
+  },
+  "generated_at": "2026-12-18T08:33:25+08:00",
+  "paper_tags": [
+    "ai/reasoning",
+    "agent/eval"
+  ],
+  "product_insight": {
+    "highlight": "卡牌 roguelike 天然具备信息不完全、随机事件密集、决策链长的特征，是检验模型能否在动态环境中做序贯规划的理想沙盒，远比静态问答更接近真实商业决策场景。",
+    "opportunity": "游戏 AI 评测框架可直接迁移至金融风控、供应链调度等需要多步博弈与概率推理的垂直场景，催生以'策略胜率'为核心指标的新一代行业评测体系。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "将搜索树剪枝与语言模型的先验估计结合，或训练专用价值网络为 LLM 提供前瞻评估信号，可能把胜率从 17% 推向 30% 以上，同时方法论可泛化到通用 Agent 规划。",
+    "wall": "模型在恐惧模式下的失败集中在跨回合资源规划与对手意图推断——本质是缺乏对长期回报的内部模拟能力，单纯扩大上下文或增加采样无法弥合这一结构性缺陷。"
+  },
+  "score": 81,
+  "short_label": "卡牌策略推理拐点",
+  "signals": "Epoch AI 独立评测，覆盖 GPT-6.3 Astra 与人类样本对比数据",
+  "slug": "gpt-63-astra-slay-the-spire-2-dread-mode",
+  "sources": [
+    {
+      "name": "Epoch AI",
+      "title": "GPT-6.3 Astra beats average human players in Slay the Spire 2's Dread Mode, but trails the top human",
+      "url": "https://epoch.ai/data-insights/slay-the-spire-2-dread-mode"
+    }
+  ],
+  "stage": "proto",
+  "summary": "Epoch AI 实测 GPT-6.3 Astra 在 Slay the Spire 2 最高难度模式下胜率 17%，超过普通玩家但远逊于顶尖人类的 35%——这张标尺精确暴露了当前大模型在长链规划与不确定性决策上的真实能力边界。",
+  "title": "GPT-6.3 Astra 攻克 Slay the Spire 2 恐惧模式，距顶尖人类仍有差距",
+  "track": "关键能力与评测拐点"
+}
