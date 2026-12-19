@@ -1,0 +1,78 @@
+{
+  "category": "rsi",
+  "content_type": "paper",
+  "date": "2026-12-19",
+  "generated_at": "2026-12-19T08:41:58+08:00",
+  "markdown": "# PEAR-Go：用更少的算力把机器人 Agent 训练得更好\n\n摘要：PEAR-Go 针对\"用通用推理模型控制机器人\"这一场景，发现二元成功奖励（binary success reward）导致 RL 训练效率极低——88% 的 rollout 被浪费、推理 token 不断膨胀。作者提出三个互补机制（Atomic-Task Training、Thinking Allowance Reward、Action-aware Context Dropping），在 LIBERO 上将训练成本降低超 80%、推理 token 减少 78%，同时将成功率从 73.4% 提升至 76.5%。论文为新预印本，有官方开源代码与 HuggingFace artifacts，但尚无同行评审与引用记录。\n\n## 问题与缺口\n\n想象你让一个 AI 去教机器人叠衣服。每次机器人尝试，你只告诉它\"成功\"或\"失败\"——不告诉它是差一点就叠好了，还是从头到尾完全没碰过衣服。这就是当前 Robot-Use Agent（RUA）强化学习训练面临的核心困境。\n\n**什么是 RUA？** 与直接输出关节角度的 VLA（Vision-Language-Action）模型不同，RUA 用通用推理大模型（如 Qwen3.8-27B）来\"思考\"并控制机器人——每一步先做语言推理，再用文字描述动作。前作 PEAR（Tang et al., 2026）证明这种范式可行：用 GRPO + 二元成功奖励就能把没有具身训练基础的模型变成可用的机器人策略。\n\n**但代价惊人。** 论文作者复现了 PEAR 的训练早期阶段，发现两个致命瓶颈：\n\n1. **Rollout 浪费严重**：GRPO 要求同一初始状态的 8 条 rollout 中既有成功又有失败才能产生学习信号。在训练第一步，基模型成功率仅约 2%，导致 88% 的 group 被丢弃——生成了 8,536 条 rollout，只有 1,024 条有用。更讽刺的是，其中 73% 的被丢弃 group 里其实有 rollout 已经抬起了物体（部分进展），但因为二元奖励不区分\"差一点\"和\"完全没动\"，全部归零。\n\n2. **推理 token 膨胀**：97% 的生成 token 花在\"思考\"上，动作本身只占 3%。二元奖励对简短推理和冗长推理一视同仁，结果平均 rollout 长度在 32 步内从 12k 涨到 43k tokens。两项叠加：PEAR 每获得一条有用 rollout 需要生成约 300k tokens。\n\n这两个问题在论文中被称为二元奖励的\"两个局限\"（two limitations），也是 PEAR-Go 要解决的核心缺口。\n\n## 方法\n\nPEAR-Go 的设计思路很直接：**让训练信号更密集、推理更精简、上下文更短**。三个组件分别对应这三个目标。\n\n```mermaid\ngraph TD\n    A[原始演示轨迹] -->|在 gripper action 处切分| B[原子任务序列]\n    B --> C[Atomic-Task Training<br/>从中间状态开始练子任务]\n    C --> D[Full-Task Training<br/>连接子任务完成完整任务]\n    D --> E[Long-Horizon Tasks<br/>最后加入长程任务]\n    \n    F[Thinking Allowance Reward] -->|每轮思考超出配额才扣分| G[抑制推理膨胀]\n    \n    H[Action-aware Context Dropping] -->|推理时删除已完成子任务的旧推理和图像| I[压缩上下文]\n```\n\n### Atomic-Task Training：把长任务拆成可验证的小步骤\n\n核心操作：在演示轨迹的每次 gripper 动作处切割。比如\"把汤放进篮子\"被拆成\"拿起汤\"和\"放到篮子里\"两个原子任务（atomic task）。每个子任务有自己的指令和成功判定条件。\n\n关键设计细节：\n- **中间状态作为起点**：不是只从初始帧开始，而是把演示轨迹中的各个中间状态（如物体已被抓起、正在搬运途中）都恢复为独立 rollout 的起始状态。这样策略可以先练\"放\"而不用每次都先完成\"抓\"。\n- **不模仿动作**：演示只提供合法状态作为起点，策略完全通过 RL 学习如何行动——不做行为克隆（behavior cloning）。\n- **效果**：第一步训练中有用 group 的比例从 12% 跃升至 40%；原子任务训练后进入完整任务时，成功率起点从基模型的 2% 跳到 32.5%，15 步内升至 63.9%（对比 PEAR 直接练完整任务需要约 70 步）。\n\n### Thinking Allowance Reward（TAR）：给每轮思考设一个\"配额\"\n\n问题：推理 token 不断膨胀但奖励不变，模型没有动力精简思考。\n\n解法：\n- 从基模型的成功 rollout 中统计每轮思考长度的中位数，作为该轮的\"配额\"（allowance）。\n- 成功时，配额内的思考免费；超出配额的部分计算为 excess E，对奖励做折扣。\n- **按轮（per-turn）而非按整体响应**：如果模型多花一轮去重试失败的抓取，这一轮本身不扣分——只有单轮内过度思考才受罚。\n\n效果：在原子任务训练前 32 步的对比实验中，TAR 将平均 rollout 长度从 160k tokens（原始二元奖励 + 长截断）压到 32k tokens，同时成功率基本持平（23.0% vs 22.0%）。\n\n### Action-aware Context Dropping（ACD）：推理时瘦身上下文\n\n问题：推理时模型保留所有历史推理和图像在上下文中，PEAR 的 LIBERO episodes 中历史占上下文超 90%，13% 的 episode 触及 256k token 上限。\n\n解法：利用 gripper action 作为子任务边界——一旦一个子任务完成（gripper 释放物体），就删除该子任务的推理文本和图像，只保留初始计划和所有动作/机器人状态记录。\n\n特点：**无需重新训练**，纯推理时策略，每轮上下文减少超 40%。\n\n### 训练流程\n\n整体采用渐进课程（progressive curriculum）：原子任务 → 完整任务（三个 suite）→ 长程任务。TAR 贯穿全程。\n\n## 实验与结果\n\n论文在 LIBERO 系列和 RoboLab-120 上报告了结果。以下为**作者自报数据**，尚未经独立复现验证：\n\n| 指标 | PEAR（基线） | PEAR-Go | 变化 |\n|------|-------------|---------|------|\n| LIBERO 成功率 | 73.4% | 76.5% | +3.1pp |\n| LIBERO 每 episode 生成 token | 58.8k | 13.0k | -78% |\n| 训练成本 | 33k H100 GPU-hours | ~3k B200 GPU-hours | >80%↓ |\n| RoboLab-120（零样本迁移）成功率 | 20.4% | 26.8% | +6.4pp |\n| RoboLab-120 推理 token | — | — | -80% |\n| 推理速度 | — | — | 快 6–11 倍 |\n\n论文还报告在 LIBERO-Pro（扰动基准）和 LIBERO-Plus 上优于 PEAR，但未给出具体数值（仅基于已读节选）。\n\n**值得注意的对比公平性问题**：训练成本对比使用了不同代 GPU（H100 vs B200），alphaXiv 概览也指出了这一点。B200 的单卡性能高于 H100，因此\"3k B200 hours vs 33k H100 hours\"的实际算力节省可能小于表面数字暗示的 90%。论文自身表述为\"over 80%\"而非 90%，但读者仍需谨慎解读。\n\n## 局限与未验证之处\n\n**可信度信号评估：**\n- **风险标签**：`preprint_only`、`uncited`——截至收录时零引用，无同行评审记录。\n- **OpenReview 审稿**：输入中未提供 OpenReview 评分或审稿意见，无法判断社区反馈。\n- **代码可用性**：有官方 GitHub 仓库（50 stars）和 3 个 HuggingFace artifacts（40 upvotes），工程可复现性信号中等。\n- **综合可信度分数**：44/100（客观评分 30/50），属于\"有工程实现但缺乏独立验证\"的阶段。\n\n**具体局限：**\n\n1. **GPU 代际差异未充分控制**：训练成本对比跨 GPU 型号，论文虽标注了\"B200 GPU-hours\"但未提供 H100 等效换算或同硬件对照实验。\n\n2. **消融实验覆盖度不明**：从节选中可以看到 TAR 的独立效果（Figure 5）和 Atomic-Task Training 的效果（Figure 3），但 ACD 的独立消融数据未在已读部分出现，无法判断三个组件各自的贡献比例。\n\n3. **基线单一**：主要对比对象是 PEAR（同一团队前作）。未与同期其他 RUA RL 方法（如 Si et al., 2026; Pikus et al., 2026 等论文引言中提到的工作）做定量对比。\n\n4. **仿真到现实的鸿沟**：所有实验均在 LIBERO 和 RoboLab 仿真环境中完成，未涉及真实机器人部署。Atomic-Task Training 依赖 gripper action 作为切割点，这在仿真中容易定义，但在真实场景中子任务边界的判定可能更模糊。\n\n5. **TAR 配额的鲁棒性**：配额来自基模型成功 rollout 的中位数思考长度。如果基模型本身推理风格差异大，或任务复杂度跨度大，单一配额是否仍然有效？论文未讨论敏感性分析。\n\n6. **成功率提升幅度有限**：LIBERO 上 +3.1pp 的提升在统计显著性方面未见报告（无置信区间、多次运行方差等）。\n\n## 对 RSI 的启发\n\n这篇工作对递归自我改进（RSI）和 Agent 自进化生态有几个具体可借鉴的点：\n\n**1. 任务分解提升 RL 信号密度——直接可迁移**\n\nAtomic-Task Training 的核心洞察是：当完整任务成功率极低时，RL 几乎学不到东西。把任务拆成原子子任务、从中间状态开始训练，本质上是**用环境工程解决奖励稀疏问题**。这个思路可以直接迁移到任何需要 RL 后训练的 Agent 系统——比如代码生成 Agent 可以把\"完成一个项目\"拆成\"写一个函数\"\"通过单元测试\"等原子任务。\n\n**2. Per-turn token 预算控制——Token Efficiency 的工程模式**\n\nTAR 的设计比简单的长度惩罚更精细：它允许 Agent 多花轮次（如重试），只惩罚单轮内的冗余思考。这种\"按轮配额\"模式对任何需要控制推理成本的 LLM Agent 都有参考价值，尤其是那些在 tool-use 场景中容易陷入过度思考的 Agent。\n\n**3. 上下文压缩无需重训——即插即用**\n\nACD 作为纯推理时策略，不需要重新训练模型。这种\"训练后优化\"的思路对 RSI harness 设计者很有吸引力：可以在不修改权重的情况下持续降低推理成本。\n\n**4. 开源可复现性**\n\n代码已开源（[GitHub](https://github.com/czg1225/PEAR-Go)），有项目页面和 HuggingFace artifacts，为后续研究提供了可操作的基线。但需注意：论文本身尚未经同行评审，结果需独立验证后方可作为可靠基线使用。\n\n**尚未验证的假设：**\n- 原子任务切割策略（gripper-based）能否推广到非抓取类操作（如导航、多物体交互）？\n- TAR 配额在模型自我迭代改进后（思考模式变化）是否需要动态更新？\n- 方法对更大规模模型或更多样化任务集的扩展性如何？\n\n## 来源\n\n- 论文原文：[arXiv:2612.29072](https://arxiv.org/abs/2612.29072)\n- PDF：[arxiv.org/pdf/2612.29072v1.pdf](https://arxiv.org/pdf/2612.29072v1.pdf)\n- 代码仓库：[github.com/czg1225/PEAR-Go](https://github.com/czg1225/PEAR-Go)\n- 项目页面：[czg1225.github.io/PEAR-Go-Project-Page](https://czg1225.github.io/PEAR-Go-Project-Page/)\n- 来源匹配：HuggingFace Papers Trending、alphaXiv Hot、Cool Papers cs.RO\n- 说明：本文基于 arXiv HTML 正文节选与摘要撰写，未获取完整论文全文；实验数据均为作者自报，未经独立复现。\n",
+  "paper": {
+    "arxiv_id": "2612.29072v1",
+    "authors": [
+      "Zigeng Chen",
+      "Zhenxiong Tan",
+      "Ruonan Yu",
+      "Xinchao Wang"
+    ],
+    "code_url": "https://github.com/czg1225/PEAR-Go",
+    "pdf_url": "https://arxiv.org/pdf/2612.29072v1.pdf",
+    "published": "2026-12-17",
+    "title": "PEAR-Go: Learning to Use Robots Efficiently",
+    "url": "https://arxiv.org/abs/2612.29072"
+  },
+  "recommendation": {
+    "breakdown": {
+      "community": {
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；社区关注(stars=50,upvotes=40)(+3)；机构/项目页完整(+2)",
+        "score": 9
+      },
+      "credibility": {
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)",
+        "score": 6
+      },
+      "novelty": {
+        "max": 20,
+        "reason": "基于输入材料评估",
+        "score": 13
+      },
+      "practicality": {
+        "max": 15,
+        "reason": "代码开源可复现，任务分解与 token 预算控制思路可直接迁移到其他 Agent RL 训练场景，但仿真限定限制了直接落地",
+        "score": 12
+      },
+      "reproducibility": {
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×3(+4)；公开Benchmark评测(+3)",
+        "score": 15
+      },
+      "rigor": {
+        "max": 15,
+        "reason": "主实验覆盖多基准且有消融，但基线单一（仅 PEAR）、GPU 代际不对等、无统计显著性报告、无同行评审",
+        "score": 8
+      }
+    },
+    "deductions": [],
+    "max": 100,
+    "objective_score": 30,
+    "rubric_score": 33,
+    "tier": "选择性浏览",
+    "total": 63
+  },
+  "schema_version": 1,
+  "slug": "rsi-2612-29072",
+  "source": {
+    "producer": "free-pool"
+  },
+  "summary": "通过原子任务分解、按轮思考配额奖励和推理时上下文裁剪，将 RUA 的 RL 训练成本降低 80%+ 同时提升成功率，但尚未经同行评审且基线对比存在 GPU 代际差异。",
+  "tags": [
+    "domain:embodied",
+    "sub:control",
+    "evidence:A",
+    "Atomic-Task Training",
+    "Thinking Allowance Reward",
+    "Action-aware Context Dropping",
+    "RLVR / GRPO",
+    "Token Efficiency"
+  ],
+  "title": "PEAR-Go：用更少算力训练更强的机器人 Agent"
+}
