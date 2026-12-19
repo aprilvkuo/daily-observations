@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 52,
+    "research": 60
+  },
+  "date": "2026-12-19",
+  "detail": {
+    "architecture_or_setup": "技术架构为MCP Server + ElevenLabs API网关，支持文本转语音、音效生成、音乐制作与多语言配音四类原子能力。Agent通过标准MCP协议发现并调用这些能力，参数包括文本内容、风格指令、音色选择等。",
+    "bottleneck_and_next": "单次API调用的音频片段缺乏上下文感知，多次调用拼接时过渡不自然；实时流式场景下延迟与质量难以兼顾。下一步需支持有状态的会话式音频生成与端侧推理加速。",
+    "why_now": "MCP协议生态快速成熟让AI能力标准化封装成为可能，ElevenLabs作为语音合成头部玩家率先将核心能力开放为Agent可调用接口，抢占「对话式音频创作」的生态位。"
+  },
+  "generated_at": "2026-12-19T08:27:54+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/architecture"
+  ],
+  "product_insight": {
+    "highlight": "MCP协议让语音能力从独立工具变为Agent可调用的原子能力，用户在对话中描述需求即可完成专业级音频制作，彻底消除工具切换摩擦。",
+    "opportunity": "产品经理可围绕「对话即创作」范式构建垂直音频工作流——如播客自动配乐、有声书多角色配音、游戏NPC实时语音生成，将MCP接入点嵌入已有对话产品。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研发具备全局规划的音频生成模型，在Agent多轮调用间维护隐式风格状态向量，实现跨片段的情感曲线规划与音色一致性保障。",
+    "wall": "当前MCP调用仍是单次请求-响应模式，缺乏跨段落音频的风格一致性与情感连贯性控制，长音频创作质量不稳定。"
+  },
+  "score": 84,
+  "short_label": "语音MCP管道",
+  "signals": "ElevenLabs官方博客发布，支持Claude、ChatGPT、Codex一键接入，覆盖配音/音效/音乐/多语言四种场景",
+  "slug": "elevenlabs-mcp-voice-creation-pipeline",
+  "sources": [
+    {
+      "name": "ElevenLabs Blog",
+      "title": "How to get started with the ElevenLabs MCP",
+      "url": "https://elevenlabs.io/blog/get-started-with-elevenlabs-mcp"
+    }
+  ],
+  "stage": "early",
+  "summary": "ElevenLabs通过MCP协议将语音合成、音效生成、音乐制作与配音能力封装为标准化接口，让Claude/ChatGPT等对话Agent可直接调用完整音频创作流水线。",
+  "title": "ElevenLabs MCP打通对话即创作：语音生成的Agent化工作流",
+  "track": "AI 语音与实时交互"
+}

@@ -1,0 +1,47 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 28,
+    "research": 62
+  },
+  "date": "2026-12-19",
+  "detail": {
+    "architecture_or_setup": "产品架构为角色库 + 对话编排引擎：用户输入问题后选择最多10位智慧人物，系统为每个角色生成独立回答，再由综合层提炼共识与分歧点。底层依赖Claude的多轮对话与角色扮演能力，前端用iPad Web实现零代码部署。",
+    "bottleneck_and_next": "当前角色深度依赖提示工程而非真正的知识内化，面对专业领域问题时可能暴露幻觉；用户粘性取决于观点质量而非技术新鲜感。下一步需接入领域知识库增强角色专业度，并引入用户反馈闭环持续优化观点生成质量。",
+    "why_now": "大模型已能高质量模拟不同人格与知识体系的表达方式，但市场产品仍停留在单一助手模式。WisdomTable证明多视角AI对话有真实需求——HN社区502点赞说明用户对「多元智慧碰撞」的渴望远超预期。"
+  },
+  "generated_at": "2026-12-19T08:25:54+08:00",
+  "paper_tags": [
+    "ai/reasoning",
+    "agent/harness"
+  ],
+  "product_insight": {
+    "highlight": "「选择声音组合」的交互设计极具产品巧思——用户自主搭配咨询视角，AI负责生成各角色立场并综合呈现，将心理教练、哲学咨询等高价服务平民化。",
+    "opportunity": "可复制到企业决策场景：让CEO向虚拟智囊团（财务专家/用户代言人/竞争者视角）提问并获得结构化多视角建议，替代昂贵的顾问委员会流程。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "引入知识图谱约束的角色建模框架，确保每个虚拟声音的推理链条自洽且可追溯，同时研究观点冲突时的「辩证综合」生成算法而非简单罗列。",
+    "wall": "多角色人格模拟的深度受限于训练数据中人物思想的覆盖度，且不同观点间可能产生逻辑矛盾而非真正的思想张力与创造性综合。"
+  },
+  "score": 79,
+  "short_label": "多声音AI顾问",
+  "signals": "Show HN 502 Points / 152 Comments，开发者80岁非程序员身份用iPad在Claude辅助下数月完成",
+  "slug": "wisdom-table-ai-multi-voice-counseling",
+  "sources": [
+    {
+      "name": "Show HN",
+      "title": "Show HN: I'm 80 and built a wisdom playground with AI",
+      "url": "https://wisdomtable.ai/"
+    },
+    {
+      "name": "Hacker News",
+      "title": "Show HN: I'm 80 and built a wisdom playground with AI",
+      "url": "https://news.ycombinator.com/item?id=50927560"
+    }
+  ],
+  "stage": "proto",
+  "summary": "WisdomTable让使用者带着真实困惑向最多十位不同智慧人物「请教」，核心算法突破在于多角色人格建模与观点综合生成，将LLM从单一助手升级为多元思想对话场。",
+  "title": "WisdomTable：80岁非程序员用AI构建多视角智慧咨询平台",
+  "track": "垂直行业 AI 应用"
+}

@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 42,
+    "research": 55
+  },
+  "date": "2026-12-19",
+  "detail": {
+    "architecture_or_setup": "产品形态为云端编程Agent平台，核心架构包含任务解析器、模型选择器与执行编排器三层。用户提交工程任务后系统自动分解子任务并分配给最适合的底层模型协同完成。",
+    "bottleneck_and_next": "多模型协调带来的延迟叠加与上下文一致性问题待解；跨模型的代码风格统一、接口兼容性是工程挑战。下一步需实现模型间的高效知识传递与增量协作机制。",
+    "why_now": "单一模型在编程任务上各有短板——Claude擅长长上下文理解、Codex强于代码生成、开源模型胜在成本。市场需要一层智能路由来聚合各家优势，Perplexity凭借搜索积累的任务理解能力切入此层。"
+  },
+  "generated_at": "2026-12-19T08:29:54+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "模型无关意味着用户无需押注单一供应商，产品可按任务复杂度自动路由到性价比最优的模型组合，降低使用门槛与成本。",
+    "opportunity": "产品经理可借鉴「模型路由层」思路构建垂直编程工具——前端统一体验，后端按代码类型、语言、复杂度动态切换底层模型，实现成本与质量帕累托最优。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "构建细粒度编程任务分类体系与模型能力图谱，训练轻量路由模型实时预测最佳模型选择，将调度决策从规则驱动升级为学习型系统。",
+    "wall": "跨模型调度缺乏统一的任务-模型匹配评估基准，不同模型在代码生成、调试、重构等子任务上的能力边界尚未被精确量化。"
+  },
+  "score": 86,
+  "short_label": "多模型编程Agent",
+  "signals": "The Decoder报道，直接对标Claude Code与OpenAI Codex，搜索公司跨界进入编程Agent赛道",
+  "slug": "perplexity-engineering-model-agnostic-coding",
+  "sources": [
+    {
+      "name": "The Decoder",
+      "title": "Perplexity wades into the AI coding wars with model-agnostic agents",
+      "url": "https://the-decoder.com/perplexity-wades-into-the-ai-coding-wars-with-model-agnostic-agents"
+    }
+  ],
+  "stage": "early",
+  "summary": "Perplexity推出「Perplexity for Engineering」，核心差异在于模型无关架构——不绑定单一LLM，而是根据任务特征动态调度最优模型组合来驱动编程Agent。",
+  "title": "Perplexity杀入AI编程战场：模型无关的Engineering Agent来了",
+  "track": "Coding 与软件工程"
+}

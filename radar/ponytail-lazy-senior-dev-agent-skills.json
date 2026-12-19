@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 82,
+    "research": 45
+  },
+  "date": "2026-12-19",
+  "detail": {
+    "architecture_or_setup": "核心架构为Claude Code Plugin + Agent Skills文件，通过结构化提示将「最懒高级工程师」的决策树编码为可复用规则集，在模型推理时动态注入系统提示词来约束生成行为。",
+    "bottleneck_and_next": "纯提示工程方案存在指令遗忘与上下文窗口竞争问题，长会话中约束力衰减。下一步需将简洁度偏好固化为RLHF奖励信号或训练专用小模型做输出后处理过滤。",
+    "why_now": "Claude Code等终端编程Agent爆发后，开发者发现模型倾向于生成冗长方案，社区急需一种轻量机制约束输出风格。Ponytail以插件形态切入，恰好踩中Agent Skill生态爆发的时间节点。"
+  },
+  "generated_at": "2026-12-19T08:31:54+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "用Agent Skill而非微调来注入「懒工程师」决策偏好，零训练成本即可改变模型行为模式，产品化路径极轻。",
+    "opportunity": "可复制到设计、写作等创意领域——让AI Agent默认输出最简方案而非堆砌功能，打造「反过度设计」的垂直创作工具。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "训练专门的代码简洁度奖励模型，结合AST分析与运行时开销指标，让Agent在推理阶段内化复杂度惩罚函数而非依赖外部规则。",
+    "wall": "当前仅靠提示词约束实现「少写代码」，缺乏对代码复杂度、维护成本的量化评估模型来真正衡量生成质量。"
+  },
+  "score": 91,
+  "short_label": "极简代码Agent",
+  "signals": "GitHub 216,029 Stars / 12,695 Forks，JavaScript生态，标签覆盖Claude Code Plugin",
+  "slug": "ponytail-lazy-senior-dev-agent-skills",
+  "sources": [
+    {
+      "name": "GitHub Search (Coding Agents)",
+      "title": "DietrichGebert/ponytail: Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.",
+      "url": "https://github.com/DietrichGebert/ponytail"
+    }
+  ],
+  "stage": "scale",
+  "summary": "Ponytail通过Agent Skill机制让AI编程助手内化「不写多余代码」的决策逻辑，将大模型生成能力约束为极简方案输出，从根本上解决AI过度工程化的顽疾。",
+  "title": "Ponytail: 21.6万Star验证「最懒高级工程师」AI编程哲学",
+  "track": "Coding 与软件工程"
+}
