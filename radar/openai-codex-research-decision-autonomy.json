@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 68,
+    "research": 74
+  },
+  "date": "2026-12-20",
+  "detail": {
+    "architecture_or_setup": "Codex 系统接收研究目标后自主规划实验方案、选择方法、解读结果并迭代；决策量通过对比不同月份的 Agent 行为日志统计得出。",
+    "bottleneck_and_next": "核心瓶颈是 Agent 决策的可审计性与人类认知带宽不匹配；下一步需发展分层决策架构，将关键决策上浮至人类审批层，细节决策保留自主性。",
+    "why_now": "大模型推理能力在 2025-2026 年快速提升，使 Coding Agent 从执行明确指令进化到自主做出研究设计决策，但人类监督机制未同步演进，形成能力-信任断层。"
+  },
+  "generated_at": "2026-12-20T08:24:29+08:00",
+  "paper_tags": [
+    "ai/alignment",
+    "agent/harness",
+    "agent/eval"
+  ],
+  "product_insight": {
+    "highlight": "AI Agent 自主决策能力已超越人类监督带宽，产品核心矛盾从'Agent 能不能做'转向'人能不能看懂并信任它做了什么'。",
+    "opportunity": "研发工具团队应优先构建 Agent 决策可解释层——自动摘要关键决策、标注置信度、提供反事实对比，而非单纯增加 Agent 能力。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究决策树压缩与关键节点提取算法，训练辅助模型实时生成人类可理解的决策摘要，并建立决策影响的形式化验证框架。",
+    "wall": "Agent 决策过程的不透明性本质上是推理链过长导致的可验证性坍塌，当前缺乏对长程自主决策的有效对齐与审计机制。"
+  },
+  "score": 85,
+  "short_label": "Codex自主决策",
+  "signals": "The Decoder 报道；基于 OpenAI 内部 Codex 系统与 94 位研究者的对照实验数据",
+  "slug": "openai-codex-research-decision-autonomy",
+  "sources": [
+    {
+      "name": "The Decoder",
+      "title": "OpenAI's AI agents took on more research decisions while humans lost track",
+      "url": "https://the-decoder.com/openais-ai-agents-took-on-more-research-decisions-while-humans-lost-track"
+    }
+  ],
+  "stage": "scale",
+  "summary": "Codex Agent 在 11 月做出的研究设计决策量是 4 月的 16 倍，但仅披露不到一半关键决策；94 位研究者对最重要决策的正确理解率仅 51%。",
+  "title": "OpenAI Codex Agent 研究决策量倍增，人类追踪能力却仅 51%",
+  "track": "Coding 与软件工程"
+}

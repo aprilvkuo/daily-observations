@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 72,
+    "research": 48
+  },
+  "date": "2026-12-20",
+  "detail": {
+    "architecture_or_setup": "采用流式编码器-解码器架构，分块处理音频输入实现边听边转写；SAVA 模块独立预测对话轮次切换点，与 STT 解耦但协同工作。",
+    "bottleneck_and_next": "当前主要面向英文优化，多语言覆盖与代码切换场景是下一步；长期需探索语音端到端直接输出语义而非中间文字转录的范式。",
+    "why_now": "语音 Agent 产品进入规模化部署阶段后，延迟与成本成为核心瓶颈；流式架构优化加上模型蒸馏使推理成本下降一个数量级，同时精度不降反升。"
+  },
+  "generated_at": "2026-12-20T08:26:29+08:00",
+  "paper_tags": [
+    "ai/architecture",
+    "agent/harness"
+  ],
+  "product_insight": {
+    "highlight": "58ms 端到端延迟让语音 Agent 的响应节奏逼近真人对话，SAVA 轮次检测解决了打断与抢话问题，是语音产品体验从能用到好用的关键拐点。",
+    "opportunity": "客服、销售外呼、在线教育等场景可直接集成，将传统 IVR 菜单交互升级为自然语音对话，同时 $0.10/小时的极低成本使大规模部署可行。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "将说话人情绪与韵律特征纳入轮次预测模型，结合上下文语义做更精准的打断/让渡判断，而非仅依赖声学静默阈值。",
+    "wall": "低延迟流式模型在口音多样、高噪声环境下的鲁棒性仍有退化，SAVA 轮次检测对多语言和文化差异的适配尚未充分验证。"
+  },
+  "score": 86,
+  "short_label": "STT-1.5实时转写",
+  "signals": "MarkTechPost 报道；Inworld AI 官方发布 Realtime STT-1.5 模型",
+  "slug": "inworld-realtime-stt-15",
+  "sources": [
+    {
+      "name": "MarkTechPost",
+      "title": "Inworld AI Releases Realtime STT-1.5: 58 ms Speech-to-Text at $0.10 an Hour",
+      "url": "https://www.marktechpost.com/2026/12/19/inworld-realtime-stt-1-5-speech-to-text"
+    }
+  ],
+  "stage": "scale",
+  "summary": "流式语音识别延迟降至 58ms、会话英文错误率降 34%，配合 SAVA 轮次检测实现真正全双工对话体验，成本仅 $0.10/音频小时。",
+  "title": "Inworld STT-1.5: 58ms 流式语音转文字，成本压至每小时一毛钱",
+  "track": "AI 语音与实时交互"
+}

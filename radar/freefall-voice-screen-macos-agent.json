@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 42,
+    "research": 71
+  },
+  "date": "2026-12-20",
+  "detail": {
+    "architecture_or_setup": "架构分三层：语音 STT 层接收指令、视觉感知层解析当前屏幕元素与布局、决策执行层将意图映射为键鼠操作序列，支持接入任意后端模型。",
+    "bottleneck_and_next": "复杂多步骤任务的错误累积与回滚机制尚不成熟；下一步需引入操作验证器与用户确认节点，在自主性与安全性间取得平衡。",
+    "why_now": "多模态大模型的视觉理解能力在 2025-2026 年跨过桌面级 UI grounding 精度阈值，加上语音延迟降至百毫秒级，使得实时语音操控桌面从实验室走向可用产品。"
+  },
+  "generated_at": "2026-12-20T08:28:29+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "语音+屏幕双通道输入让 Agent 同时理解意图与界面状态，用户无需学习新 UI，直接在熟悉的桌面环境中用自然语言完成任务。",
+    "opportunity": "企业可将此模式复制到 Windows/Linux 桌面场景，针对 ERP、设计工具等高频桌面工作流做垂直语音操控层，降低 RPA 部署门槛。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "引入屏幕序列的时序记忆与操作因果图，训练模型从历史操作轨迹中学习界面状态转移规律，减少重复探索开销。",
+    "wall": "屏幕实时视觉 grounding 在高 DPI/多显示器/动态 UI 下定位精度仍不稳定，跨应用上下文传递缺乏统一表征。"
+  },
+  "score": 88,
+  "short_label": "Freefall桌面Agent",
+  "signals": "GitHub 33814 stars / 5776 forks；被定位为 OpenAI Skydive 的开源替代品",
+  "slug": "freefall-voice-screen-macos-agent",
+  "sources": [
+    {
+      "name": "GitHub Search (Browser & GUI Agents)",
+      "title": "walidboulanouar/freefall: The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent for macOS that works with any model.",
+      "url": "https://github.com/walidboulanouar/freefall"
+    }
+  ],
+  "stage": "early",
+  "summary": "将实时语音指令与屏幕视觉理解融合为统一操控链路，用户只需开口说话即可驱动 macOS 完成跨应用操作，把传统 GUI 手动点击流程压缩为一句话直达。",
+  "title": "Freefall: 语音驱动的 macOS 桌面操控 Agent，开源替代 Skydive",
+  "track": "浏览器与终端 Agent"
+}

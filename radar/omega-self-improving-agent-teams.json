@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 31,
+    "research": 82
+  },
+  "date": "2026-12-20",
+  "detail": {
+    "architecture_or_setup": "框架定义 Agent 角色、通信协议与自我改进循环：Agent 执行任务后评估结果、提取经验、调整策略，团队层面通过任务分解与结果聚合实现协作。",
+    "bottleneck_and_next": "当前 star 数表明仍处于早期验证阶段；核心挑战是自改进的评测标准缺失，需要建立 Agent 团队能力的纵向追踪基准。",
+    "why_now": "单 Agent 能力已触及天花板，复杂任务需要多 Agent 协作；同时 MCP 等协议标准化了工具调用接口，使 Agent 团队编排成为可行的工程问题。"
+  },
+  "generated_at": "2026-12-20T08:22:29+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning",
+    "agent/memory"
+  ],
+  "product_insight": {
+    "highlight": "Agent 不再是一次性执行器而是能持续迭代的团队成员，框架原生支持 Agent 间的任务分配、经验积累与策略进化。",
+    "opportunity": "企业可基于此框架构建'数字员工团队'——让多个专业 Agent 组成虚拟部门，在运营中自动优化流程，而非依赖人工调优 prompt。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "引入外部验证器对 Agent 自改进结果做独立评估，结合进化策略与课程学习框架，确保多 Agent 系统的改进方向可控且可收敛。",
+    "wall": "自我改进缺乏可靠的奖励信号定义，长时运行中的经验积累容易陷入局部最优或产生错误自我强化循环。"
+  },
+  "score": 82,
+  "short_label": "Omega自进化Agent",
+  "signals": "GitHub 2215 stars / 74 forks；Apache-2.0 开源协议；TypeScript 实现",
+  "slug": "omega-self-improving-agent-teams",
+  "sources": [
+    {
+      "name": "GitHub Search",
+      "title": "future-agi/omega: Next-generation open-source framework for long-running, self-improving autonomous AI agents and agent teams (Apache-2.0)",
+      "url": "https://github.com/future-agi/omega"
+    }
+  ],
+  "stage": "proto",
+  "summary": "提供多 Agent 协作与自我改进机制，让 Agent 团队在长时间运行中持续优化自身策略与工具使用，突破单次任务执行的范式限制。",
+  "title": "Omega: 面向长时运行、自我改进的自主 Agent 团队开源框架",
+  "track": "关键能力与评测拐点"
+}
