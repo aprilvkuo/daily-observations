@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 22,
+    "research": 76
+  },
+  "date": "2026-12-21",
+  "detail": {
+    "architecture_or_setup": "基于盲评锚定排名与零样本迁移校准录用概率，提供本地 Web GUI 与多模型 Agent Skill，覆盖主流顶会。",
+    "bottleneck_and_next": "校准可靠性与跨会议泛化仍需验证，下一步需要更大规模标注数据与长期追踪评测，提升决策可信度。",
+    "why_now": "AI 论文投稿竞争白热化，研究者需要可量化的录用概率与定位工具，现有评测缺乏校准与跨会议迁移能力。"
+  },
+  "generated_at": "2026-12-21T08:17:02+08:00",
+  "paper_tags": [
+    "agent/eval",
+    "rsi/verifier"
+  ],
+  "product_insight": {
+    "highlight": "把 AI 评测从通用打分变成可校准的录用概率，科研工作者获得可操作的投稿定位工具，评测结果可直接指导修改。",
+    "opportunity": "将校准评测扩展为科研服务产品，切入学术定位、论文优化与 AI 辅助审稿赛道，服务全球科研人群。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "建立跨会议校准协议与长期追踪数据集，结合可解释评审反馈，让 AI 论文评测从概率输出走向可信决策支持。",
+    "wall": "零样本迁移的校准可靠性是卡点：不同会议评审标准差异大，盲评锚定可能受样本偏差影响，缺乏长期验证。"
+  },
+  "score": 82,
+  "short_label": "学术评测 Agent",
+  "signals": "GitHub 1477 stars、89 forks，支持 ICLR、NeurIPS、ICML 等顶会，兼容 Codex、Claude、Gemini Agent Skill。",
+  "slug": "p-accept-ai-paper-acceptance-agent",
+  "sources": [
+    {
+      "name": "GitHub Search",
+      "title": "mikutyan4/P-Accept: Calibrated paper acceptance probability & positioning for top AI conferences (ICLR, NeurIPS, ICML) with zero-shot transfer to architecture venues — blind peer-anchored ranking, local Web GUI, and Codex/Claude/Gemini Agen",
+      "url": "https://github.com/mikutyan4/P-Accept"
+    }
+  ],
+  "stage": "proto",
+  "summary": "用零样本迁移校准顶会论文录用概率与定位，提供盲评锚定排名、本地 Web GUI 与多模型 Agent Skill。",
+  "title": "P-Accept：AI 论文录用概率校准与定位 Agent",
+  "track": "垂直行业 AI 应用"
+}

@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 25,
+    "research": 72
+  },
+  "date": "2026-12-21",
+  "detail": {
+    "architecture_or_setup": "采集会话操作轨迹，用 AI 压缩摘要并索引，未来会话启动时按相关性检索注入，形成记忆闭环，兼容多种 Agent 接口。",
+    "bottleneck_and_next": "压缩丢信息与检索噪声影响体验，下一步需要更细粒度记忆结构与相关性排序算法，并验证跨平台一致性。",
+    "why_now": "多平台 CLI Agent 爆发但各自记忆割裂，开发者需要跨会话积累项目上下文，低成本压缩+注入方案正好填补空白。"
+  },
+  "generated_at": "2026-12-21T08:23:02+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "agent/memory"
+  ],
+  "product_insight": {
+    "highlight": "用 AI 压缩+检索把瞬时会话变成可积累记忆，Coding Agent 从一次性工具变成越用越懂你的长期助手。",
+    "opportunity": "把 session memory 做成跨客户端统一中间件，切入 Agent 持久化与个性化记忆赛道，替代各平台碎片化记忆方案。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究结构化记忆图谱与遗忘曲线，结合检索增强压缩，建立跨会话记忆质量评测协议，让记忆可度量、可优化。",
+    "wall": "压缩保真度与检索相关性是卡点：压缩率过高丢关键细节，检索过宽引入噪声，跨会话一致性缺乏评测基准。"
+  },
+  "score": 88,
+  "short_label": "Agent 记忆中间件",
+  "signals": "GitHub 单日新增 144 stars，兼容 Claude Code、OpenClaw、Codex、Gemini、Copilot 等主流 Agent 客户端。",
+  "slug": "claude-mem-agent-session-memory",
+  "sources": [
+    {
+      "name": "GitHub Trending TS",
+      "title": "thedotmack/claude-mem: Persistent Context Across Sessions for Every Agent – Captures everything your agent does during sessions, compresses it with AI, and injects relevant context back into future sessions. Works with Claude Code, OpenClaw",
+      "url": "https://github.com/thedotmack/claude-mem"
+    }
+  ],
+  "stage": "proto",
+  "summary": "把 Agent 每次会话的操作用 AI 压缩成持久记忆，下次自动注入相关上下文，多平台 CLI Agent 通用。",
+  "title": "claude-mem：让 Coding Agent 跨会话记住上下文",
+  "track": "Coding 与软件工程"
+}

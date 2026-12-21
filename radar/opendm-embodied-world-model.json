@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 20,
+    "research": 88
+  },
+  "date": "2026-12-21",
+  "detail": {
+    "architecture_or_setup": "以多模态基础模型为 backbone，融合视觉、语言与动作空间，在开放世界数据上预训练，输出可迁移的具身决策能力。",
+    "bottleneck_and_next": "真实物理交互数据稀缺、泛化与精度不足，下一步需要更大规模真实世界数据集与仿真到现实的迁移方法。",
+    "why_now": "具身智能从单任务机器人走向通用操作，世界模型提供统一表征，开源社区需要可复用的 VLA 基础模型。"
+  },
+  "generated_at": "2026-12-21T08:21:02+08:00",
+  "paper_tags": [
+    "embodied/vla",
+    "embodied/world-model"
+  ],
+  "product_insight": {
+    "highlight": "用开放世界基础模型统一感知与决策，机器人不再依赖手工规则，而是基于世界理解做泛化操作。",
+    "opportunity": "以 VLA 世界模型为底座做机器人技能商店或仿真训练平台，切入具身智能中间件，降低机器人应用开发门槛。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "结合世界模型预测与物理约束训练，构建仿真-现实迁移评测，推动 VLA 从演示级走向可部署的具身智能。",
+    "wall": "开放世界泛化与真实物理交互是卡点：仿真到现实的差距、动作精度与多模态对齐仍缺大规模真实数据验证。"
+  },
+  "score": 86,
+  "short_label": "具身世界模型",
+  "signals": "GitHub 2597 stars、160 forks，定位 embodied-ai、vision-language-action、VLA 方向。",
+  "slug": "opendm-embodied-world-model",
+  "sources": [
+    {
+      "name": "GitHub Search (Embodied & Robotics AI)",
+      "title": "dexmal/opendm: An Open-World Foundation Model for General-Purpose Embodied Intelligence.",
+      "url": "https://github.com/dexmal/opendm"
+    }
+  ],
+  "stage": "proto",
+  "summary": "面向通用具身智能的开放世界基础模型，统一视觉-语言-动作，为机器人提供世界级理解与决策能力。",
+  "title": "OpenDM：面向通用具身智能的开放世界基础模型",
+  "track": "具身智能与硬件 AI"
+}

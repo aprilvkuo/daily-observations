@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 30,
+    "research": 80
+  },
+  "date": "2026-12-21",
+  "detail": {
+    "architecture_or_setup": "音频输入经实时编码后进入思考模型，输出文本推理与对话响应，支持流式处理，适配端侧部署。",
+    "bottleneck_and_next": "推理延迟与复杂任务能力仍需提升，下一步需要流式推理优化与真实场景实时评测，平衡速度与深度。",
+    "why_now": "语音交互从简单指令走向复杂多轮对话，端侧实时推理需求爆发，mini 化思考模型正好满足低延迟与隐私要求。"
+  },
+  "generated_at": "2026-12-21T08:19:02+08:00",
+  "paper_tags": [
+    "ai/reasoning",
+    "agent/harness"
+  ],
+  "product_insight": {
+    "highlight": "把思考能力塞进实时语音链路，语音 Agent 不再只是转写+回复，而是能推理、能多轮追问的实时交互体验。",
+    "opportunity": "基于 mini 化实时思考模型做端侧语音助手或实时多模态交互 SDK，切入低延迟语音 Agent 与实时交互应用。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究流式推理与增量解码，结合任务导向压缩，建立实时语音思考评测，推动端侧语音 Agent 走向实用。",
+    "wall": "实时性与思考深度的平衡是卡点：推理延迟影响交互流畅度，mini 化可能牺牲复杂推理能力，缺乏实时评测基准。"
+  },
+  "score": 85,
+  "short_label": "实时语音思考模型",
+  "signals": "Hugging Face 454 likes、2030 downloads，trendingScore 277，pipeline 为 audio-text-to-text。",
+  "slug": "realtime1-mini-thinker-voice-agent",
+  "sources": [
+    {
+      "name": "HF Models Trending",
+      "title": "HF Model · fishaudio/realtime1-mini-thinker (audio-text-to-text)",
+      "url": "https://huggingface.co/fishaudio/realtime1-mini-thinker"
+    }
+  ],
+  "stage": "proto",
+  "summary": "音频到文本的实时语音思考模型，支持低延迟语音交互，让端侧语音 Agent 具备推理与多轮对话能力。",
+  "title": "realtime1-mini-thinker：端侧实时语音思考 Agent",
+  "track": "AI 语音与实时交互"
+}

@@ -1,0 +1,42 @@
+{
+  "board": "challenges",
+  "coords": {
+    "maturity": 20,
+    "research": 90
+  },
+  "date": "2026-12-21",
+  "detail": {
+    "architecture_or_setup": "内部模型生成证明，Lean 负责形式化，GitHub 公开自然语言版本，形成生成加验证的科研流程。",
+    "bottleneck_and_next": "当前瓶颈是同行评审缺失与可复现性不足，下一步需要可验证证明数据集与更严格的数学评测基准。",
+    "why_now": "大模型推理能力逼近可形式化验证的门槛，数学成为首个出现千禧年级 AI 证明的领域。"
+  },
+  "generated_at": "2026-12-21T08:19:02+08:00",
+  "paper_tags": [
+    "ai/reasoning",
+    "rsi/verifier"
+  ],
+  "product_insight": {
+    "highlight": "数学证明从人工推导变为可机器验证的产物，科研工具链首次接住千禧年级难题。",
+    "opportunity": "把形式化验证、自动定理证明与 AI 假设生成做成面向科研团队的产品，切入 AI 科研基础设施。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "用可验证证明作为训练信号，构建数学推理评测与自一致性训练闭环，推动模型从猜想到证明。",
+    "wall": "证明未经同行评审，模型可能依赖搜索或合成数据，泛化性与可解释性仍待验证。"
+  },
+  "score": 86,
+  "short_label": "AI 数学证明",
+  "signals": "The Decoder 报道，证明已开源在 GitHub，尚未完成同行评审。",
+  "slug": "openai-math-proof-agent",
+  "sources": [
+    {
+      "name": "The Decoder",
+      "title": "OpenAI claims its internal AI model has cracked another major unsolved problem in mathematics",
+      "url": "https://the-decoder.com/openai-claims-its-internal-ai-model-has-cracked-another-major-unsolved-problem-in-mathematics"
+    }
+  ],
+  "stage": "proto",
+  "summary": "OpenAI 内部模型产出 Birch and Swinnerton-Dyer 猜想弱形式的证明，Lean 形式化与自然语言证明已放 GitHub，未同行评审。",
+  "title": "OpenAI 内部模型攻克千禧年数学猜想，AI 科研新范式来了",
+  "track": "关键能力与评测拐点"
+}
