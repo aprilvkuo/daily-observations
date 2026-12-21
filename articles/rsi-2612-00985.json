@@ -1,0 +1,73 @@
+{
+  "category": "rsi",
+  "content_type": "paper",
+  "date": "2026-12-21",
+  "generated_at": "2026-12-21T08:42:39+08:00",
+  "markdown": "# 1280 个视觉 token 内单遍定位：Manina-4B-HD-1.0 把手机 GUI 定位做成了\"一次前向传播\"\n\n摘要：这篇论文提出 Manina-4B-HD-1.0，一个 40 亿参数的手机 GUI 定位模型，核心是把\"点击哪里\"从多步自回归生成改成一次前向传播的空间读取，视觉预算严格限制在 1280 个 token。作者自报在 ScreenSpot-v2 上达到 96.81% 点击准确率，并在 iOSWorld 的纯视觉端到端评测中与 Claude Opus 4.6 打平。可信度信号中等：有官方代码和权重，但论文是预印本、零引用，且没有独立复现或同行评审证据，部分关键数字仍需待核。\n\n## 问题与缺口\n\n先说大白话：让 AI 操作真实手机，第一步是\"看懂屏幕、点对地方\"。现在的通用视觉语言模型（VLM）通常把定位做成\"逐个 token 生成坐标数字\"，比如先输出 `x=0.3`，再输出 `y=0.7`。这条路有两个明显毛病：一是慢，一个查询要连续解码十几步；二是容易在特定场景系统性出错，尤其是不带文字标签的图标（分享、设置、返回、过滤器、媒体控制按钮）和又宽又扁的列表行。\n\n这篇论文把问题框定在两个相互冲突的现实约束里：\n\n1. **token 效率与单遍执行**：现代手机截图分辨率很高（论文提到 1170×2532 及以上），VLM 的上下文预算很快被耗尽；而自回归坐标生成每查询就要十几步解码。\n2. **无标签图形的歧义**：4B 规模的 VLM 对带文字的按钮已经接近饱和（论文称 ScreenSpot-v2 移动端文字定位 >99%），但遇到无标签图标和宽行时准确率断崖式下降。\n\n作者的目标很明确：做一个紧凑、可复现的参考模型，在\"每屏最多 1280 个视觉 token、单次前向传播\"的硬预算下，把手机 GUI 定位做准。这个预算意味着什么？按论文设定，1280 个 token 对应 32×32 像素合并成的网格，大约就是 40 万像素的分辨率上限——比满血 VLM 能吃的分辨率低得多，所以\"省 token\"不是锦上添花，而是必须。\n\n## 方法\n\n方法的核心改动可以用一句话概括：**不再让模型\"说\"出坐标，而是让模型\"读\"出坐标。**\n\n```mermaid\nflowchart LR\n    subgraph 输入\n        S[手机截图<br/>≤1280 视觉 token]\n        Q[自然语言目标<br/>如\"顶栏的分享按钮\"]\n    end\n    S --> B[Qwen/Qwen3.5-4B 骨干<br/>单次前向传播]\n    Q --> B\n    B --> H[ManinaLocatorHead<br/>空间读取头]\n    H --> P1[存在概率 p_present]\n    H --> P2[归一化边界框 B̂]\n    H --> P3[定位质量 p_iou]\n    P1 & P2 & P3 --> C[联合置信度 c = p_present × p_iou]\n    C --> R[Top-16 候选框<br/>按空间支持一致性排序]\n```\n\n具体有三点：\n\n**1. 单遍空间读取（Single-Pass Spatial Readout）。** 截图被压缩到最多 1280 个视觉 token，和语言查询一起进入 Qwen/Qwen3.5-4B 骨干网络，只走一次前向传播。末端接一个轻量的 ManinaLocatorHead，直接从查询表示和视觉 token 网格读取三样东西：目标在屏幕上的存在概率、归一化的边界框坐标、以及预测的 IoU 质量分。三者相乘得到联合置信度。这省掉了多步解码，论文报告在 Hugging Face ZeroGPU 上约 300ms 的预热延迟。\n\n**2. 分布一致性的候选选择（Distribution-Consistent Candidate Selection）。** 这是论文自认最核心的技术增量。直觉上，\"选置信度最高的那个 patch\"有个系统性偏差：宽列表行覆盖的 patch 多，单 patch 的概率质量被摊薄，argmax 会天然惩罚宽行。论文的做法是：对 Top-16 候选框，计算\"候选框上的均匀分布\"与\"预测的空间分布\"之间的 KL 散度，选散度最小的框（support_kl）；可选地再按预测的 IoU 加权（support_kl_iou）。简单说，就是不再只看\"哪个点最响\"，而是看\"哪个框的整体分布最像目标\"。\n\n**3. 评估完整性声明。** 作者强调训练数据零真实用户截图、零日志，并用 dHash 和 SHA-256 对 ScreenSpot-v2 评测图做了去污染。这些是重要的工程纪律，但属于作者自述，独立验证状态待核。\n\n## 实验与结果\n\n以下数字均来自论文自报，未经独立复现。\n\n**ScreenSpot-v2 定位基准。** 评测协议是确定性的单遍贪婪前向传播：零放大裁剪、零多采样投票、零模型集成。关键对照是\"同预算基线\"——把未修改的 Qwen/Qwen3.5-4B 用官方 computer_use 工具调用提示词、在完全相同的 1280 token 预算下跑。\n\n| 模型 | 参数量 | 视觉 token | 移动端文字 | 移动端图标 | 移动端总计 | 全量 |\n|---|---|---|---|---|---|---|\n| Qwen/Qwen3.5-4B（基线） | 4B | 1,280 | 99.31% | 89.57% | 95.21% | 93.08% |\n| Qwen/Qwen3.5-4B（基线） | 4B | 4,000 | 99.31% | 88.15% | 94.61% | 93.40% |\n| Manina-4B-HD-1.0 | 4B | 1,280 | 99.31% | 93.36% | 96.81% | 94.18% |\n\n几个值得注意的点：\n\n- 基线在 1280 token 下移动端文字已达 99.31%，说明文字按钮对 4B 模型不是难题；真正的差距在图标（89.57% vs 93.36%）和整体（93.08% vs 94.18%）。\n- 把基线预算扩大到 4000 token，图标准确率反而从 89.57% 掉到 88.15%——这印证了论文的论点：单纯堆分辨率解决不了无标签图标的系统性误差，方法设计比预算更重要。\n- 论文宣称相对基线\"图标定位错误减少 36.4%\"，这个 36.4% 是错误率相对下降（(89.57−88.15) 与 (93.36−89.57) 的比值），不是绝对准确率提升 36.4 个百分点，阅读时别误读。\n- 在 133 个原生 iOS 任务的 iOSWorld 上，Manina-4B-HD-1.0 作为定位器、搭配 gpt-4o-2024-11-20 作为高层规划器，在纯视觉（零 XML 无障碍树）条件下达到 26.3% 全任务通过率，与 Claude Opus 4.6 打平，超过 GPT-5.4 的 20.3%。rubric 标准满足率 65.5%。\n\n**一个需要留意的对照结构。** 表 2 里\"Claude Opus 4.6\"是端到端 VLM，而 Manina 方案是\"定位器 + 规划器\"的拼接架构。两者在 26.3% 上打平，说明这个 4B 定位器确实把早期规划器（gpt-4o）的能力释放到了 frontier 模型水平，但\"打平\"不等于\"超越\"，也不等于架构等价。\n\n## 局限与未验证之处\n\n这部分按可信度信号阶梯逐条对照，不回避短板。\n\n**1. 预印本、零引用、零独立复现。** 论文风险标签为 `preprint_only` 和 `uncited`，可信度评分 38/100，质量分 4/10。没有 OpenReview 审稿记录、没有第三方复现、没有引用。论文里所有\"我们达到\"\"我们超越\"都是作者自报。\n\n**2. 基线公平性存疑。** 这是最值得 scrutiny 的一点。论文把\"官方 computer_use 提示词 + greedy 解码\"的 Qwen 基线作为对照，但基线本身没有用 Manina 的 support_kl 解码策略，也没有用同样的空间读取头。换句话说，Manina 的优势可能来自\"更好的解码策略\"而非\"更好的模型\"。论文虽然做了同预算对照，但没有做\"基线 + support_kl\"的消融，无法回答：如果给 Qwen 基线装上同样的解码器，差距还剩多少？这个缺口直接决定 36.4% 错误率下降有多少是方法贡献、有多少是解码策略贡献。\n\n**3. 单基准、单协议。** 全部定位结果来自 ScreenSpot-v2 一个基准的单一确定性协议。没有跨基准（如 Android 生态、其他 GUI  grounding 数据集）、没有随机性/多次运行方差、没有成本（token 消耗、延迟）的完整披露。iOSWorld 是端到端任务，但定位器只是其中一环，26.3% 的通过率无法拆解出定位器的独立贡献。\n\n**4. 数据去污声明待核。** \"dHash + SHA-256 去污染\"是好的工程实践，但声明本身没有给出可审计的去污日志或第三方验证。训练数据是否真的零泄漏，目前只能采信作者自述。\n\n**5. 宣传口径与证据强度的错位。** 论文标题和摘要用\"outperforming 8B-scale baselines\"、\"matching Claude Opus 4.6\"这类强表述，但支撑这些表述的证据链（单基准、作者自报、无独立验证）相对薄弱。这种错位是 `hype_risk` 的典型信号，读者应把结论当作\"有希望的初步结果\"而非\"已验证的 SOTA\"。\n\n## 对 RSI 的启发\n\n尽管证据强度有限，这篇工作对递归自我改进（RSI）、Agent 自进化、具身智能和 AI 工程 harness 仍有几条可落地的启发：\n\n**1. 定位器与规划器的解耦是可复用的架构模式。** Manina 方案证明：一个 4B 的专用定位器可以撑起端到端 agent 的视觉 grounding，让规划器（哪怕是 gpt-4o 这种早期模型）在纯视觉条件下达到 frontier 水平。这对 RSI 的启示是：自进化 agent 不必每次都让大模型\"看+想+动\"一体化，可以把 grounding 下沉为可复用的专用组件，降低每次迭代的计算成本。\n\n**2. 单遍空间读取头是低成本的工程组件。** 把坐标生成从自回归解码改成单次前向传播的读取头，直接省掉多步解码延迟。这个组件（ManinaLocatorHead 的设计思路）可以移植到其他需要低延迟定位的 agent harness，尤其是硬件在环（hardware-in-the-loop）场景，300ms 级延迟比多步解码的秒级延迟更适合实时闭环。\n\n**3. support_kl 解码策略是可迁移的算法组件。** \"按空间支持一致性排序候选框\"不依赖特定模型，只要输出空间分布即可应用。对于 RSI 中的 self-evaluation 或 verifier 设计，这种\"分布一致性\"思想可以迁移到\"评估器对候选动作的置信度校准\"，减少 argmax 对宽动作空间的系统性偏差。\n\n**4. 开源权重与评测代码是可复用的工程资产。** 论文提供了 HuggingFace 权重和可复现评测代码，降低了他人基于此做 RSI 迭代的门槛。但要注意：代码仓库（github.com/onehumanbeing/esp32-iphone-agent）与论文主体（manina.ai）的归属关系需要读者自行核实，且仓库活跃度（6261 stars）与论文引用数（0）的错位提示社区验证尚未充分。\n\n**5. 尚未验证的假设。** \"同预算基线\"的公平性、support_kl 在基线上的消融效果、跨基准泛化、数据去污的独立性，都是未验证假设。在 RSI 中引用或基于此工作做自进化迭代前，建议先做小规模独立复现，尤其验证第 2 条（基线 + support_kl）是否成立。\n\n## 来源\n\n- 论文（arXiv 预印本，作者自报全部结果）：[Manina-4B-HD-1.0: Single-Pass Mobile GUI Grounding at a 1,280-Token Visual Budget](https://arxiv.org/abs/2612.00985)\n- 论文 PDF：[https://arxiv.org/pdf/2612.00985v1.pdf](https://arxiv.org/pdf/2612.00985v1.pdf)\n- HuggingFace 权重与评测代码：[https://huggingface.co/manina-ai/Manina-4B-HD-1.0](https://huggingface.co/manina-ai/Manina-4B-HD-1.0)\n- 项目页面：[https://manina.ai?ref=hf](https://manina.ai?ref=hf)\n- GitHub 代码仓库（归属需读者自行核实）：[https://github.com/onehumanbeing/esp32-iphone-agent](https://github.com/onehumanbeing/esp32-iphone-agent)\n- 评测基准 ScreenSpot-v2 与 iOSWorld 的原始论文引用见论文参考文献 [1][2][6]\n",
+  "paper": {
+    "arxiv_id": "2612.00985v1",
+    "authors": [
+      "Henry Yuan"
+    ],
+    "code_url": "https://github.com/onehumanbeing/esp32-iphone-agent",
+    "pdf_url": "https://arxiv.org/pdf/2612.00985v1.pdf",
+    "published": "2026-12-01",
+    "title": "Manina-4B-HD-1.0: Single-Pass Mobile GUI Grounding at a 1,280-Token Visual Budget",
+    "url": "https://arxiv.org/abs/2612.00985"
+  },
+  "recommendation": {
+    "breakdown": {
+      "community": {
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；强社区关注(stars=6261,upvotes=7)(+4)；机构/项目页完整(+2)",
+        "score": 10
+      },
+      "credibility": {
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；含held-out/OOD或榜单验证(+4)",
+        "score": 10
+      },
+      "novelty": {
+        "max": 20,
+        "reason": "同预算下用单遍读取头+支持一致性解码对 4B 基线有实质改进，但消融不完整、基线公平性存疑",
+        "score": 12
+      },
+      "practicality": {
+        "max": 15,
+        "reason": "定位器与规划器解耦架构、单遍读取头和 support_kl 解码策略可直接复用，但落地前需验证基线公平性",
+        "score": 10
+      },
+      "reproducibility": {
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×6(+4)；公开Benchmark评测(+3)",
+        "score": 15
+      },
+      "rigor": {
+        "max": 15,
+        "reason": "单基准单协议、无消融与跨任务验证、无独立复现，关键数字均为作者自报",
+        "score": 6
+      }
+    },
+    "deductions": [],
+    "max": 100,
+    "objective_score": 35,
+    "rubric_score": 28,
+    "tier": "选择性浏览",
+    "total": 63
+  },
+  "schema_version": 1,
+  "slug": "rsi-2612-00985",
+  "source": {
+    "producer": "free-pool"
+  },
+  "summary": "4B 参数手机 GUI 定位模型，单遍空间读取替代多步坐标解码，在 1280 token 预算下自报 ScreenSpot-v2 96.81% 准确率并与 Claude Opus 4.6 在 iOSWorld 打平；预印本零引用，基线公平性与独立复现待核。",
+  "tags": [
+    "domain:agent",
+    "sub:harness",
+    "evidence:B",
+    "Single-Pass Spatial Readout",
+    "Token Efficiency",
+    "Grounding-Planning Decoupling"
+  ],
+  "title": "1280 个视觉 token 内单遍定位：Manina-4B-HD-1.0 把手机 GUI 定位做成了“一次前向传播”"
+}
