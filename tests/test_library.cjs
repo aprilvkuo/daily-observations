@@ -69,7 +69,7 @@ assert.deepEqual(filterPapers(papers, { evidence: 'A' }).map((p) => p.slug), ['s
 assert.deepEqual(filterPapers(papers, { tag: 'Self-Play' }).map((p) => p.slug), ['skill-sp']);
 assert.deepEqual(filterPapers(papers, { domain: 'rsi', sub: 'model', evidence: 'A', tag: 'Skill Library' }).map((p) => p.slug), ['skill-sp']);
 
-// Grouping follows canonical taxonomy order and resolves legacy track:L2 -> rsi:harness
+// Grouping follows filtered order and resolves legacy track:L2 -> rsi:harness
 const groups = groupPapers(filterPapers(papers, { domain: 'rsi' }));
 assert.deepEqual(groups.map((g) => g.key), ['rsi:model', 'rsi:harness']);
 assert.deepEqual(groups[0].items.map((p) => p.slug), ['skill-sp']);
@@ -199,4 +199,13 @@ assert.equal(gmActiveTag.singleDomain, true);
 assert.ok(gmActiveTag.topMethods.includes('UniqueOne'));
 assert.equal(MAX_METHOD_HUBS, 28);
 
+
+// A new Agent article must outrank the older RSI group in latest-first mode.
+const mixed = [...scored, { ...scored[0], domain: "agent", sub: "harness", date: "2026-12-21", slug: "latest" }];
+for (const order of ["desc", "asc", "score_desc"]) {
+  const ranked = filterPapers(mixed, { order });
+  const grouped = groupPapers(ranked);
+  assert.deepEqual(grouped.map(g => g.key), [...new Set(ranked.map(p => p.domain + ":" + p.sub))]);
+  assert.equal(grouped[0].items[0], ranked[0]);
+}
 console.log('Paper search, two-tier taxonomy, venue filtering, method tags, grouping, score & date ordering, graph model, and input stability verified');

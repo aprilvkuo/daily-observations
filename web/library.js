@@ -215,7 +215,9 @@
         items: bucket.items,
       });
     }
-    return ordered;
+    // Preserve first appearance in the sorted results, including fallback groups.
+    const byKey = new Map(ordered.map(group => [group.key, group]));
+    return Array.from(buckets.keys(), key => byKey.get(key));
   }
 
   if (typeof module !== 'undefined') {
