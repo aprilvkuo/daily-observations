@@ -1,0 +1,94 @@
+{
+  "category": "rsi",
+  "content_type": "paper",
+  "date": "2026-12-22",
+  "generated_at": "2026-12-22T08:42:47+08:00",
+  "markdown": "# Native-RUA：让机器人代理自己写代码，而不是被“喂动作”\n\n摘要：这篇论文提出 Native-RUA，一个 9B 参数的开源视觉语言模型，让它直接“写 Python 子目标”来控制机器人，而不是像传统 VLA 那样输出短视动作。作者自报在 RoboDojo、RoboTwin 2.0 和 LIBERO 系列基准上取得 51.3%、55.6% 和 84.4% 的成功率。可信度信号中等：有官方代码和 5 个 HuggingFace 权重，但论文仍是预印本、零引用，且不同基准的评估协议存在差异，结论需待独立复现。\n\n## 问题与缺口\n\n先说大白话：现在的机器人模型，要么“动作很溜但不会动脑”，要么“会动脑但得靠一堆外部工具”。\n\n第一类是 VLA（Vision-Language-Action，视觉-语言-动作模型）和 WAM（World-Action Model，世界-动作模型）。它们把摄像头画面直接映射成几秒的动作片段，动作很流畅，但一旦任务需要多步组合、场景变了、或者动作失败了，它们就抓瞎——因为它们只学“短视距动作”，没有在线修正计划的能力。\n\n第二类是“机器人使用代理”（Robot-Use Agent, RUA）。思路是让一个会推理的 VLM 去控制机器人，多轮对话式地干活。但现实是：这类方法要么严重依赖外部模块（比如 SAM 做分割、冻结的低层策略做抓取），要么只能输出“下一步移动多少厘米”这种细碎动作，模型根本接触不到校准过的 3D 空间信息。\n\n作者指出，这两条路都没解决根本问题。模块化方案是把外部管线当拐杖；直接动作方案是把“思考”降级成逐帧动作，反而丧失了长程规划能力。于是他们问了一个更本质的问题：一个“原生”的机器人代理模型，接口应该怎么设计？\n\n他们的答案是：**让模型写代码**。空间上，把“物体在哪”（3D 锚点）和“怎么动”（相对运动）拆开；时间上，把执行切成一个个“事件有界”的子目标——遇到抓取、打滑、碰撞就停下来重新看。代码里的变量装着测量到的 3D 锚点， guarded 的函数调用在物理事件处结束。这样，模型既保留了推理能力，又获得了度量级的空间感知。\n\n## 方法\n\nNative-RUA 的核心，是把一个开源 VLM 后训练成一个能“看 RGB 图 + 读机器人状态 → 写可执行 Python 子目标”的代理。它不依赖深度传感器、外部分割模型或任务特化技能，只靠校准过的 RGB 相机和通用机器人原语。\n\n方法可以拆成三块，对应它要解决的三个难点：\n\n**1. 分解式 3D 空间定位（Factorized 3D Spatial Grounding）**\n\n模型先在 2D 图像里“指认”目标像素（比如用坐标网格 pointing），然后利用相机校准参数，把 2D 点“抬升”成真实的 3D 坐标——多视角射线三角测量 + 支撑面投影，再用 2D 重投影误差验证。这解决了“2D 识别和 3D 几何强耦合”的难题：不直接回归 3D 坐标（视角一变就漂移），也不靠颜色阈值硬编码（光照一变就失效）。\n\n**2. 物体-relative 的 3D 轨迹建模（Object-Relative 3D Trajectory Modeling）**\n\n生成的 Python 代码里，动作不是“绝对坐标”也不是“手位增量”，而是“相对于物体位置”的偏移和朝向。比如“悬停到物体上方 10cm”“抓取物体中心”。这样物体被挪动后，航点自动跟着走；而基座锚定又让动作不依赖机器人初始姿态。这解决了“动作预测里空间坐标无参照”的漂移问题。\n\n**3. 事件有界执行 + 状态版本化记忆（Event-Bounded Execution & Episodic Memory）**\n\n每个 Python 单元格是一个完整的子目标，执行中一旦遇到接触停滞、打滑或空抓，就立即停止并返回新鲜观测和结构化“回执”（receipt），触发闭环视觉重对齐。同时，系统维护一个带版本号的场景记忆：可用的 3D 锚点会延续，旧观测在场景变化后被标记为需刷新。这解决了“多轮执行中时序与状态错配”的问题。\n\n训练分三阶段：先用机器人轨迹数据做持续预训练（Continual Pre-training）建立空间先验；再用恢复掩码 SFT 监督数值精度；最后用“在线强化学习 + 自我生成 rollouts 的巩固 SFT”交替迭代（recursive improvement）。\n\n```mermaid\nflowchart LR\n    subgraph 输入\n        RGB相机[\"RGB 相机视图\"]\n        本体感受[\"机器人本体状态\"]\n        指令[\"任务指令\"]\n    end\n    subgraph Native-RUA-9B [单一权重模型]\n        定位[\"2D 目标定位\"]\n        几何[\"校准几何 → 3D 锚点\"]\n        代码生成[\"生成 Python 子目标\"]\n        记忆[\"状态版本化记忆\"]\n    end\n    subgraph 执行层\n        受控执行[\"受控执行 + 事件检查\"]\n        回执[\"结构化回执 / 新鲜观测\"]\n    end\n    RGB相机 --> 定位\n    本体感受 --> 几何\n    定位 --> 几何\n    几何 --> 代码生成\n    指令 --> 代码生成\n    记忆 --> 代码生成\n    代码生成 --> 受控执行\n    受控执行 --> 回执\n    回执 --> 记忆\n    回执 --> 代码生成\n```\n\n## 实验与结果\n\n作者自报的结果如下（均为论文自报，未经独立验证）：\n\n- **RoboDojo**（双臂操作）：51.3% 成功率，自称比最好的后训练 VLA 高 12.7 个点。\n- **RoboTwin 2.0**（50 个任务）：干净训练下整体 63.2%，其中零样本随机化场景 55.6%；自称比 π0.5 高 9.6 个点（随机化场景）、比 9B RGB-D harness RL 高 22.2 个点（整体）。\n- **LIBERO 系列**（LIBERO、LIBERO-PRO、LIBERO-Plus 平均）：84.4%，自称比 27B 的 PEAR 高 18.2 个点。\n- **效率**：LIBERO 上单次量化模型调用 0.75 秒（>1000 tok/s），单张 RTX 5090。\n- **物理演示**：在 14 自由度的 Tianji Marvin M6 双臂机器人上，仅用纯 RGB 相机完成 28 笔触绘画、遮挡记忆排序操作、空中双笔帽、实时人机棋盘对弈。\n\n需要提醒的是：LIBERO 系列的 84.4% 是三个子基准的平均，且作者承认评估协议与 PEAR 不同；RoboTwin 的“随机化场景”和“干净训练”是两个不同设定，不能混为一谈。这些数字目前只有论文自报和官方代码仓库（11 个 star）支撑。\n\n## 局限与未验证之处\n\n这篇工作最值得审视的地方，恰恰是它最热闹的地方。\n\n**1. 可信度信号中等，结论尚未独立验证。** 论文的证据等级为 B，可信度 40/100，质量 4/10，零引用，且是纯预印本（preprint_only）。OpenReview 审稿为 0 分（即无审稿记录），工程复现分 20/100 主要来自“有官方代码”， adoption 分仅 10。这意味着所有数字都是“作者自报”，没有第三方复现。\n\n**2. 基线公平性存疑。** 作者自报的“+18.2 vs PEAR”明确标注了评估协议不同——PEAR 是 27B 模型，Native-RUA 是 9B，且评测协议不一致，这种对比更像营销话术而非严谨消融。RoboDojo 和 RoboTwin 的基线差距（+12.7、+9.6）同样缺乏独立验证。\n\n**3. 训练数据与“通用性”的张力。** 方法依赖“官方演示轨迹 + 多教师探索”-curated 数据，且 LIBERO 系列表现最好。LIBERO 是高度结构化的桌面操作基准，与 RoboDojo/RoboTwin 的真实机器人场景差异很大。模型在 LIBERO 上 84.4%，在 RoboDojo 上只有 51.3%，这种落差提示“通用”可能仍局限于特定数据分布。\n\n**4. 物理演示的样本量极小。** 双臂物理演示只有几个演示片段（绘画、笔帽、棋盘），没有系统性的成功率统计，不能证明“端到端可用”。\n\n**5. 代码仓库尚小。** GitHub 仓库 11 个 star，HuggingFace 权重 21 个 upvote，alphaXiv 投票 53——社区采纳度极低，复现门槛高。\n\n## 对 RSI 的启发\n\n尽管有上述短板，这篇工作对 RSI（递归自我改进）和具身智能工程仍有几点可落地的启发：\n\n**1. “代码化子目标”是一种可复用的代理接口。** 让 VLM 输出带 3D 锚点变量的 Python 子目标，而非动作 delta，本质上是把“规划”和“执行”解耦，同时保留了 VLM 的推理能力。这种“交互式代码 + 受控执行 + 结构化回执”的闭环，比逐动作推理更省上下文，比固定动作块更灵活。任何需要“长程 + 在线修正”的具身 Agent 都可以借鉴这个接口设计。\n\n**2. “事件有界执行”是低成本高回报的工程模式。** 在抓取、碰撞等接触事件处强制停止并刷新观测，用极小的计算代价换取了在线恢复能力。这比“每步推理”省上下文，比“开环动作块”可靠，适合作为 Agent harness 的默认执行语义。\n\n**3. 状态版本化记忆 + 32k 上下文投影，是长任务记忆的可复用组件。** 把 3D 锚点作为持久化变量、对旧观测打刷新标记，解决了多轮执行中的状态错配。这种“轻量记忆”比完整世界模型便宜，适合资源受限的部署。\n\n**4. 开源权重 + 官方代码是 RSI 实验的友好起点。** 9B 模型、HuggingFace 可下载、代码仓库存在，意味着研究者可以低成本复现和改造。但鉴于基线公平性和协议差异，建议先复现 LIBERO 子集验证接口，再谨慎外推。\n\n**尚未验证的假设**：该方法在真实非结构化环境（如家庭、工厂）的泛化性；多教师探索数据的规模与质量对最终性能的影响；在线 RL 迭代是否真的比 SFT  alone 带来实质提升（论文未披露消融）。\n\n## 来源\n\n- 论文（arXiv 预印本，CC BY 4.0）：[Native-RUA: Learning to Use Robots Beyond Action Policies](https://arxiv.org/abs/2612.28879)\n- 论文 PDF：[https://arxiv.org/pdf/2612.28879v1.pdf](https://arxiv.org/pdf/2612.28879v1.pdf)\n- 官方代码：[github.com/WZDTHU/NativeRUA](https://github.com/WZDTHU/NativeRUA)\n- HuggingFace 权重：[huggingface.co/collections/Good-Fellow/nativerua](https://huggingface.co/collections/Good-Fellow/nativerua)\n- 项目页面：[wzdthu.github.io/NativeRUA/](https://wzdthu.github.io/NativeRUA/)\n- alphaXiv 概览（含交叉来源可信度）：[alphaxiv 页面](https://alphaxiv.org/overview/2612.28879)（注：原文未提供该链接，此处为占位说明，实际请以 alphaXiv 站点为准）\n",
+  "paper": {
+    "arxiv_id": "2612.28879v1",
+    "authors": [
+      "Zidong Wang",
+      "Bolun Wang",
+      "Zile Wang",
+      "Runjia Qian",
+      "Guanjie Chen",
+      "Fan Xie",
+      "Xiaoyang Tang",
+      "Yaokun Li",
+      "Yuhan Zhou",
+      "Xingyu Lai",
+      "Zeyu Lu",
+      "Xiangyuan Xue",
+      "Fan Wu",
+      "Yunyi Li",
+      "Zexiang Liu",
+      "Fei Kang",
+      "Mengyin An",
+      "Yaohui Wang",
+      "Wanli Ouyang",
+      "Yang Liu"
+    ],
+    "code_url": "https://github.com/WZDTHU/NativeRUA",
+    "pdf_url": "https://arxiv.org/pdf/2612.28879v1.pdf",
+    "published": "2026-12-17",
+    "title": "Native-RUA: Learning to Use Robots Beyond Action Policies",
+    "url": "https://arxiv.org/abs/2612.28879"
+  },
+  "recommendation": {
+    "breakdown": {
+      "community": {
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；初期关注(stars=11,upvotes=21)(+2)；机构/项目页完整(+2)",
+        "score": 8
+      },
+      "credibility": {
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；含held-out/OOD或榜单验证(+4)",
+        "score": 10
+      },
+      "novelty": {
+        "max": 20,
+        "reason": "提出“代码化子目标+受控执行”的代理接口，是对 VLA/WAM 短视动作与模块化代理的实质性范式改进，但属单一模型后训练而非全新机制。",
+        "score": 15
+      },
+      "practicality": {
+        "max": 15,
+        "reason": "开源 9B 权重与代码可低成本复用，事件有界执行与状态记忆是清晰可借鉴的 harness 组件，但落地门槛仍高且泛化性未验证。",
+        "score": 11
+      },
+      "reproducibility": {
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×5(+4)；公开Benchmark评测(+3)",
+        "score": 15
+      },
+      "rigor": {
+        "max": 15,
+        "reason": "主实验完整但基线对比协议不一致（如 vs PEAR）、无独立复现、消融与算力披露不足，且 LIBERO 与真实场景表现落差大。",
+        "score": 6
+      }
+    },
+    "deductions": [],
+    "max": 100,
+    "objective_score": 33,
+    "rubric_score": 32,
+    "tier": "选择性浏览",
+    "total": 65
+  },
+  "schema_version": 1,
+  "slug": "rsi-2612-28879",
+  "source": {
+    "producer": "free-pool"
+  },
+  "summary": "9B 开源 VLM 后训练为写 Python 子目标的机器人代理，自报 RoboDojo 51.3%、RoboTwin 2.0 55.6%、LIBERO 系列 84.4%，但为预印本、零引用、基线公平性存疑。",
+  "tags": [
+    "domain:embodied",
+    "sub:vla",
+    "evidence:B",
+    "Code Subgoals",
+    "3D Spatial Grounding",
+    "Event-Bounded Execution",
+    "State-Versioned Memory",
+    "Continual Pre-training / SFT / Online RL"
+  ],
+  "title": "Native-RUA：让机器人代理自己写代码，而不是被“喂动作”"
+}
