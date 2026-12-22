@@ -1,0 +1,41 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 78,
+    "research": 66
+  },
+  "date": "2026-12-22",
+  "detail": {
+    "architecture_or_setup": "在 Terminal-Bench 4.1 上优化编码 Agent 的执行路径，以更低能耗完成相同任务，体现模型与执行策略的协同设计。",
+    "bottleneck_and_next": "单一基准能耗不能代表全场景效率；下一步需建立多维评测，并探索模型压缩、缓存与调度策略的进一步结合。",
+    "why_now": "GitHub 与微软联合发布 Copilot Fusion 能效分析，说明编码 Agent 已进入规模化阶段，能效成为产品竞争的新维度。"
+  },
+  "generated_at": "2026-12-22T08:12:43+08:00",
+  "paper_tags": [
+    "agent/harness"
+  ],
+  "product_insight": {
+    "highlight": "编码 Agent 的竞争从纯准确率转向能效比：在保持任务能力的同时显著降低每次尝试能耗，为规模化产品提供成本与可持续优势。",
+    "opportunity": "将能效纳入 AI 编程产品的核心指标，优先选择低能耗执行路径，并在产品传播中把能效作为差异化卖点。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "建立覆盖能耗、延迟与成功率的三维评测体系，推动编码 Agent 从追求单次任务完成转向可持续的规模化执行。",
+    "wall": "Terminal-Bench 4.1 的能耗对比是单一基准下的相对结果；真实开发场景的能耗、延迟与任务成功率仍需更全面的评测。"
+  },
+  "score": 89,
+  "short_label": "Copilot Fusion",
+  "signals": "GitHub Blog 发布；微软 AI for Good Lab 联合分析；Terminal-Bench 4.1 能耗对比。",
+  "slug": "copilot-fusion-energy-efficiency",
+  "sources": [
+    {
+      "name": "GitHub Blog AI & ML",
+      "title": "How GitHub Copilot Fusion can save energy on coding agent tasks",
+      "url": "https://blog.github.com/ai-and-ml/github-copilot/how-github-copilot-fusion-can-save-energy-on-coding-agent-tasks"
+    }
+  ],
+  "stage": "scale",
+  "summary": "GitHub 与微软 AI for Good Lab 分析显示，Copilot Fusion 在 Terminal-Bench 4.1 上每尝试能耗比第二名低约 41%。",
+  "title": "Copilot Fusion：编码 Agent 能效优化的新标杆",
+  "track": "Coding 与软件工程"
+}

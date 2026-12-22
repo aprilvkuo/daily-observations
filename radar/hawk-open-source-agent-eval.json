@@ -1,0 +1,42 @@
+{
+  "board": "challenges",
+  "coords": {
+    "maturity": 45,
+    "research": 88
+  },
+  "date": "2026-12-22",
+  "detail": {
+    "architecture_or_setup": "Hawk 提供运行大规模、长时长 agentic evaluation 的开源基础设施，支持模型在多步中使用工具完成任务。",
+    "bottleneck_and_next": "当前瓶颈是长程任务的成功率与耗时权衡；下一步是把评测结果直接映射到模型微调与工具链优化。",
+    "why_now": "Agent 应用开始承担真实工作流，单轮 benchmark 无法反映多步工具调用的累积失败，行业急需长程评测基座。"
+  },
+  "generated_at": "2026-12-22T08:14:43+08:00",
+  "paper_tags": [
+    "agent/eval",
+    "agent/harness"
+  ],
+  "product_insight": {
+    "highlight": "把 Agent 能力从单轮问答移到多步工具链，用真实任务时长与成功率定义产品成熟度。",
+    "opportunity": "做 Agent 产品的团队可自建 Hawk 式评测闭环，用长程成功率而非单题正确率驱动迭代。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "在 Hawk 上叠加失败路径聚类与工具调用因果分析，让评测直接产出模型改进信号。",
+    "wall": "长程 Agent 的失败模式分散，单点评测难以捕捉工具链累积误差与状态漂移。"
+  },
+  "score": 86,
+  "short_label": "Hawk评测平台",
+  "signals": "METR 官方博客发布；用户含欧盟 AI Office、Trajectory Labs、SaferAI、SecureBio。",
+  "slug": "hawk-open-source-agent-eval",
+  "sources": [
+    {
+      "name": "METR Blog",
+      "title": "Open-Source Agent Evaluation Platform",
+      "url": "https://metr.org/blog/2026-12-17-hawk"
+    }
+  ],
+  "stage": "early",
+  "summary": "METR 开源 Hawk，专跑 AI 调工具、多步长程任务的大规模评估，已被欧盟 AI Office 等机构采用。",
+  "title": "Hawk：开源 Agent 长程评测基座",
+  "track": "关键能力与评测拐点"
+}

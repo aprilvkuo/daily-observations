@@ -1,0 +1,41 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 55,
+    "research": 80
+  },
+  "date": "2026-12-22",
+  "detail": {
+    "architecture_or_setup": "以 pydantic 类型系统约束模型调用、工具参数与返回结构，支持实时语音、图像生成与嵌入，形成端到端类型化 Agent 开发体验。",
+    "bottleneck_and_next": "复杂工具链与长任务一致性仍需工程治理；下一步是类型契约与运行时校验结合，并扩展对多智能体协作的支持。",
+    "why_now": "Agent 开发从实验性脚本转向工程化产品，pydantic-ai 以类型安全统一多模型与多模态接口，回应了行业对可靠 Agent 框架的需求。"
+  },
+  "generated_at": "2026-12-22T08:14:43+08:00",
+  "paper_tags": [
+    "agent/harness"
+  ],
+  "product_insight": {
+    "highlight": "把 Agent 开发从脚本式调用升级为类型安全工程：多模型、实时语音与图像生成共用一套可校验接口，显著降低集成错误。",
+    "opportunity": "借鉴其类型化 Agent 接口设计，在内部工具链中先做接口契约与校验，再叠加多模型路由，提升研发效率与产品稳定性。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "将类型契约扩展到工具调用结果与状态机，结合形式化校验与运行时断言，提升 Agent 在长任务中的可验证性。",
+    "wall": "Agent 框架在复杂工具调用、错误恢复与多步一致性上仍依赖工程约束；类型安全只能覆盖接口层，不能替代推理可靠性。"
+  },
+  "score": 91,
+  "short_label": "pydantic-ai",
+  "signals": "GitHub 21857 stars、3548 forks；主题含 agent-framework、genai、harness。",
+  "slug": "pydantic-ai-typed-agents",
+  "sources": [
+    {
+      "name": "GitHub Search (Image & Video AI)",
+      "title": "pydantic/pydantic-ai: How Python does AI. Agents, realtime voice, image generation, embeddings. Every model, every interface, typed end to end.",
+      "url": "https://github.com/pydantic/pydantic-ai"
+    }
+  ],
+  "stage": "early",
+  "summary": "pydantic-ai 以类型化接口统一 Agent、实时语音、图像生成与嵌入，覆盖多模型与多接口，GitHub 21857 stars。",
+  "title": "pydantic-ai：类型安全 Agent 框架的工程化启示",
+  "track": "Coding 与软件工程"
+}

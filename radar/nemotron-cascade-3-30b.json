@@ -1,0 +1,41 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 42,
+    "research": 88
+  },
+  "date": "2026-12-22",
+  "detail": {
+    "architecture_or_setup": "以 30B 参数规模承载混合专家结构，在 text-generation 任务上平衡质量与推理成本，适合私有化与行业部署。",
+    "bottleneck_and_next": "复杂推理与多模态能力仍待补齐；下一步要看垂直行业基准表现、推理延迟与行业合规适配。",
+    "why_now": "NVIDIA 推出 Cascade 3 系列，说明混合专家架构开始从论文走向可商用模型；垂直行业需要比通用大模型更便宜、更可控的文本生成能力。"
+  },
+  "generated_at": "2026-12-22T08:16:43+08:00",
+  "paper_tags": [
+    "ai/architecture"
+  ],
+  "product_insight": {
+    "highlight": "30B 级混合专家模型把高性能文本生成从云端大模型下沉到可部署的垂直场景，推理成本与私有化可控性同时改善。",
+    "opportunity": "在医疗、法务、客服等垂直行业用 30B 级模型做私有化部署，先做高价值文本生成与检索增强，再扩展多模态。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "用领域数据做专家路由与轻量适配，结合检索增强与领域评测，把 30B 模型推到可替代 70B 级通用模型的垂直场景。",
+    "wall": "30B 模型在复杂推理、长上下文与多模态对齐上仍弱于头部大模型；垂直行业数据质量与评测缺口限制效果。"
+  },
+  "score": 94,
+  "short_label": "NVIDIA Cascade 3",
+  "signals": "Hugging Face 模型页 trendingScore 597.0；729 likes / 7907 downloads。",
+  "slug": "nemotron-cascade-3-30b",
+  "sources": [
+    {
+      "name": "HF Models Trending",
+      "title": "HF Model · nvidia/Nemotron-Labs-Cascade-3-30B-A3B (text-generation)",
+      "url": "https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B"
+    }
+  ],
+  "stage": "early",
+  "summary": "NVIDIA Nemotron-Labs-Cascade-3-30B-A3B 在 HF trending，729 likes、7907 downloads，text-generation 赛道受关注。",
+  "title": "NVIDIA Cascade 3：30B 混合专家模型的垂直落地信号",
+  "track": "垂直行业 AI 应用"
+}

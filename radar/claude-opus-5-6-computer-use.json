@@ -1,0 +1,41 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 85,
+    "research": 72
+  },
+  "date": "2026-12-22",
+  "detail": {
+    "architecture_or_setup": "以更强视觉-动作对齐与空间推理重写 Computer Use 执行路径，Sonnet 5.6 承担免费默认流量，Opus 5.6 承接高难度任务。",
+    "bottleneck_and_next": "长流程稳定性、权限控制与真实环境泛化仍是瓶颈；下一步要看多步任务成功率、回退机制与企业级审计能力。",
+    "why_now": "Anthropic 在同价位升级 Opus 5.6 与 Sonnet 5.6，说明 Computer Use 已从实验功能变成可规模交付的能力；成本下降让企业愿意把真实流程交给模型。"
+  },
+  "generated_at": "2026-12-22T08:18:43+08:00",
+  "paper_tags": [
+    "agent/harness"
+  ],
+  "product_insight": {
+    "highlight": "端侧操控 Agent 从可用走向好用：空间推理让多步界面操作更稳，同价位下任务成本下降直接降低产品化门槛。",
+    "opportunity": "把 Computer Use 作为桌面/网页自动化产品的默认执行层，优先做高容错流程，再叠加空间理解做复杂表单与多窗口任务。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "用空间理解先建环境地图再规划动作，结合可撤销操作与失败预算，把成功率从演示场景推到生产场景。",
+    "wall": "Computer Use 在真实多窗口、权限边界与长流程回退上仍脆弱；空间推理提升不等于端到端任务成功率同步提升。"
+  },
+  "score": 93,
+  "short_label": "Claude Opus 5.6",
+  "signals": "The Decoder 报道；Artificial Analysis 评估任务成本下降；Sonnet 5.6 成为免费用户默认模型。",
+  "slug": "claude-opus-5-6-computer-use",
+  "sources": [
+    {
+      "name": "The Decoder",
+      "title": "Anthropic launches Claude Opus 5.6 and Sonnet 5.6 with improved computer use and spatial reasoning",
+      "url": "https://the-decoder.com/anthropic-launches-claude-opus-5-6-and-sonnet-5-6-with-improved-computer-use-and-spatial-reasoning"
+    }
+  ],
+  "stage": "scale",
+  "summary": "Anthropic 在同价位推送 Claude Opus 5.6 与 Sonnet 5.6，Computer Use 与空间推理增强，人工分析称任务成本反而下降。",
+  "title": "Claude Opus 5.6：空间推理加持的 Computer Use 新基线",
+  "track": "浏览器与终端 Agent"
+}
