@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 45,
+    "research": 86
+  },
+  "date": "2026-12-23",
+  "detail": {
+    "architecture_or_setup": "以统一嵌入空间对齐医学图像、临床文本与单细胞数据，形成可跨模态检索与推理的基础表示。",
+    "bottleneck_and_next": "小参数规模限制复杂任务上限，下一步需扩大规模、增强跨中心泛化并接入真实临床工作流。",
+    "why_now": "医学数据多模态化加速，单一模态模型难以支撑跨影像、文本与组学的联合分析。"
+  },
+  "generated_at": "2026-12-23T08:09:33+08:00",
+  "paper_tags": [
+    "ai/reasoning",
+    "rsi/data"
+  ],
+  "product_insight": {
+    "highlight": "多模态医学数据统一嵌入，让检索、对齐与跨模态分析第一次拥有通用底层表示。",
+    "opportunity": "基于统一嵌入构建跨模态医学检索、病例-影像-组学联合分析与临床决策支持产品。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "向更大规模多模态医学基础模型演进，结合自监督与跨模态对比学习提升表示鲁棒性。",
+    "wall": "740M 参数规模对复杂多模态对齐仍偏小，跨中心数据分布与标注噪声影响泛化。"
+  },
+  "score": 88,
+  "short_label": "EmbeddingGemma多模态医",
+  "signals": "MarkTechPost 报道，开源 740M 参数（440M 激活），覆盖医学图像、临床文本与单细胞数据。",
+  "slug": "embeddinggemma-biomedicine",
+  "sources": [
+    {
+      "name": "MarkTechPost",
+      "title": "Google DeepMind Releases EmbeddingGemma for Biomedicine Embedding Model",
+      "url": "https://www.marktechpost.com/2026/12/18/google-deepmind-embeddinggemma-for-biomedicine-open-medical-embedding-model"
+    }
+  ],
+  "stage": "early",
+  "summary": "Google DeepMind 开源 7.4 亿参数 EmbeddingGemma，将医学图像、临床文本与单细胞数据映射到统一表示空间，在 27 项任务中 26 项超过 MedSigLIP。",
+  "title": "EmbeddingGemma：把医学图像、文本与单细胞数据放进一个空间",
+  "track": "AI 科研与生命科学"
+}

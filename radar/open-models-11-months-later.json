@@ -1,0 +1,42 @@
+{
+  "board": "challenges",
+  "coords": {
+    "maturity": 65,
+    "research": 78
+  },
+  "date": "2026-12-23",
+  "detail": {
+    "architecture_or_setup": "对 400 亿参数以下开源权重模型在 Epoch Capabilities Index 上做跨版本能力对齐，统计从前沿发布到开源追平的平均月数。",
+    "bottleneck_and_next": "指标口径与代际切换会扰动时滞估计；下一步应追踪不同赛道与不同评测维度的分层时滞，并验证它是否能预测产品可用窗口。",
+    "why_now": "开源模型参数上限与评测覆盖度同时提升，前沿能力开始以可计量的速度向小模型扩散，时滞成为可操作信号。"
+  },
+  "generated_at": "2026-12-23T08:09:33+08:00",
+  "paper_tags": [
+    "ai/reasoning",
+    "ai/architecture"
+  ],
+  "product_insight": {
+    "highlight": "11 个月时滞把开源模型从追赶者变成可计划的供应链，产品可以按拐点排期而非按公关稿排期。",
+    "opportunity": "围绕开源模型做成本敏感型应用，在拐点前后切换基座，用评测信号而非营销口径做架构决策。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "把时滞拆成算法、数据、评测三个分量，找到真正拖后腿的环节，而不是只记录一个总时间差。",
+    "wall": "时滞本身是评估产物，指标口径、权重与模型代际都会改变 11.2 个月这个数，不能直接当物理定律。"
+  },
+  "score": 84,
+  "short_label": "开源时滞拐点",
+  "signals": "Epoch AI 数据洞察，基于 Epoch Capabilities Index 对开源权重模型的跨版本实测。",
+  "slug": "open-models-11-months-later",
+  "sources": [
+    {
+      "name": "Epoch AI",
+      "title": "Frontier AI performance arrives in laptop-sized open models approximately 11 months later",
+      "url": "https://epoch.ai/data-insights/laptop-open-models-eci-gap"
+    }
+  ],
+  "stage": "early",
+  "summary": "Epoch Capabilities Index 显示，400 亿参数以下开源模型平均滞后前沿 11.2 个月追平能力，窗口期清晰可测。",
+  "title": "前沿能力 11 个月后下放开源",
+  "track": "关键能力与评测拐点"
+}

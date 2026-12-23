@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 78,
+    "research": 60
+  },
+  "date": "2026-12-23",
+  "detail": {
+    "architecture_or_setup": "Claude Code 等 Agent 深度嵌入开发流程，承担从需求到实现的大部分编码工作。",
+    "bottleneck_and_next": "代码质量、架构一致性与长期维护成为新挑战，下一步会强化验证、审查与多 Agent 协同机制。",
+    "why_now": "编程 Agent 成熟度跨越临界点，企业内部代码生产方式正在从人力密集转向 AI 密集。"
+  },
+  "generated_at": "2026-12-23T08:07:33+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "编码能力不再是产品瓶颈，产品定义、用户理解与想象力成为真正稀缺资源。",
+    "opportunity": "把团队重心从写代码转向提示工程、Agent 编排、产品实验与高质量数据闭环。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究 AI 原生软件工程中的自动测试、形式化验证与多 Agent 协作，把奇点红利转化为可靠产品。",
+    "wall": "近 100% 代码由 AI 生成后，验证、维护与复杂系统一致性成为新瓶颈。"
+  },
+  "score": 90,
+  "short_label": "软件奇点与10倍工程师",
+  "signals": "The Decoder 报道，Claude Code creator Boris Cherny 公开表示公司长期产品路线图已被搁置。",
+  "slug": "software-singularity-10x-engineer",
+  "sources": [
+    {
+      "name": "The Decoder",
+      "title": "Claude Code creator Boris Cherny says the \"software singularity\" has arrived",
+      "url": "https://the-decoder.com/claude-code-creator-boris-cherny-says-the-software-singularity-has-arrived"
+    }
+  ],
+  "stage": "scale",
+  "summary": "Anthropic 内部 AI 已写入近 100% 代码，创始人称软件奇点到来，一名产品工程师可抵过去 10 到 100 名工程师，限制因素从代码变成想象力。",
+  "title": "Claude Code creator：软件奇点已到，瓶颈是想象力",
+  "track": "Coding 与软件工程"
+}

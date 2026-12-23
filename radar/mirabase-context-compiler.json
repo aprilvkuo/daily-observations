@@ -1,0 +1,41 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 28,
+    "research": 70
+  },
+  "date": "2026-12-23",
+  "detail": {
+    "architecture_or_setup": "用户上传文件与知识后，Context Compiler 将其转化为带引用、按 token 预算裁剪的上下文包供 Agent 调用。",
+    "bottleneck_and_next": "跨仓库知识对齐与动态更新仍是难点，下一步会加强版本感知、权限隔离与多 Agent 共享机制。",
+    "why_now": "编程 Agent 进入多工具、多知识库协作阶段，原始 RAG 已无法满足精准上下文需求。"
+  },
+  "generated_at": "2026-12-23T08:11:33+08:00",
+  "paper_tags": [
+    "agent/memory"
+  ],
+  "product_insight": {
+    "highlight": "上下文从手动整理变成可编译、可预算、可引用的工程产物，显著降低 Agent 上下文漂移与重复检索。",
+    "opportunity": "切入团队级 AI 编程中间件，做知识库、代码库与 Agent 之间的上下文总线与权限控制层。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究任务级上下文压缩与跨任务记忆迁移，让 Agent 上下文具备可度量、可复用、可审计的能力。",
+    "wall": "多源知识合并时存在引用完整性、版本一致性与 token 预算优化的真实权衡。"
+  },
+  "score": 84,
+  "short_label": "Mirabase上下文编译器",
+  "signals": "GitHub 1222 stars / 71 forks，定位 Agentic Dropbox，直接对接主流编程 Agent。",
+  "slug": "mirabase-context-compiler",
+  "sources": [
+    {
+      "name": "GitHub Search",
+      "title": "mirabase/mirabase: Give your agents precise context. Mirabase is an open-source context system for AI agents, the Agentic Dropbox: files in, context out. The Context Compiler turns versioned files, searchable knowledge and long-term memory ",
+      "url": "https://github.com/mirabase/mirabase"
+    }
+  ],
+  "stage": "proto",
+  "summary": "把版本化文件、可检索知识与长期记忆编译成每个任务一份带引用、有 token 预算的上下文包，让 Claude Code、Codex、Cursor 共享同一份精准上下文。",
+  "title": "Mirabase：给 AI 编程 Agent 做上下文编译",
+  "track": "Coding 与软件工程"
+}

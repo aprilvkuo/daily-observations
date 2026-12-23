@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 30,
+    "research": 62
+  },
+  "date": "2026-12-23",
+  "detail": {
+    "architecture_or_setup": "文本输入后按场景拆解，AI 为每个镜头生成 HTML/SVG/WebGL 代码，再合成带音乐与配音的 9:16 MP4。",
+    "bottleneck_and_next": "长视频一致性、复杂镜头调度仍受限，下一步会向可编辑素材库、多 Agent 协作与更稳定渲染管线演进。",
+    "why_now": "扩散模型与代码生成能力同时成熟，使视频不再只能端到端黑盒生成，而是可解释、可编辑的代码流程。"
+  },
+  "generated_at": "2026-12-23T08:13:33+08:00",
+  "paper_tags": [
+    "ai/reasoning",
+    "agent/harness"
+  ],
+  "product_insight": {
+    "highlight": "视频从渲染产物变成代码产物，风格、镜头、配音均可程序化控制，创作可版本化、可复用。",
+    "opportunity": "把代码生成视频作为内容工厂中间层，切入短视频、电商广告、教育微课等批量内容生产场景。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "用世界模型约束代码渲染的物理一致性，让生成式视频同时具备可编辑性与物理真实感。",
+    "wall": "逐场景代码生成对时序一致性、物理合理性与多模态对齐要求高，当前风格覆盖仍靠模板式扩散。"
+  },
+  "score": 85,
+  "short_label": "LumReels代码视频",
+  "signals": "GitHub 982 stars / 294 forks，提供 MCP、CLI 与 REST，可直接被 Claude Code 等 Agent 调用。",
+  "slug": "lumreels-code-each-scene",
+  "sources": [
+    {
+      "name": "GitHub Search",
+      "title": "lumtekvn/lumreels: Text to vertical video in 160+ styles: AI codes each scene (HTML/SVG/WebGL), renders a 9:16 MP4 with music and English/Vietnamese voice. Edit your own footage, auto b-roll, long video to reels. MCP, CLI and REST for AI ag",
+      "url": "https://github.com/lumtekvn/lumreels"
+    }
+  ],
+  "stage": "proto",
+  "summary": "AI 不再只抽像生成像素，而是逐场景生成 HTML/SVG/WebGL 代码再渲染成 9:16 视频，160+ 风格、自带配音与 B-roll，把视频创作变成可编辑的代码流程。",
+  "title": "LumReels：AI 逐场景写代码生成竖屏视频",
+  "track": "AI 图像与视频创作"
+}
