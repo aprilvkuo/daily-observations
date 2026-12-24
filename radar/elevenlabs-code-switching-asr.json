@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 78,
+    "research": 62
+  },
+  "date": "2026-12-24",
+  "detail": {
+    "architecture_or_setup": "面向混语种语音的端到端转写管线，在批量与实时两种模式下处理语言切换，结合语言识别与解码策略减少切换点错误。",
+    "bottleneck_and_next": "瓶颈在低资源混语种数据与实时延迟平衡；下一步需用切换点置信度驱动重解码，并与下游翻译、摘要联动形成闭环。",
+    "why_now": "多语种语音模型与流式推理成本下降，使混语种实时转写从实验室走向商用；跨境协作与多语客服需求正在放大这一缺口。"
+  },
+  "generated_at": "2026-12-24T08:04:56+08:00",
+  "paper_tags": [
+    "ai/architecture",
+    "agent/eval"
+  ],
+  "product_insight": {
+    "highlight": "把“单语种假设”换成混语种建模，让会议、客服、跨境直播等真实口语场景的转写不再因语言切换而断句错词。",
+    "opportunity": "可切入跨境客服与多语会议记录产品：以混语种实时转写为底座，叠加说话人分离与术语纠错，形成高粘性垂直工作流。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "可研究语言边界感知的流式解码与合成数据增强，用切换点置信度做自适应重打分，提升低资源混语种场景的鲁棒性。",
+    "wall": "混语种语音缺少标注数据，语言边界模糊、口音与借词干扰大，实时低延迟约束下模型容易在切换点产生幻觉式补全。"
+  },
+  "score": 82,
+  "short_label": "混语种转写",
+  "signals": "ElevenLabs 官方博客介绍 code-switching 类型与 Scribe 的批量、实时混语种转写能力；来源 ElevenLabs Blog。",
+  "slug": "elevenlabs-code-switching-asr",
+  "sources": [
+    {
+      "name": "ElevenLabs Blog",
+      "title": "What is code-switching? Transcribing mixed-language speech",
+      "url": "https://elevenlabs.io/blog/code-switching-for-mixed-language-speech"
+    }
+  ],
+  "stage": "scale",
+  "summary": "针对一句话里来回切换语言的真实口语，Scribe 在批量与实时场景下做混语种转写，直击传统 ASR 的语言切换错判。",
+  "title": "ElevenLabs Scribe：攻克中英混说等 code-switching 语音转写",
+  "track": "AI 语音与实时交互"
+}

@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 22,
+    "research": 92
+  },
+  "date": "2026-12-24",
+  "detail": {
+    "architecture_or_setup": "以几何深度学习建模 PROTAC 连接子与两端蛋白的相互作用，通过多模型共识引导结构生成，输出三元复合物构象用于降解效率与选择性评估。",
+    "bottleneck_and_next": "瓶颈在高质量三元结构数据稀缺与界面构象多样性；下一步需引入不确定性校准与活性数据微调，并与湿实验闭环验证。",
+    "why_now": "几何深度学习与蛋白结构预测成熟，使三元复合物建模成为可能；PROTAC 管线扩张急需在合成前获得结构级筛选信号。"
+  },
+  "generated_at": "2026-12-24T08:02:56+08:00",
+  "paper_tags": [
+    "ai/architecture",
+    "rsi/data"
+  ],
+  "product_insight": {
+    "highlight": "把三元复合物结构预测从“碰运气”变成可计算筛选，让降解剂设计团队能在合成前评估降解效率与选择性的结构依据。",
+    "opportunity": "可切入 AI 制药设计平台：将三元结构预测嵌入 PROTAC 虚拟筛选流水线，按降解潜力排序候选分子，缩短湿实验试错周期。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "可研究多模型共识的不确定性校准与几何约束扩散生成，结合降解活性数据做端到端微调，提升界面预测与选择性判别。",
+    "wall": "三元复合物构象空间大、实验结构稀缺，现有方法难以生成接近天然态的蛋白-蛋白界面，共识融合也易被噪声主导。"
+  },
+  "score": 85,
+  "short_label": "PROTAC三元结构",
+  "signals": "bioRxiv Bioinformatics 预印本，提出 TRIAD 共识引导几何深度学习用于 PROTAC 三元复合物预测；来源 bioRxiv。",
+  "slug": "triad-protac-ternary-complex",
+  "sources": [
+    {
+      "name": "bioRxiv Bioinformatics",
+      "title": "TRIAD: consensus-guided geometric deep learning for PROTAC ternary complex prediction",
+      "url": "https://www.biorxiv.org/content/10.64898/2026.12.19.775516v1?rss=1"
+    }
+  ],
+  "stage": "proto",
+  "summary": "用共识引导的几何深度学习预测 PROTAC 诱导的三元复合物结构，为靶向蛋白降解的理性分子设计提供结构基础。",
+  "title": "TRIAD：共识引导的几何深度学习预测 PROTAC 三元复合物",
+  "track": "AI 科研与生命科学"
+}

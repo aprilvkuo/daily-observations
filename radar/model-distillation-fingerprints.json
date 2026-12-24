@@ -1,0 +1,43 @@
+{
+  "board": "challenges",
+  "coords": {
+    "maturity": 38,
+    "research": 84
+  },
+  "date": "2026-12-24",
+  "detail": {
+    "architecture_or_setup": "对 131 个模型在统一提示下采样文本，提取写作风格特征并计算跨模型相似度矩阵，识别出 Kimi K3、GLM-5.3 与 Claude Fable 5 的高相似簇，以及 ByteDance 模型的内部同质簇。",
+    "bottleneck_and_next": "当前只到风格相关层，未证明蒸馏因果；下一步需引入任务级行为指纹、训练数据溯源与对抗性风格扰动，形成可复现的蒸馏检测协议。",
+    "why_now": "模型数量激增且后训练成本下降，蒸馏与风格模仿成为常态，公开评测又高度依赖模型输出，文本侧血统识别从学术趣味变成采购与合规刚需。"
+  },
+  "generated_at": "2026-12-24T08:04:56+08:00",
+  "paper_tags": [
+    "rsi/data",
+    "agent/eval",
+    "ai/alignment"
+  ],
+  "product_insight": {
+    "highlight": "把“模型像谁”从口头猜测变成可量化的文本指纹，为模型选型、供应商尽调和蒸馏合规提供新维度。",
+    "opportunity": "可做模型血统与风格相似度检测 API，服务企业采购、内容平台反洗稿与模型发布前的差异化审计。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "用可控生成与反事实改写构造风格不变性测试，结合 token 分布与注意力特征做因果归因，建立蒸馏检测基准。",
+    "wall": "输出风格相似不等于蒸馏证据，需排除提示模板、后训练与评测集污染，且缺乏跨语言、跨任务的稳定指纹。"
+  },
+  "score": 82,
+  "short_label": "蒸馏指纹",
+  "signals": "Epoch AI 公开研究覆盖 131 个模型，比较输出写作风格相似度；Kimi K3 与 GLM-5.3 最接近 Claude Fable 5，ByteDance 模型彼此相似。",
+  "slug": "model-distillation-fingerprints",
+  "sources": [
+    {
+      "name": "Epoch AI",
+      "title": "Evidence of distillation in AI models' outputs",
+      "url": "https://epoch.ai/publications/evidence-of-distillation"
+    }
+  ],
+  "stage": "early",
+  "summary": "Epoch AI 用 131 个模型的输出文本做风格指纹，发现 Kimi K3、GLM-5.3 最像 Claude Fable 5，而字节系模型只像彼此，模型“血统”第一次可被文本侧观测。",
+  "title": "131个模型文本指纹：蒸馏痕迹正在改写模型评测",
+  "track": "关键能力与评测拐点"
+}

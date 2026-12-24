@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 40,
+    "research": 86
+  },
+  "date": "2026-12-24",
+  "detail": {
+    "architecture_or_setup": "以工具注册与统一调用层为核心，把领域工具封装为可发现、可组合的技能，Agent 依据任务规划选择工具链并回传中间结果，形成科研流程编排。",
+    "bottleneck_and_next": "瓶颈在工具语义对齐与结果可信度；下一步需要引入实验约束校验与可复现评测，让 Agent 输出从“看起来合理”走向“可被实验验证”。",
+    "why_now": "大模型工具调用与 MCP 类协议成熟，使跨工具编排成本骤降；科研领域长期缺统一接口，正是 Agent 从问答走向执行流程的窗口期。"
+  },
+  "generated_at": "2026-12-24T08:08:56+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "agent/eval",
+    "rsi/data"
+  ],
+  "product_insight": {
+    "highlight": "核心不是再训一个模型，而是用统一工具协议把生物信息、统计与实验工具编排成可复用技能，让 Agent 能跨工具完成多步科研任务。",
+    "opportunity": "产品团队可切入垂直科研工作台：把领域工具封装成 Agent 技能市场，按实验流程售卖可审计的自动化科研流水线。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "可研究工具调用轨迹的自动验证与纠错，用实验可复现性作为奖励信号训练科研 Agent 的规划与工具选择策略。",
+    "wall": "科研工具接口异构、参数语义不统一，Agent 调用链容易在数据格式与实验约束上出错，缺少可验证的科研任务评测集。"
+  },
+  "score": 88,
+  "short_label": "AI科学家工具层",
+  "signals": "GitHub 1957 stars、310 forks，标签含 ai-for-science、ai-scientists；来源 GitHub Search。",
+  "slug": "tooluniverse-ai-scientist",
+  "sources": [
+    {
+      "name": "GitHub Search (AI Science & Bio)",
+      "title": "mims-harvard/ToolUniverse: Democratizing AI scientists with ToolUniverse",
+      "url": "https://github.com/mims-harvard/ToolUniverse"
+    }
+  ],
+  "stage": "early",
+  "summary": "哈佛团队把分散的科研工具统一成 Agent 可调用的工具宇宙，让 AI 科学家从“会读论文”升级为“能跑实验流程”的科研协作者。",
+  "title": "ToolUniverse：把科研工具链变成 AI 科学家的可调用技能",
+  "track": "AI 科研与生命科学"
+}
