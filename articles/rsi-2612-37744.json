@@ -1,0 +1,80 @@
+{
+  "category": "rsi",
+  "content_type": "paper",
+  "date": "2026-12-24",
+  "generated_at": "2026-12-24T08:43:20+08:00",
+  "markdown": "# 一个 MoE 权重，切出多档内存预算：Nested-MoE 解读\n\n摘要：这篇论文想让一个已经训练好的 MoE（Mixture-of-Experts，混合专家）模型，按不同显存预算导出多个\"嵌套\"的小模型，而不是为每档预算各存一份 checkpoint。作者自报在 7 个多模态 MoE 骨干、9 个基准上，半容量子模型能保留教师模型 93.0%–98.4% 的平均分。需要注意：这是 2026-12-22 的 arXiv 预印本，无 OpenReview 审稿记录、引用数为 0，可信度评分 44/100，以下结论均属作者自报，尚无独立复现。\n\n## 问题与缺口\n\nMoE 的卖点是\"每个 token 只激活少数专家\"，但**所有被路由的专家都要常驻显存**。论文举例：Qwen3.5-35B-A3B 每层 256 个专家只激活 8 个，BF16 权重却要 65.4 GiB。现实里同一个模型要跑在边缘设备、桌面 GPU、单卡服务器、云端 GPU 上，显存天花板各不相同。\n\n作者指出三条现有路线的毛病：\n\n- **每档预算训一个 checkpoint**：适配和存储成本成倍增加。论文图 1 说 8 个分档 checkpoint 共 238 GiB，而 Nested-MoE 只留一个 65.4 GiB 的 checkpoint（−73% 存储）。\n- **width-sliced supernet（按宽度切片的超网）**：靠缩小隐藏层或 FFN 通道来共享参数，会改动预训练好的线性投影形状、打乱 residual-stream 的尺度；轻量后训练下，压得很狠的子模型常常\"推理链收不了尾\"，直接输出空答案。学出来的宽度路由器还可能把多个紧预算都映射到同一个过大的 checkpoint。\n- **一次性剪枝（one-shot pruner）**：保留整块专家、不改权重形状，但打分是在全模型状态下做的；删掉专家会改变层内路由和补偿，也会改变更深层的输入，所以全模型上校准的排序在重度压缩下不可靠。而且按 token 平均的重建误差会低估终止符（`</think>`、`<|im_end>`）位置的误差，导致推理闭合和最终答案生成受损。\n\n## 方法\n\nNested-MoE 是两阶段后训练框架，核心约束是：**每个子模型保留完整专家宽度、每 token 仍激活 k 个专家，只是每层可用的专家池变成一个前缀**。显存随前缀长度线性下降，导出时直接挑专家权重和 router 行即可。\n\n```mermaid\nflowchart TD\n    A[预训练 MoE 冻结] --> B[Stage 1: 反向专家排序]\n    B --> B1[从大预算到小预算逐步删专家]\n    B1 --> B2[用 Gram 矩阵算带符号重建代价]\n    B2 --> B3[每个预算边界重算层输入]\n    B3 --> B4[终止符位置保留约束]\n    B4 --> C[每层得到一条共享专家顺序 π]\n    C --> D[Stage 2: 验证器保护的联合蒸馏]\n    D --> D1[每步采两个预算 b 小于 b']\n    D1 --> D2[同一冻结教师离线响应监督两者]\n    D2 --> D3[小子模型独立作答并验证]\n    D3 --> D4{验证通过?}\n    D4 -->|是| D5[屏蔽大子模型在重叠专家上的直接权重梯度]\n    D4 -->|否| D6[正常更新]\n```\n\n**Stage 1：recalibrated backward expert ordering（重校准的反向专家排序）**。从全模型出发，逐档删专家，每层贪心地删掉\"带符号重建代价\"最低的候选（用 Gram 矩阵 G 计算），并显式计入与已删专家的 signed cross-expert interactions（带符号的跨专家交互）。每到一个预算边界，就在当前子模型上重算层输入，以跟踪跨层激活漂移。另外加一条 ending-position retention 约束：终止符之前的输出保留率不能低于整段响应的保留率。把删除顺序反过来，就得到每层一条对所有预算通用的专家顺序 π。这一步不更新、不合并专家权重，是 training-free 的。\n\n**Stage 2：verifier-protected joint distillation（验证器保护的联合蒸馏）**。固定 π 后，每步均匀采两个预算 b < b′，用同一个冻结教师对同一批离线响应做一次前向，同时监督两个子模型。关键设计是：小子模型独立作答（不记梯度），由一个确定性验证器检查格式并把最终答案与 ground truth 比对；**通过时，只屏蔽大子模型在重叠路由专家上的直接权重梯度**，小子模型仍可更新这些专家，两者的 router 也都能更新。作者强调这个 mask 不改前向 KL 目标，也不需要第二份全模型梯度缓冲。\n\n为什么要这么绕？因为存在不对称的梯度冲突：短前缀里的专家是小模型的全部路由池，在大模型里却只是其中一部分，常规多预算蒸馏中\"让大模型变好\"的更新可能把小子模型已经答对的题弄错。作者也对比了 Sandwich KD（用全模型当 in-place 教师）：全模型自己也在学硬标签，它的软目标会变，即使前缀相同。\n\n## 实验与结果\n\n评测覆盖 7 个多模态 MoE 骨干（Qwen、GLM、DeepSeek 三个家族）和 9 个基准，输入中列出的基准包括 FrontierScience-Research、GPQA Diamond、MMMU、MMStar、OmniSpatial。以下数字均为**作者自报**：\n\n- **恢复前（Stage 1 排序）**：在 7 个骨干中的 6 个上超过所有 single-pass 剪枝基线；在 6 个骨干上超过多轮基线 NAEE；在 DeepSeek-V4.1-Flash 上 9 个基准全部第一（附录）。\n- **恢复一轮后**：8 个内存预算的平均分比 width-sliced 的 Star Elastic 和 MoSE 高 10–36 分（全部 7 个骨干）；在 7 个骨干中的 6 个上超过 Sandwich KD。\n- **半容量保留率**：7 个骨干的半专家子模型保留各自教师平均分的 93.0%–98.4%。\n- **具体案例**：Qwen3.5-35B-A3B 半容量（M128）九基准均值 70.97，是冻结教师 73.11 的 97.1%，常驻 BF16 权重从 65.4 GiB 降到 35.4 GiB（−45.9%）；四分之一容量（M64）保留 82.9%，20.4 GiB（−68.8%）。DeepSeek-V4.1-Flash 半容量保留 98.4%，省 134.5 GiB（28.8%）。\n\nalphaXiv 概览特别提醒：这些结论只涉及**准确率和权重显存**，不涉及推理速度或总运行时显存。\n\n## 局限与未验证之处\n\n- **只有预印本，无同行评审**：输入中 T2_peer_review=0，引用数 0，风险标签为 `preprint_only`、`uncited`。可信度 44/100 主要来自工程侧信号（有官方实现、9 个 HF 产物、38 个 GitHub star、38 个 HF upvote），而非学术验证。\n- **arXiv 编号与日期异常**：`2612.37744v1`、2026-12-22 属于未来时间戳，本文按输入原样引用，未做额外核验（待核）。\n- **基线公平性存疑**：width-sliced 基线（Star Elastic、MoSE）在\"轻量后训练\"设定下被作者描述为严重退化，但输入未给出各基线的训练步数、算力预算是否对齐；\"高 10–36 分\"的差距可能部分来自训练配方差异（待核）。\n- **消融不完整**：输入只提到 Stage 1 排序与 NAEE/单轮剪枝的对比，未见对\"ending-position retention 约束\"和\"梯度 mask\"各自的独立消融数字（待核）。\n- **指标口径窄**：只报准确率与权重显存，未报吞吐、延迟、总运行时显存；对部署选型来说这是关键缺口。\n- **验证器依赖**：Stage 2 的梯度保护依赖确定性验证器判断答案对错，这要求任务有可自动判定的 ground truth；开放式生成任务上如何工作未在输入中说明（待核）。\n- **规模与家族覆盖**：7 个骨干都来自 Qwen/GLM/DeepSeek 三个家族，跨家族泛化到其他 MoE 架构（如不同 top-k、共享专家设计）未验证。\n\n## 对 RSI 的启发\n\n对递归自我改进（RSI）和 Agent 自进化，这篇工作的可复用点主要在**工程组件**而非范式突破：\n\n- **可直接复用的代码与产物**：官方仓库 [Transl9/Nested-MoE](https://github.com/Transl9/Nested-MoE) 和 [HuggingFace 模型集合](https://huggingface.co/collections/Transl/nested-moe) 提供了 Stage 1 排序与 Stage 2 蒸馏的实现入口，适合作为\"单 checkpoint 多预算导出\"的基线工具。\n- **可迁移的机制一：带符号重建代价 + 预算边界重算输入**。这套\"删专家时计入交互、每档重算激活\"的思路，可以搬到任何需要按资源预算裁剪模型族、且要求子模型严格嵌套的场景（例如 Agent 在不同上下文/显存配额下自选模型档位）。\n- **可迁移的机制二：验证器保护的梯度屏蔽**。用\"小子模型答对就冻结大模型在共享参数上的直接梯度\"来防止多目标训练互相踩踏，这个模式对任何\"共享权重、多档能力\"的联合训练（多宽度、多深度、多工具集）都有借鉴价值，且不需要额外梯度缓冲，工程成本低。\n- **对 Agent 自进化的间接价值**：如果 Agent 能在运行时按预算切换同一权重族的不同档位，就为\"低成本自检 → 高成本精修\"的分层推理提供了权重层面的支持；但论文没有验证这种运行时切换的收益。\n- **尚未验证的假设**：验证器在开放任务上的可靠性、梯度屏蔽在长程多轮 Agent 训练中的稳定性、以及\"准确率保留\"能否转化为\"Agent 任务成功率保留\"，都还是空白。\n\n## 来源\n\n- 论文页面：[arXiv 2612.37744v1](https://arxiv.org/abs/2612.37744)\n- PDF：[arxiv.org/pdf/2612.37744v1.pdf](https://arxiv.org/pdf/2612.37744v1.pdf)\n- 代码仓库：[github.com/Transl9/Nested-MoE](https://github.com/Transl9/Nested-MoE)\n- 项目主页：[transl9.github.io/Nested-MoE](https://transl9.github.io/Nested-MoE/)\n- 模型集合：[huggingface.co/collections/Transl/nested-moe](https://huggingface.co/collections/Transl/nested-moe)\n- 补充说明：本文正文基于输入提供的 arXiv HTML 节选、摘要与 alphaXiv 概览；未获取到 OpenReview 审稿页面，故无审稿意见可引用。\n",
+  "paper": {
+    "arxiv_id": "2612.37744v1",
+    "authors": [
+      "Chongjun Tu",
+      "Wei Cheng",
+      "Peng Ye",
+      "Yicheng Rong",
+      "Gang Yu",
+      "Difan Zou",
+      "Tao Chen"
+    ],
+    "code_url": "https://github.com/Transl9/Nested-MoE",
+    "pdf_url": "https://arxiv.org/pdf/2612.37744v1.pdf",
+    "published": "2026-12-22",
+    "title": "Nested-MoE: Learning a Model Family Across Memory Budgets from One Pretrained MoE",
+    "url": "https://arxiv.org/abs/2612.37744"
+  },
+  "recommendation": {
+    "breakdown": {
+      "community": {
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；社区关注(stars=38,upvotes=38)(+3)；机构/项目页完整(+2)",
+        "score": 9
+      },
+      "credibility": {
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；含held-out/OOD或榜单验证(+4)",
+        "score": 10
+      },
+      "novelty": {
+        "max": 20,
+        "reason": "把嵌套专家池与验证器触发的梯度屏蔽结合，是对多预算 MoE 压缩的实质性机制改进，但未提出全新范式。",
+        "score": 14
+      },
+      "practicality": {
+        "max": 15,
+        "reason": "开源代码与 HF 产物齐全，单 checkpoint 多预算导出可直接用于异构硬件部署，梯度屏蔽模式可迁移到其他共享权重联合训练。",
+        "score": 13
+      },
+      "reproducibility": {
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×9(+4)；公开Benchmark评测(+3)",
+        "score": 15
+      },
+      "rigor": {
+        "max": 15,
+        "reason": "7 骨干 9 基准主实验完整，但基线算力对齐、关键组件消融与运行时指标披露不足，且为无审稿预印本。",
+        "score": 10
+      }
+    },
+    "deductions": [],
+    "max": 100,
+    "objective_score": 34,
+    "rubric_score": 37,
+    "tier": "值得精读",
+    "total": 71
+  },
+  "schema_version": 1,
+  "slug": "rsi-2612-37744",
+  "source": {
+    "producer": "free-pool"
+  },
+  "summary": "Nested-MoE 用反向专家排序加验证器保护的联合蒸馏，把一个预训练 MoE 变成按显存预算严格嵌套的子模型族，作者自报半容量保留教师 93%–98.4% 平均分。",
+  "tags": [
+    "domain:ai",
+    "sub:architecture",
+    "evidence:A",
+    "Backward Expert Ordering",
+    "Verifier-Protected Gradient Masking",
+    "Joint Multi-Budget Distillation",
+    "Nested Sub-Model Export"
+  ],
+  "title": "一个 MoE 权重，切出多档内存预算：Nested-MoE 解读"
+}
