@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 30,
+    "research": 62
+  },
+  "date": "2026-12-25",
+  "detail": {
+    "architecture_or_setup": "kelvin 以 Rust 实现 PCB 编辑内核，兼容 KiCad 10 工程格式，并通过 MCP 服务器把版图操作、自动布线与检查能力暴露给外部 Agent。",
+    "bottleneck_and_next": "瓶颈在布线质量与规则约束的可靠性；下一步需要把 DRC 反馈接入 Agent 循环，形成生成-检查-修正的闭环而非一次性输出。",
+    "why_now": "MCP 让专业工程软件能以标准接口被 Agent 调用，Rust 重写降低了工具链门槛，硬件设计第一次具备“Agent 可读可写”的数据通路。"
+  },
+  "generated_at": "2026-12-25T07:59:31+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "MCP 把版图、网络表与自动布线暴露成 Agent 可调用的工具，设计意图可以用自然语言表达并由 Agent 落到具体走线与约束上。",
+    "opportunity": "可切入硬件团队的“设计规则检查加自动布线”Agent，或做面向中小团队的 PCB 审查助手，把经验型布线知识沉淀为可复用技能。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "把布线建模为带约束的序列决策问题，用强化学习结合 DRC 反馈训练策略，并构建开源 PCB 评测基准衡量可制造性。",
+    "wall": "自动布线在多层约束、信号完整性与可制造性规则下仍难保证一次通过，缺少可量化的布线质量评测集。"
+  },
+  "score": 80,
+  "short_label": "PCB设计Agent",
+  "signals": "GitHub Search 收录，Rust 实现，1068 stars、108 forks，标注 ai-agents、autorouter、claude-code。",
+  "slug": "kelvin-pcb-mcp-agent",
+  "sources": [
+    {
+      "name": "GitHub Search",
+      "title": "hridaya423/kelvin: PCB design, reimagined. A free, open-source PCB design tool in Rust that opens and saves KiCad 10 projects, with an MCP server for AI agents.",
+      "url": "https://github.com/hridaya423/kelvin"
+    }
+  ],
+  "stage": "proto",
+  "summary": "开源 PCB 工具 kelvin 兼容 KiCad 10 工程，并内置 MCP 服务器让 AI Agent 直接读写设计数据，把硬件设计从手工绘图推向 Agent 可介入的工程闭环。",
+  "title": "kelvin：Rust 重写 PCB 设计工具，用 MCP 把 AI Agent 接进电路板流程",
+  "track": "垂直行业 AI 应用"
+}

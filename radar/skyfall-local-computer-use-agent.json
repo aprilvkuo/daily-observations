@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 42,
+    "research": 74
+  },
+  "date": "2026-12-25",
+  "detail": {
+    "architecture_or_setup": "本地视觉语言模型读取屏幕截图，输出结构化动作提议，由用户确认后执行；全程不上传云端，形成可审计的本地操控闭环。",
+    "bottleneck_and_next": "瓶颈在元素级定位精度与多步任务的成功率；下一步需要端侧动作验证器与失败回滚机制，把“提议”升级为可托管的半自动执行。",
+    "why_now": "Gemma 级小模型与 Apple Core AI 的端侧推理栈成熟，让屏幕理解加动作提议可以在笔记本本地跑通，隐私与延迟同时不再是硬约束。"
+  },
+  "generated_at": "2026-12-25T08:03:31+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "agent/eval",
+    "embodied/vla"
+  ],
+  "product_insight": {
+    "highlight": "端侧视觉理解加动作提议，让 Agent 在隐私敏感场景也能持续观察屏幕并给出可确认的操作建议，交互从“发指令”变成“审提议”。",
+    "opportunity": "可切入本地财务、医疗、法务等不能上云的桌面工作流，做“提议-确认-执行”的审计型 Agent，或面向企业做端侧策略与权限控制层。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "用屏幕截图-动作对做轻量蒸馏与动作空间压缩，结合可验证的执行反馈做在线强化，探索端侧视觉语言动作模型的小样本泛化。",
+    "wall": "端侧模型对高分辨率屏幕的细粒度元素定位与长程动作序列规划仍弱，且缺少本地可复现的 Computer-Use 评测基准。"
+  },
+  "score": 86,
+  "short_label": "本地操控Agent",
+  "signals": "GitHub Search 收录，Swift 实现，2654 stars、172 forks。",
+  "slug": "skyfall-local-computer-use-agent",
+  "sources": [
+    {
+      "name": "GitHub Search",
+      "title": "PycKamil/skyfall: A local-first macOS computer-use agent powered by Gemma and Apple Core AI. It understands your screen and proposes actions without sending data to the cloud.",
+      "url": "https://github.com/PycKamil/skyfall"
+    }
+  ],
+  "stage": "early",
+  "summary": "用 Gemma 与 Apple Core AI 在端侧理解屏幕并提议动作，数据不出本机，把 Computer-Use Agent 从云端 API 变成可离线、可审计的桌面常驻能力。",
+  "title": "skyfall：Gemma 与 Apple Core AI 驱动的本地优先 macOS 操控 Agent",
+  "track": "浏览器与终端 Agent"
+}

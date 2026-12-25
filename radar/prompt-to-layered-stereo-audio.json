@@ -1,0 +1,47 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 58,
+    "research": 70
+  },
+  "date": "2026-12-25",
+  "detail": {
+    "architecture_or_setup": "模型按提示解析出音效、环境声、器乐与人声等分层，分别生成后混合为立体声，并在提示层暴露时间点与音量控制参数。",
+    "bottleneck_and_next": "当前瓶颈是分层一致性与长时序稳定性；下一步应引入可编辑的中间表示与验证器，让生成结果能被剪辑软件无损接管。",
+    "why_now": "多模态生成模型开始支持带时间条件的音频合成，提示内可控时序与音量让生成结果具备工程可用性，音频从“素材”变成“可编排轨道”。"
+  },
+  "generated_at": "2026-12-25T08:01:31+08:00",
+  "paper_tags": [
+    "ai/architecture",
+    "agent/harness"
+  ],
+  "product_insight": {
+    "highlight": "提示内可控时间与音量，意味着生成的不再是单条音频而是可编辑的分层素材，视频、游戏、动画的配乐流程被压缩成一次对话。",
+    "opportunity": "可做面向短视频与独立游戏的“提示即混音台”，把分层音轨直接对接剪辑时间线，或做节拍同步的镜头-音效联合生成工作流。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "探索带时间戳条件的多轨扩散与声源解耦表示，用节拍与事件对齐损失约束生成，逐步把歌声与克隆纳入可控生成框架。",
+    "wall": "分层音轨的声源分离一致性、时间对齐精度与立体声空间感仍不稳定，且歌曲、歌声与声音克隆被明确排除在能力边界外。"
+  },
+  "score": 88,
+  "short_label": "分层音轨生成",
+  "signals": "The Decoder 报道；同期 video-shotcraft 以 Claude Code/Codex 技能形式提供 124 张镜头配方与节拍同步。",
+  "slug": "prompt-to-layered-stereo-audio",
+  "sources": [
+    {
+      "name": "The Decoder",
+      "title": "ChatGPT and Codex now turn text prompts into layered stereo audio tracks",
+      "url": "https://the-decoder.com/chatgpt-and-codex-now-turn-text-prompts-into-layered-stereo-audio-tracks"
+    },
+    {
+      "name": "GitHub Trending TS",
+      "title": "Vincentwei1021/video-shotcraft: AI video skill for Claude Code & Codex — cinematic, editable product promos with Remotion: 124 shot recipe cards, 150 motion previews, beat sync, sound design, Motion Workbench & JianYing (CapCut CN) export.",
+      "url": "https://github.com/Vincentwei1021/video-shotcraft"
+    }
+  ],
+  "stage": "early",
+  "summary": "文本提示直接产出含音效、环境声、器乐与人声的分层立体声音轨，并可在提示里控制时间点与音量，把音频制作从多轨工程变成一句话编排。",
+  "title": "ChatGPT 与 Codex 用文本提示生成分层立体声音轨",
+  "track": "AI 语音与实时交互"
+}

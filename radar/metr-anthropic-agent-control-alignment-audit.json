@@ -1,0 +1,48 @@
+{
+  "board": "challenges",
+  "coords": {
+    "maturity": 38,
+    "research": 86
+  },
+  "date": "2026-12-25",
+  "detail": {
+    "architecture_or_setup": "METR 以独立评估方身份获取模型与监控系统访问权限，围绕控制与监控系统、最坏情况失配两条线设计评估问题，结合真实部署场景与对抗性测试，输出可复现的评估报告。",
+    "bottleneck_and_next": "瓶颈在于评估场景覆盖不足、监控器与模型耦合导致结论难迁移，以及缺少跨厂商可比指标。下一步可能演化出标准化的 Agent 控制评测套件与持续审计机制。",
+    "why_now": "Agent 从演示走向企业生产，控制与监控成为采购前置条件；同时前沿模型能力提升让失配风险从理论问题变成部署问题，第三方独立评估开始具备商业与监管价值。"
+  },
+  "generated_at": "2026-12-25T07:59:31+08:00",
+  "paper_tags": [
+    "agent/eval",
+    "ai/alignment",
+    "agent/harness"
+  ],
+  "product_insight": {
+    "highlight": "把 Agent 的监控、控制与失配风险做成可外部审计的评测对象，而不是模型发布稿里的自评分数，给企业采购 Agent 提供第三方信任锚点。",
+    "opportunity": "面向 Agent 部署方做「控制面 + 审计日志 + 失配红队」的评测服务或合规中间件，把监控覆盖率、干预延迟、逃逸路径做成可对比的指标。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "构建可复现的 Agent 失配压力测试集与监控干预基准，把控制策略、监控器召回率与误报率纳入同一评测框架，并开放给第三方复现。",
+    "wall": "最坏情况失配难以在真实部署中触发，控制系统的有效性又依赖模型内部状态与外部监控的耦合，缺少可复现的对抗场景与统一度量。"
+  },
+  "score": 84,
+  "short_label": "Agent控制审计",
+  "signals": "METR Blog 连续发布两份独立评估报告，覆盖 Anthropic Agent 控制与监控系统、以及前沿模型的最坏情况失配；评估窗口为 2026 年 9 月至 12 月，Anthropic 开放了超出提案范围的访问权限。",
+  "slug": "metr-anthropic-agent-control-alignment-audit",
+  "sources": [
+    {
+      "name": "METR Blog",
+      "title": "Independent Assessment of Anthropic’s Agent Control and Monitoring Systems",
+      "url": "https://metr.org/blog/2026-12-22-anthropic-control-assessment"
+    },
+    {
+      "name": "METR Blog",
+      "title": "Independent Assessment of Plausible Worst-Case Misalignment in Anthropic Models",
+      "url": "https://metr.org/blog/2026-12-22-anthropic-alignment-assessment"
+    }
+  ],
+  "stage": "early",
+  "summary": "METR 对 Anthropic 的 Agent 控制与监控系统、以及模型最坏情况失配做独立评估，把「Agent 会不会失控」从公关话术变成可复现的第三方评测流程。",
+  "title": "METR 独立审计 Anthropic：Agent 控制与最坏失配的评测拐点",
+  "track": "关键能力与评测拐点"
+}
