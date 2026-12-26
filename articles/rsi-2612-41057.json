@@ -1,0 +1,85 @@
+{
+  "category": "rsi",
+  "content_type": "paper",
+  "date": "2026-12-26",
+  "generated_at": "2026-12-26T08:42:52+08:00",
+  "markdown": "# Nesterov Policy Optimization：用「会移动的锚」稳住异步 RL，让模型既变强又不忘本\n\n摘要：这篇论文针对大模型强化学习（RL）在真实异步训练下的一个老毛病——任务准确率涨着涨着就崩、通用文本困惑度（perplexity）越漂越远——提出 Nesterov Policy Optimization（NPO）：把 Policy Mirror Descent 的更新锚定在一个用 Nesterov 动量持续移动的参考策略上。作者自报在 Qwen3.6-35B-A3B 的 FP4 异步训练中，NPO 在 Countdown、AIME 2024–2026 和多环境 agentic 任务上优于 GRPO/GSPO/SC/TIS-SC/BPO 等基线，同时通用困惑度贴近基座模型。需要提醒的是：这是 2026-12-24 的预印本，尚无同行评审与引用，可信度评分偏低（38），且 alphaXiv 概览明确指出关键结果来自单次运行、FP4 mismatch 为模拟，跨种子与跨设置泛化尚未确立。\n\n## 问题与缺口\n\n先讲清楚背景。现在训练推理模型的主流做法是 RLVR（Reinforcement Learning with Verifiable Rewards，用可自动判对错的奖励做强化学习），代表算法是 PPO 和 GRPO。但真实工程里，生成 rollout 的推理进程和更新权重的训练进程往往是分开的、异步的：你拿到的样本可能来自好几个版本之前的策略（policy staleness，策略陈旧），推理栈和训练栈的数值实现也不完全一致（training–inference mismatch，训练-推理失配）。这两件事叠加，会让基于重要性采样比率（importance-sampling ratio）的方法变得很脆——比率方差被放大，梯度噪声大，训练容易崩。\n\n论文把问题诊断成一对矛盾：**任务能力**（可验证推理与 agentic 任务的准确率）要涨，**通用能力**（用通用预训练文本上的 perplexity 衡量）不能掉。作者指出两类现有做法都不行：\n\n- **不锚定**：GRPO、Score Centering（SC）及其重要性加权变体 TIS-SC 在 Countdown 上会直接崩到接近零准确率；GSPO 和 BPO 虽然早期有峰值，但随后准确率回落、困惑度上升。\n- **锚死不动**：把参考策略固定在初始模型 π₀ 上，通用能力保住了，但任务能力被持续往回拉，够不到高奖励解。\n\n所以缺口是：需要一个**既保留长期记忆、又不把模型拽回起点**的参考策略。论文的定位就是补这个洞。\n\n## 方法\n\nNPO 的核心可以拆成两块，一块管「怎么更新」，一块管「往哪儿锚」。\n\n**第一块：用镜像下降替代重要性比率。** NPO 的每步更新是一个 Policy Mirror Descent（PMD，策略镜像下降）问题：在最大化优势（advantage）的同时，用 KL 散度惩罚当前策略与锚策略 π_φk 的偏离。关键推导是：这个目标的最优解满足 log(π_θ/π_φk) − A^μ(s,a) = 常数（对动作 a 而言），而常数项是难算的归一化因子 Z_k(s)。作者的做法是——既然右边对所有动作都相同，那就最小化左边这个量在行为策略 μ 下的**方差**。方差为零即达到最优。展开方差后自然分成两项：一项是优势与对数比率的协方差（奖励对齐项），一项是对数比率的方差（信任域正则项）。整个过程不需要 π_θ/μ 的重要性比率，因此对陈旧、失配的 rollout 更稳。作者说这个目标在 μ 下会「自然恢复」SC 的行为中心化分数，同时多出一个解析的锚惩罚项。\n\n**第二块：锚本身会动。** 锚不是固定的 π₀，而是由两个超参控制的移动参考：\n\n```mermaid\nflowchart LR\n    A[\"当前策略 θ_k\"] --> B[\"慢速平均 m_k<br/>β 控制记忆长度\"]\n    B --> C[\"锚 φ_k = α·θ_k + (1-α)·m_k<br/>α 控制回拉强度\"]\n    C --> D[\"PMD 更新<br/>KL 惩罚指向 φ_k\"]\n    D --> E[\"新策略 θ_{k+1}\"]\n    E --> B\n```\n\n用大白话说：m_k 是参数的慢速滑动平均，β 决定它记多久的历史，作用是滤掉高频的 off-policy 噪声；α 决定锚离当前策略多近，α 越大回拉越弱。作者强调这两个旋钮是解耦的——**慢平均决定拉的方向，lookahead 决定拉的力度**，所以锚可以贴近当前策略而不缩短它的长期记忆。这借鉴了 Nesterov 加速和 Polyak 平均的思想。\n\n## 实验与结果\n\n以下均为**论文作者自报**，我未独立复现。\n\n- **模型与设置**：Qwen3.6-35B-A3B，异步 FP4 量化 rollout。基线为 GRPO、GSPO、SC、TIS-SC、BPO，声称是 compute-matched（算力匹配）。\n- **Countdown**：alphaXiv 概览给出的数字是 NPO 峰值 Pass@1 为 83.98%，GSPO 为 68.16%，所选 checkpoint 的 ΔPPL 为 −0.04。概览同时提醒：这是单次运行结果，FP4 mismatch 是模拟的。\n- **AIME 2024 / 2025 / 2026**：论文列为评测基准，但输入材料中未给出具体分数，**待核**。\n- **多环境 agentic RL**：ALFWorld、Sokoban、WebShop，同样未在输入中给出具体数值，**待核**。\n- **定性结论**：作者称基线要么牺牲通用能力换准确率，要么落后很多，且都会随训练继续而崩或退化；NPO 则避免崩溃并保持困惑度接近基座。\n\n## 局限与未验证之处\n\n按可信度阶梯逐条说：\n\n1. **预印本、零引用**（`preprint_only`、`uncited`）：2026-12-24 发布，cited_by_count = 0，没有 OpenReview 审稿意见可参考，也没有独立复现报告。可信度评分 38、质量评分 4，属于「有工程信号但学术验证不足」。\n2. **单次运行**：alphaXiv 概览明确说 Countdown 的 83.98% vs 68.16% 是 single-run，未建立跨种子、跨设置的稳定性。RL 训练方差通常不小，这个差距需要多次重复才能确认。\n3. **FP4 mismatch 是模拟的**：真实部署中的训练-推理失配可能比模拟更复杂，结论外推到真实异步系统需谨慎。\n4. **消融不完整**：输入材料中未见对 β、α 两个超参的系统消融，也未见「固定锚 vs 移动锚」在同等算力下的对照表（虽然 Figure 1 有定性示意）。「慢平均定方向、lookahead 定力度」的论断目前主要靠理论分析支撑。\n5. **基线公平性待核**：声称 compute-matched，但输入中未给出各基线的算力预算、超参搜索范围与调参投入，无法判断是否对基线公平。\n6. **通用能力指标单一**：只用通用文本 perplexity 衡量「不忘本」，perplexity 与下游通用任务表现的相关性有限，缺少通用 benchmark 的实测。\n7. **代码可用但生态薄**：官方实现已开源（8 stars），但社区采用度低，长期维护与可复现性待观察。\n\n## 对 RSI 的启发\n\n对递归自我改进（RSI）和 Agent 自进化来说，这篇工作的价值主要在**训练稳定性基础设施**，而不是直接的自改进机制。\n\n**可复现工程价值**：\n\n- **开源算法组件**：NPO 的 ratio-free 目标 + 移动锚更新是可直接移植的模块，适合任何「异步 rollout + 陈旧策略」的 RL 训练管线，包括 Agent 自我对弈、工具调用轨迹的在线训练。代码在 [callsys/NPO](https://github.com/callsys/NPO)。\n- **可落地的技术点**：把「参考策略」从静态 π₀ 换成 Nesterov 移动锚，是一个低侵入的改动——只需在现有 PMD/DPO 类目标里替换 anchor 的更新规则，不需要改数据管线。对做 Agent 自进化的团队，这意味着可以在不重写训练框架的前提下缓解「越训越忘」。\n- **评测思路可复用**：用「任务准确率 + 通用文本 perplexity」双指标监控训练，是防遗忘的实用 harness 设计，可直接搬进自进化系统的回归测试。\n\n**尚未验证的假设**：\n\n- 移动锚在**多轮 Agent 自博弈**（而非单轮可验证奖励）中是否同样有效，论文未测。\n- 在**真实异步系统**（非模拟 FP4）中的表现未知。\n- 对**具身智能**的 VLA 策略训练是否适用，完全没有证据——具身任务的奖励稀疏、环境非平稳，移动锚的「长期记忆」假设可能不成立。\n- 超参 β、α 的鲁棒性未知，若对设置敏感，工程落地成本会上升。\n\n## 来源\n\n- 论文页面：[arXiv:2612.41057](https://arxiv.org/abs/2612.41057)\n- PDF：[arxiv.org/pdf/2612.41057v1.pdf](https://arxiv.org/pdf/2612.41057v1.pdf)\n- 代码仓库：[github.com/callsys/NPO](https://github.com/callsys/NPO)\n- alphaXiv 概览摘录（含 Countdown 单次运行数字与 FP4 模拟说明）：见输入材料\n- 交叉来源：alphaxiv-hot、cool-papers-cs.LG、huggingface-papers、paperswithcode-trending（均来自输入材料，未逐一打开核验）\n- 说明：本文仅基于摘要、公开页面与输入中提供的 arXiv HTML 节选撰写；AIME 与 agentic 基准的具体数值、消融实验细节、OpenReview 审稿意见在输入中缺失，已标为待核。\n",
+  "paper": {
+    "arxiv_id": "2612.41057v1",
+    "authors": [
+      "Yuzhong Zhao",
+      "Lingjie Jiang",
+      "Yilin Jia",
+      "Xun Wu",
+      "Daixuan Cheng",
+      "Tengchao Lv",
+      "Zhiliang Peng",
+      "Shaohan Huang",
+      "Li Dong",
+      "Lei Cui",
+      "Furu Wei"
+    ],
+    "code_url": "https://github.com/callsys/NPO",
+    "pdf_url": "https://arxiv.org/pdf/2612.41057v1.pdf",
+    "published": "2026-12-24",
+    "title": "Nesterov Policy Optimization",
+    "url": "https://arxiv.org/abs/2612.41057"
+  },
+  "recommendation": {
+    "breakdown": {
+      "community": {
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；初期关注(stars=8,upvotes=10)(+2)；机构/项目页完整(+2)",
+        "score": 8
+      },
+      "credibility": {
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)",
+        "score": 6
+      },
+      "novelty": {
+        "max": 20,
+        "reason": "把 Nesterov 移动锚引入 PMD 目标，解耦记忆长度与回拉强度，是对 off-policy 稳定性的实质机制改进而非新范式。",
+        "score": 13
+      },
+      "practicality": {
+        "max": 15,
+        "reason": "开源实现且锚更新可低侵入移植到现有 PMD/DPO 管线，双指标监控思路可直接复用。",
+        "score": 12
+      },
+      "reproducibility": {
+        "max": 20,
+        "reason": "官方开源代码(+8)；公开Benchmark评测(+3)",
+        "score": 11
+      },
+      "rigor": {
+        "max": 15,
+        "reason": "主实验覆盖多基准但关键结果单次运行、FP4 mismatch 为模拟、缺超参消融与算力预算披露。",
+        "score": 8
+      }
+    },
+    "deductions": [],
+    "max": 100,
+    "objective_score": 25,
+    "rubric_score": 33,
+    "tier": "选择性浏览",
+    "total": 58
+  },
+  "schema_version": 1,
+  "slug": "rsi-2612-41057",
+  "source": {
+    "producer": "free-pool"
+  },
+  "summary": "NPO 用 Nesterov 移动锚替代固定参考策略，在异步 FP4 训练下缓解任务能力与通用能力的权衡，作者自报优于 GRPO/GSPO 等基线，但为单次运行、预印本、无审稿。",
+  "tags": [
+    "domain:ai",
+    "sub:reasoning",
+    "evidence:B",
+    "Policy Mirror Descent",
+    "Nesterov Momentum Anchor",
+    "Ratio-Free Objective",
+    "Off-Policy RL",
+    "KL Regularization"
+  ],
+  "title": "Nesterov Policy Optimization：用会移动的锚稳住异步 RL，让模型既变强又不忘本"
+}
