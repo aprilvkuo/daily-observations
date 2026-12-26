@@ -1,0 +1,43 @@
+{
+  "board": "challenges",
+  "coords": {
+    "maturity": 38,
+    "research": 86
+  },
+  "date": "2026-12-26",
+  "detail": {
+    "architecture_or_setup": "核心是把评测从静态榜单转为可审计协议：任务集版本化、harness 容器化复现、污染检测与置信区间报告，并用真实业务任务做效度校准。",
+    "bottleneck_and_next": "瓶颈在于缺乏公认的效度标准与持续维护成本；下一步可能出现第三方评测审计服务与私有任务集市场，评测本身成为独立产品赛道。",
+    "why_now": "模型能力趋同、选型成本上升，公开榜单却仍以任意权重聚合多项评测，企业开始质疑分数与真实任务表现的相关性，评测可信度成为新的决策瓶颈。"
+  },
+  "generated_at": "2026-12-26T07:55:12+08:00",
+  "paper_tags": [
+    "agent/eval",
+    "rsi/verifier",
+    "rsi/data"
+  ],
+  "product_insight": {
+    "highlight": "评测正从“刷榜工具”变成产品决策基础设施：谁掌握可信基准，谁就掌握模型选型与预算分配的话语权。",
+    "opportunity": "可切入面向企业的私有评测平台：用真实业务任务集、可复现 harness 与统计置信区间替代公开榜单，做模型选型与回归测试。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "科学家可推动基准效度研究：用项目反应理论、任务难度校准与污染检测构建可审计的评测协议，并开放 harness 供第三方复现。",
+    "wall": "聚合基准的权重任意、任务污染与评测 harness 不可复现，导致榜单分数与真实业务表现脱节，且缺乏效度验证方法。"
+  },
+  "score": 82,
+  "short_label": "基准可信度",
+  "signals": "Hamel Husain 博客长文《Lies, Damned Lies, and AI Benchmarks》公开讨论公开基准对 AI 支出与公众认知的过度影响，并点名 Artificial Analysis Index 的任意权重问题。",
+  "slug": "ai-benchmark-validity-crisis",
+  "sources": [
+    {
+      "name": "Hamel Husain",
+      "title": "Lies, Damned Lies, and AI Benchmarks",
+      "url": "https://hamel.dev/blog/posts/benchmarks"
+    }
+  ],
+  "stage": "early",
+  "summary": "Hamel Husain 指出，Artificial Analysis Index 等聚合基准以任意权重拼接 9 项评测，正在左右 AI 支出与公众认知，却缺乏可验证的效度。",
+  "title": "公开基准正在失真：Hamel Husain 拆解 AI 评测的信任危机",
+  "track": "关键能力与评测拐点"
+}

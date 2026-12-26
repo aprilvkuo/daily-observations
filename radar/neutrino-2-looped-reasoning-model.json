@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 34,
+    "research": 88
+  },
+  "date": "2026-12-26",
+  "detail": {
+    "architecture_or_setup": "Neutrino-2 采用 looped 推理结构，让隐藏状态在循环中反复计算，以较少参数换取多步推理能力，标签指向 reasoning 与 looped。",
+    "bottleneck_and_next": "瓶颈在循环训练的稳定性与收益评测，下一步需要自适应循环深度、循环间记忆机制与过程级验证信号。",
+    "why_now": "推理模型竞争从参数规模转向计算分配，looped 结构以循环复用权重探索深度推理，成为推理效率与能力边界的新实验方向。"
+  },
+  "generated_at": "2026-12-26T07:53:12+08:00",
+  "paper_tags": [
+    "ai/architecture",
+    "ai/reasoning",
+    "rsi/model"
+  ],
+  "product_insight": {
+    "highlight": "looped 结构让同一组权重多次循环参与推理，用计算深度换能力，为低成本长推理产品提供不同于堆参数的模型底座。",
+    "opportunity": "可切入需要多步推理的垂直助手与评测服务，把循环深度做成可调档位，按任务难度动态分配推理算力。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究自适应循环深度与循环间记忆写入，配合过程级 verifier 奖励，让模型学会何时多循环、何时早停。",
+    "wall": "循环推理卡在训练稳定性、循环次数与效果的映射关系，以及缺少衡量循环计算收益的评测标准。"
+  },
+  "score": 80,
+  "short_label": "Neutrino循环推理",
+  "signals": "Hugging Face 热门模型，432 likes / 5666 downloads，trendingScore 379.0，标签含 reasoning、looped。",
+  "slug": "neutrino-2-looped-reasoning-model",
+  "sources": [
+    {
+      "name": "HF Models Trending",
+      "title": "HF Model · FermionResearch/Neutrino-2 (text-generation)",
+      "url": "https://huggingface.co/FermionResearch/Neutrino-2"
+    }
+  ],
+  "stage": "proto",
+  "summary": "FermionResearch 的 Neutrino-2 以 looped 结构做推理，用循环计算替代单纯堆参数，指向可复用算力的推理新路线。",
+  "title": "Neutrino-2：looped 推理模型把循环计算变成新推理范式",
+  "track": "关键能力与评测拐点"
+}

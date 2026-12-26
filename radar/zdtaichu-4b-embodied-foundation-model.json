@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 28,
+    "research": 90
+  },
+  "date": "2026-12-26",
+  "detail": {
+    "architecture_or_setup": "模型以多模态输入理解物理场景，输出长程动作序列，把感知、任务分解与控制统一在一个 4B 基础模型里，面向具身执行场景。",
+    "bottleneck_and_next": "瓶颈在真实机器人数据规模与长程评测缺失，下一步需要开放轨迹数据集、动作级 verifier 与仿真到现实的迁移方法。",
+    "why_now": "多模态基础模型与 VLA 范式成熟，小参数模型配合端侧算力让具身智能从云端演示转向本地闭环，长程动作成为新的能力分水岭。"
+  },
+  "generated_at": "2026-12-26T07:57:12+08:00",
+  "paper_tags": [
+    "embodied/vla",
+    "embodied/world-model",
+    "embodied/control"
+  ],
+  "product_insight": {
+    "highlight": "4B 规模同时做物理世界理解与长程动作，意味着机器人可在本地完成感知到执行的闭环，降低对云端大模型的依赖。",
+    "opportunity": "可切入家庭服务机器人、仓储分拣与端侧质检设备，把长程任务拆解与动作规划做成可授权的基础模型能力。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "用仿真与真实轨迹混合训练，引入可验证的动作结果奖励与记忆机制，让 4B 级模型在长程任务上保持稳定。",
+    "wall": "长程具身动作卡在真实交互数据稀缺、物理常识与动作序列的对齐，以及小模型在长任务上的误差累积。"
+  },
+  "score": 84,
+  "short_label": "太初具身4B",
+  "signals": "GitHub 项目 Taichu-AI/ZDTaichu5.1-4B，2533 stars，Python。",
+  "slug": "zdtaichu-4b-embodied-foundation-model",
+  "sources": [
+    {
+      "name": "GitHub Search",
+      "title": "Taichu-AI/ZDTaichu5.1-4B: ZDTaichu5.1-4B: A Multimodal Foundation Model for Physical World Understanding and Long-Horizon Embodied Action",
+      "url": "https://github.com/Taichu-AI/ZDTaichu5.1-4B"
+    }
+  ],
+  "stage": "proto",
+  "summary": "太初发布 4B 多模态基础模型，主打物理世界理解与长程具身动作，把感知、推理与连续控制压进小参数模型，指向端侧机器人。",
+  "title": "ZDTaichu5.1-4B：4B 参数打通物理世界理解与长程具身动作",
+  "track": "具身智能与硬件 AI"
+}

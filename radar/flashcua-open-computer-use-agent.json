@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 42,
+    "research": 86
+  },
+  "date": "2026-12-26",
+  "detail": {
+    "architecture_or_setup": "FlashCUA 把开放模型包装成感知屏幕、输出动作的 Agent 循环，省去专门训练，靠工具包完成截图解析、动作执行与实时反馈，单步约 100ms。",
+    "bottleneck_and_next": "瓶颈在长任务稳定性与错误恢复，下一步需要动作级评测基准、轨迹数据闭环和更轻的世界模型预测，才能从演示走向可靠生产。",
+    "why_now": "开放多模态模型已具备屏幕理解与工具调用能力，推理加速与单卡大显存让百毫秒级闭环成为可能，Computer-Use 从演示走向可复用工具包。"
+  },
+  "generated_at": "2026-12-26T07:59:12+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "agent/eval",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "把通用开放模型直接接到屏幕与键鼠，零微调即可实时操控，交互延迟压到百毫秒级，旧式脚本自动化被自然语言意图取代。",
+    "opportunity": "可切入桌面 RPA 替代、跨应用数据搬运、客服与运营后台的实时代操作，把 Agent 作为可嵌入的操控层卖给垂直软件。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "用轨迹回放做在线验证与自纠正，结合轻量世界模型预测下一步界面状态，把延迟与成功率一起优化。",
+    "wall": "实时操控卡在长程动作的误差累积、屏幕状态理解与低延迟推理的平衡，开放模型缺少专门的动作对齐数据。"
+  },
+  "score": 88,
+  "short_label": "FlashCUA操控",
+  "signals": "The Decoder 报道；CMU 研究者发布；Qwen4-35B-A3B 在单张 B300 GPU 上约 100ms/步。",
+  "slug": "flashcua-open-computer-use-agent",
+  "sources": [
+    {
+      "name": "The Decoder",
+      "title": "FlashCUA is a fast, open-source alternative to OpenAI's Skydive for computer use",
+      "url": "https://the-decoder.com/flashcua-is-a-fast-open-source-alternative-to-openais-skydive-for-computer-use"
+    }
+  ],
+  "stage": "early",
+  "summary": "CMU 开源工具包把开放模型直接变成能实时操作电脑的 Agent，单步约 100 毫秒，速度约为 OpenAI Skydive 两倍，无需专门训练。",
+  "title": "FlashCUA：开源模型零训练变身实时电脑操控 Agent",
+  "track": "浏览器与终端 Agent"
+}

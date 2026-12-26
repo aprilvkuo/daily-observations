@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 58,
+    "research": 62
+  },
+  "date": "2026-12-26",
+  "detail": {
+    "architecture_or_setup": "t3code 在编码 Agent 之上做会话托管与远程接入，把 Claude Code、Codex 等 CLI 代理的执行流暴露到任意设备，支持跨端查看与控制。",
+    "bottleneck_and_next": "瓶颈在权限隔离、会话一致性与长任务可靠性，下一步需要可审计的执行轨迹、断点续跑与团队级 Agent 编排。",
+    "why_now": "编码 Agent 已能承担多步任务，但执行被锁在本地终端；远程会话与移动端接入让 Agent 从交互工具变成可随时调度的后台劳动力。"
+  },
+  "generated_at": "2026-12-26T07:55:12+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "agent/memory",
+    "agent/eval"
+  ],
+  "product_insight": {
+    "highlight": "核心不是新模型，而是把编码 Agent 的会话、上下文与执行权搬到任意设备，让长任务在手机端也能查看、干预与续跑。",
+    "opportunity": "可切入远程结对编程、CI 失败自动修复与值班场景，把 Agent 会话做成可分享、可审计的团队资产，而非个人终端里的黑盒。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究可迁移的 Agent 记忆与执行日志压缩，让跨设备接管时能重建任务状态，并用 verifier 校验关键改动。",
+    "wall": "远程接管卡在会话状态同步、权限边界与长任务中断后的上下文恢复，Agent 行为缺少可验证的执行轨迹。"
+  },
+  "score": 86,
+  "short_label": "t3code远程",
+  "signals": "GitHub Trending TS，pingdotgg/t3code，单日 +1281 stars。",
+  "slug": "t3code-remote-control-coding-agents",
+  "sources": [
+    {
+      "name": "GitHub Trending TS",
+      "title": "pingdotgg/t3code: The best way to control Claude Code, Codex and more from any computer or phone",
+      "url": "https://github.com/pingdotgg/t3code"
+    }
+  ],
+  "stage": "early",
+  "summary": "把 Claude Code、Codex 等编码 Agent 变成可从任意电脑或手机远程操控的会话，编码代理从终端窗口升级为随身可调度的执行单元。",
+  "title": "t3code：任意电脑或手机远程接管 Claude Code 与 Codex",
+  "track": "Coding 与软件工程"
+}
