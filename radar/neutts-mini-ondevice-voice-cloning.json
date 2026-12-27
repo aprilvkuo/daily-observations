@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 48,
+    "research": 72
+  },
+  "date": "2026-12-27",
+  "detail": {
+    "architecture_or_setup": "以轻量 TTS 主干配合量化权重与说话人嵌入实现声音克隆，支持多语种输出并可在本地推理；产品层通常封装为本地音色库加流式合成接口，供助手、播报与配音场景调用。",
+    "bottleneck_and_next": "瓶颈在量化后的音质与情感表现、跨语种口音自然度以及端侧内存占用。下一步会走向更小的流式模型、音色与风格解耦控制，以及与端侧语音识别组成全本地对话闭环。",
+    "why_now": "GGUF 量化与小型 TTS 架构成熟，使多语种语音克隆从云端大模型下沉到端侧；模型趋势榜的高热度说明开发者对离线、低延迟语音合成的需求正在集中释放。"
+  },
+  "generated_at": "2026-12-27T07:53:27+08:00",
+  "paper_tags": [
+    "ai/architecture",
+    "rsi/data"
+  ],
+  "product_insight": {
+    "highlight": "端侧克隆让个性化音色不再依赖云端账号与上传，离线可用的语音助手、有声内容与无障碍朗读获得即时响应和隐私保障。",
+    "opportunity": "可切入离线语音助手、车载与穿戴设备播报、创作者本地配音与多语种客服预合成，用本地音色库替代按次计费的云端 TTS。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "探索量化感知训练与音色解耦表示，把说话人嵌入与语言韵律分离，用少量参考音频实现跨语种零样本克隆并保持流式低延迟。",
+    "wall": "小模型在低比特量化下的音色保真、跨语种韵律迁移与长文本稳定性仍是卡点，端侧算力也限制流式合成延迟。"
+  },
+  "score": 86,
+  "short_label": "端侧语音克隆",
+  "signals": "Hugging Face 模型趋势榜：362 likes、7353 downloads、trendingScore 238.0，标签含 gguf、speech、multilingual、voice-cloning、on-device。",
+  "slug": "neutts-mini-ondevice-voice-cloning",
+  "sources": [
+    {
+      "name": "HF Models Trending",
+      "title": "HF Model · neuphonic/neutts-mini-1 (text-to-speech)",
+      "url": "https://huggingface.co/neuphonic/neutts-mini-1"
+    }
+  ],
+  "stage": "early",
+  "summary": "GGUF 量化的小型 TTS 模型把多语种与声音克隆压进端侧，语音交互从云端往返变成设备内即时合成，隐私与延迟同时改写。",
+  "title": "neuphonic/neutts-mini-1：端侧多语种语音克隆的轻量拐点",
+  "track": "AI 语音与实时交互"
+}

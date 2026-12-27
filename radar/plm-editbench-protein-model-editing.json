@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 30,
+    "research": 88
+  },
+  "date": "2026-12-27",
+  "detail": {
+    "architecture_or_setup": "基准让 LLM 在四个蛋白语言模型上决定编辑哪些参数以及如何更新，并在 20 个非生成预测任务、25,236 条测试项上做匹配位置与固定更新规则的对照实验，分离两类决策影响。",
+    "bottleneck_and_next": "当前瓶颈是编辑决策的可解释性与跨任务泛化，以及编辑后模型是否保持原有知识。下一步可能引入验证器闭环与稀疏编辑，把一次性编辑扩展为可迭代、可审计的模型维护流程。",
+    "why_now": "蛋白语言模型已广泛用于功能预测，但全量微调成本高且难解释；LLM 作为编辑决策器的思路出现后，急需基准厘清位置选择与更新规则各自的贡献。"
+  },
+  "generated_at": "2026-12-27T07:51:27+08:00",
+  "paper_tags": [
+    "rsi/verifier",
+    "agent/eval",
+    "rsi/model"
+  ],
+  "product_insight": {
+    "highlight": "把模型编辑从黑盒微调变成可定位、可比较的决策问题，科研团队能按任务选择改参数位置或更新规则，降低重训成本。",
+    "opportunity": "可做面向生物信息团队的模型编辑工作台：按任务自动推荐编辑位置与更新策略，附带安全回滚与基准对比，服务蛋白功能预测与实验筛选。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "把编辑位置选择建模为可解释的归因搜索，结合参数高效更新与约束验证器，构建编辑前后一致性评测，推动蛋白模型的可控知识注入。",
+    "wall": "LLM 选择编辑位置与更新规则两类决策的贡献难以分离，跨模型与跨任务的编辑迁移性、编辑后知识遗忘仍缺系统评测。"
+  },
+  "score": 84,
+  "short_label": "蛋白模型编辑",
+  "signals": "bioRxiv Bioinformatics 预印本，覆盖四个蛋白语言模型、20 个非生成预测任务、25,236 条测试项。",
+  "slug": "plm-editbench-protein-model-editing",
+  "sources": [
+    {
+      "name": "bioRxiv Bioinformatics",
+      "title": "PLM-EditBench: Disentangling Where to Edit and How to Updatein LLM-Guided Parameter Modification of Protein Language Models",
+      "url": "https://www.biorxiv.org/content/10.64898/2026.12.18.775061v1?rss=1"
+    }
+  ],
+  "stage": "proto",
+  "summary": "用 LLM 直接决定蛋白语言模型改哪些参数、如何更新，PLM-EditBench 把“改哪里”和“怎么改”拆开评测，指向可编程的生物模型编辑。",
+  "title": "PLM-EditBench：拆解 LLM 该改蛋白语言模型哪里、怎么改",
+  "track": "AI 科研与生命科学"
+}

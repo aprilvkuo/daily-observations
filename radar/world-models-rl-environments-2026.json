@@ -1,0 +1,43 @@
+{
+  "board": "challenges",
+  "coords": {
+    "maturity": 40,
+    "research": 88
+  },
+  "date": "2026-12-27",
+  "detail": {
+    "architecture_or_setup": "路线图将 20 项技术按决策模型、RL 环境、世界模型等分层，每层给出代表模型与工具链，并标注失效模式，实质是一张从能力到应用的结构性空白地图。",
+    "bottleneck_and_next": "瓶颈在于环境真实度、奖励可验证性与跨环境迁移评测；下一步大概率出现环境即服务与统一评测协议，产品侧则围绕可交互模拟器构建垂直应用。",
+    "why_now": "2026 年决策模型、RL 环境与世界模型集中成熟，训练范式从静态数据转向可交互环境，评测重心也从单步准确率转向长程任务成功率，催生新应用形态。"
+  },
+  "generated_at": "2026-12-27T08:44:27+08:00",
+  "paper_tags": [
+    "embodied/world-model",
+    "agent/eval",
+    "rsi/verifier"
+  ],
+  "product_insight": {
+    "highlight": "把 RL 环境与世界模型从训练基础设施变成可复用的产品组件，应用可围绕可交互模拟环境构建新体验。",
+    "opportunity": "优先切入需要长程决策与反事实试错的场景，如游戏生成、机器人任务编排、复杂流程自动化，用环境反馈替代静态标注。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "把环境生成与验证器联合训练，用可验证奖励约束世界模型 rollout，并建立跨任务环境迁移的评测协议。",
+    "wall": "世界模型的可控性、长时一致性以及 RL 环境的真实度与评测标准仍未统一，跨环境泛化缺乏可靠度量。"
+  },
+  "score": 82,
+  "short_label": "世界模型拐点",
+  "signals": "MarkTechPost 2026-12-26 年度技术盘点，覆盖 20 项 AI 技术，每节含工作原理、最佳模型工具与失效点。",
+  "slug": "world-models-rl-environments-2026",
+  "sources": [
+    {
+      "name": "MarkTechPost",
+      "title": "From Decision Models to World Models: Top 20 AI Technologies of 2026",
+      "url": "https://www.marktechpost.com/2026/12/26/top-20-ai-technologies-of-2026"
+    }
+  ],
+  "stage": "early",
+  "summary": "MarkTechPost 盘点 2026 年 20 项 AI 技术，从决策模型到 RL 环境，逐项拆解原理、代表模型与失效边界，指向世界模型与可交互环境成为下一代应用底座。",
+  "title": "从决策模型到世界模型：2026 年 20 项 AI 技术路线图",
+  "track": "关键能力与评测拐点"
+}

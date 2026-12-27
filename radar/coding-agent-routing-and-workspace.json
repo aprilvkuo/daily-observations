@@ -1,0 +1,48 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 70,
+    "research": 58
+  },
+  "date": "2026-12-27",
+  "detail": {
+    "architecture_or_setup": "OmniRoute 以 OpenAI 兼容端点聚合多家提供商，做智能路由、配额感知回退、缓存与 token 压缩；Lody 以并行 Git worktree、本地优先同步与团队会话共享，承载桌面与移动端的多种编码 Agent。",
+    "bottleneck_and_next": "瓶颈是路由决策缺少任务级反馈、压缩可能损伤代码上下文，并行 Agent 的合并冲突与质量验证仍靠人工。下一步会走向带验证器的自适应调度与可审计的团队 Agent 流水线。",
+    "why_now": "编码 Agent 已接入 Claude Code、Codex、Cursor 等工具，模型供给碎片化且配额与价格波动大；路由聚合与并行工作台同时出现，说明工程重心正从模型调用转向调度与协作。"
+  },
+  "generated_at": "2026-12-27T07:47:27+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "agent/eval",
+    "rsi/harness"
+  ],
+  "product_insight": {
+    "highlight": "编码 Agent 的瓶颈从模型能力转向调度：路由层按配额与成本自动切换模型，工作台让多个 Agent 并行改代码并共享会话，体验从单次问答变成流水线。",
+    "opportunity": "可切入团队级 Agent 编排：按任务难度与预算路由模型，配合 worktree 隔离、会话回放与审批门禁，服务多 Agent 并行开发与代码审查场景。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究基于任务反馈的在线路由与缓存复用策略，把 token 压缩视为可学习决策，并用验证器评估并行 Agent 的合并正确性，形成调度与验证闭环。",
+    "wall": "路由策略依赖静态配额与价格信号，缺少对任务成功率、上下文压缩损失的在线估计，多 Agent 并行时的冲突与验证也缺评测。"
+  },
+  "score": 82,
+  "short_label": "编码Agent基建",
+  "signals": "GitHub Trending：OmniRoute 单日 +332 stars，宣称约 11.8B 免费 token/月、541 家提供商；Lody 单日 +73 stars，Apache-2.0。",
+  "slug": "coding-agent-routing-and-workspace",
+  "sources": [
+    {
+      "name": "GitHub Trending TS",
+      "title": "cheaper-inference/OmniRoute: ~11.8B free tokens a month. 541 providers, 78 with free access. 311 free models. One OpenAI-compatible endpoint. Smart routing, quota-aware fallback, caching, token compression, encrypted keys. Free and open sou",
+      "url": "https://github.com/cheaper-inference/OmniRoute"
+    },
+    {
+      "name": "GitHub Trending TS",
+      "title": "LodyAI/Lody: Open-source (Apache-2.0) workspace for Claude Code, Codex, Antigravity & ACP coding agents on desktop & mobile — parallel Git worktrees, local-first sync, and team session sharing.",
+      "url": "https://github.com/LodyAI/Lody"
+    }
+  ],
+  "stage": "early",
+  "summary": "OmniRoute 用智能路由、配额感知回退与 token 压缩聚合数百模型；Lody 用并行 Git worktree 与团队会话共享，把编码 Agent 变成可调度的工作负载。",
+  "title": "OmniRoute 与 Lody：编码 Agent 的路由层与并行工作台",
+  "track": "Coding 与软件工程"
+}
