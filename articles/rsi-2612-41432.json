@@ -1,0 +1,79 @@
+{
+  "category": "rsi",
+  "content_type": "paper",
+  "date": "2026-12-27",
+  "generated_at": "2026-12-27T08:42:43+08:00",
+  "markdown": "# 让大模型把算法“写进权重”：Looped Weight-Space Programming 解读\n\n摘要：这篇论文提出一种叫 looped weight-space programming 的做法——不让 LLM 在文本里一步步执行算法，而是让它把算法的“单步”直接写成循环 Transformer 的权重，再靠循环次数随输入规模增长来跑完整个算法。作者自报在 Maze-Hard 上 20K 权重的“手写”模型解出 100% 测试迷宫，而同架构梯度下降训练解出 0%。需要提醒的是：这是 2026-12 的 preprint，尚无同行评审与引用记录，可信度评分 48/100，结论目前主要来自作者自报。\n\n## 问题与缺口\n\nLLM 能讲清楚 BFS（广度优先搜索）这类算法，却常常在文本里执行不好：长链条里错一步，答案就废了。让模型写更长的 chain-of-thought 能减少错误，但每个输入都要重写一遍，长度随算法步数增长，还可能撞上输出上限。\n\n现有三条绕路各有短板：\n\n- **Program-aided**：让 LLM 写程序、交给解释器跑。算法确实被执行了，但网络本身没学到东西。\n- **训练出来的 looped model**：把计算放进网络里，但输入一旦比训练时大，准确率就掉。\n- **Constructive / 手写权重**：人工或编译器设定 Transformer 权重。多数 LLM 写权重的做法是“每步一层”，只能做多位数加法这类短任务；少数用重复块的，循环次数固定、输入很短。\n\n作者想回答两个问题：循环 Transformer 能不能在训练模型和 LLM 都吃力的算法基准上做对？如果能，梯度下降能不能找到这样的权重？\n\n## 方法\n\n核心思路一句话：**让 LLM 写“一步”，让循环来跑“很多步”**。\n\n```mermaid\nflowchart TD\n    A[任务描述 + 架构 + 规则] --> B[Builder: Claude Code 会话]\n    B -->|写代码用公式设权重, 不用梯度| C[单个 Transformer block 的权重]\n    C --> D[循环 R 次, R 随输入规模增长]\n    D --> E[线性 readout 输出字符]\n    B -->|最多 20 次 DEV 集试跑后修订| C\n    D -->|要求 R / 2R / 4R 循环答案一致| F[固定脚本跑隐藏测试集一次]\n```\n\n**架构**：标准 decoder 层（attention + MLP），去掉 normalization，同一个 block 权重共享、循环 R 次。输入网格/状态转成 n 个 token，每个 token 是字符 embedding 加位置 embedding。R 随输入规模增长（迷宫任务取 R = 2n）。\n\n**两个关键构造**（作者称这是让误差不随循环累积的原因）：\n\n1. **Exact lookup**：每个 attention head 只读固定偏移的目标 token（比如迷宫里某格的四个邻居）。目标打 0 分、其余打 −100 或更低，softmax 后目标权重至少 1 − n·e⁻¹⁰⁰。\n2. **Snapping**：用 τ(z) = ReLU(z) − ReLU(z−1) 把 MLP 激活压到 0 或 1；权重设成“该为 1 时 z ≥ 1.5、该为 0 时 z ≤ −0.5”，于是 z 上小于 0.5 的误差不改变输出。\n\n**Builder 协议**：每个 Transformer 在一个 Claude Code 会话里由 Claude Opus 5.5 写出。Builder 只能用公式设权重、不能用梯度；可访问 DEV 集（通常是官方训练集）、可自造输入随便测；最终模型必须在 R、2R、4R 循环下给出相同答案，防止“卡在幸运循环数”。测试集对 builder 隐藏，用固定脚本只跑一次。\n\n**迷宫案例**：每个格子是一个 token，35 个隐藏数分三组——格子描述（常量 1、行列、r²+c²、wall/start/goal 标志）、搜索状态（到 goal 距离 mod 3 的 one-hot、指向更近邻居的 one-hot 指针、path 标志）、20 维 buffer（四个 attention head 各从上下左右邻居拷 5 个搜索标志）。算法是两阶段 BFS：先从 goal 向外扩散“波”，再从 start 沿指针回溯标出最短路径。作者称证明了该 Transformer 在有路径的迷宫上标出最短路径，且公式可外推到 100,000×100,000 迷宫（仅基于正文节选，证明细节未核）。\n\n## 实验与结果\n\n以下数字均为**论文作者自报**，来自摘要与正文节选，未见独立复现。\n\n- **Maze-Hard**：written transformer 约 19,936 权重，解出 100% 的 1,000 个测试迷宫；同架构梯度下降训练解出 0%，即使 16× 更宽、算力超过最强训练基线仍是 0%。最强 trained looped transformer 用 90× 更多权重达到 99.8%。作者称写权重耗时 39 分钟，训练模型耗时 2–55 小时（单张 H200）。\n- **泛化**：LLM 只在 45×45 以内检查过迷宫权重，同一组权重可解 100,000×100,000 迷宫；训练模型在 30×30 上训练，60×60 到 512×512 解出 0%。作者称用精确数证明对少于 10⁴⁰ 个格子的迷宫正确。\n- **跨任务**：同一配方用于另外八个基准（含 Sudoku-Extreme、CLRS-Text、PlanBench），written transformer 均达 100%，每个 Transformer 的 token 成本 1–37 美元。\n- **可解释性**：Claude Opus 5.5、GPT-6.2 Sol、Gemini 4 Carbon 三个模型在未告知任务的情况下，从权重中恢复了完整算法（作者自报）。\n\n## 局限与未验证之处\n\n- **preprint_only + uncited**：2026-12-24 上传，无 OpenReview 审稿记录、无引用，可信度评分 48/100（T2 同行评审 0 分）。所有结论目前是作者自报。\n- **“0% vs 100%”的对比需谨慎**：训练侧 0% 可能受超参、训练预算、架构细节影响；正文节选未给出完整消融（如去掉 exact lookup / snapping 后训练是否仍 0%），也未说明训练基线是否做了充分调参。这是最需要独立复现的一点。\n- **Builder 的“作弊”边界**：测试集隐藏、只跑一次、R/2R/4R 一致性检查是合理设计，但 builder 可自造输入无限测试，且 DEV 集通常是官方训练集——对“零训练”的表述应理解为“无梯度训练”，而非“无数据接触”。\n- **成本口径**：1–37 美元是 token 成本，未计入 Claude Code 会话的工程时间与人工 prompt 设计；39 分钟写权重 vs 2–55 小时训练的比较也未说明是否同硬件同预算。\n- **可解释性结论**：三个模型“恢复算法”是作者自报，缺少定量指标（如恢复正确率、是否被任务提示污染）。\n- **规模外推**：100,000×100,000 迷宫与 10⁴⁰ 格子的证明仅见于正文节选，未核验证明细节与数值稳定性（浮点误差在极长循环下的表现）。\n\n## 对 RSI 的启发\n\n对递归自我改进（RSI）与 Agent 自进化，这篇工作的实际价值在于**把“已知正确解”变成可测试的资产**：\n\n- **可复现工程价值**：开源代码与权重（[GitHub](https://github.com/mbzuai-oryx/LoopedWSP)）提供了一个“written transformer”作为 optimization 与 interpretability 方法的已知答案测试台——训练算法能不能找到已知存在的解？可解释性工具能不能从权重里读出算法？这是 verifier / 评测基础设施的直接素材。\n- **可落地技术点**：exact lookup + snapping 这两个构造（固定偏移 attention、ReLU 差分把激活压到 0/1 并留 0.5 误差带）是通用的“抗误差累积”权重设计模式，可迁移到任何需要长循环稳定性的循环网络或 Agent 状态机；R/2R/4R 一致性检查是一个便宜且可复用的防“幸运循环数”验证器。\n- **对 Agent harness 的启发**：Builder 协议（LLM 写代码设权重、禁用梯度、DEV 集有限试跑、隐藏测试集单次评测）本身就是一个可复用的“LLM 生成 + 固定 runner 验证”的 harness 模板，适合需要防作弊的自动代码/配置生成任务。\n- **尚未验证的假设**：这套方法依赖“算法能被写成单步确定性更新”，对需要学习统计规律的任务（而非已知算法）是否成立未知；LLM 写权重的成功率是否依赖特定模型（Claude Opus 5.5）与任务难度也未做系统消融。若要在 RSI 里用它做“模型自写权重”的闭环，需要先验证跨模型、跨任务的 builder 成功率与失败模式。\n\n## 来源\n\n- 论文页面：[arXiv:2612.41432](https://arxiv.org/abs/2612.41432)\n- PDF：[arxiv.org/pdf/2612.41432v1.pdf](https://arxiv.org/pdf/2612.41432v1.pdf)\n- 代码仓库：[mbzuai-oryx/LoopedWSP](https://github.com/mbzuai-oryx/LoopedWSP)\n- 项目页：[mbzuai-oryx.github.io/LoopedWSP](https://mbzuai-oryx.github.io/LoopedWSP/)\n- 补充说明：本文仅基于摘要、alphaXiv 概览与 arXiv HTML 正文节选撰写；OpenReview 审稿记录、完整实验表格与证明细节未在输入中提供，相关结论标为作者自报。\n",
+  "paper": {
+    "arxiv_id": "2612.41432v1",
+    "authors": [
+      "Abdelrahman Elsayed",
+      "Ahmed Heakl",
+      "Abdelrahman Shaker",
+      "Fahad Khan",
+      "Salman Khan"
+    ],
+    "code_url": "https://github.com/mbzuai-oryx/LoopedWSP",
+    "pdf_url": "https://arxiv.org/pdf/2612.41432v1.pdf",
+    "published": "2026-12-24",
+    "title": "Looped Weight-Space Programming: LLM-Written Transformers for Long Algorithmic Reasoning",
+    "url": "https://arxiv.org/abs/2612.41432"
+  },
+  "recommendation": {
+    "breakdown": {
+      "community": {
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；初期关注(stars=164,upvotes=8)(+2)；机构/项目页完整(+2)",
+        "score": 8
+      },
+      "credibility": {
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)",
+        "score": 6
+      },
+      "novelty": {
+        "max": 20,
+        "reason": "把 LLM 写权重与循环 Transformer 结合，用单步权重+可变循环数替代逐步执行，提出可外推的构造性范式。",
+        "score": 16
+      },
+      "practicality": {
+        "max": 15,
+        "reason": "开源代码权重与 exact lookup/snapping 构造可直接复用为优化与可解释性测试台及抗误差累积设计模式。",
+        "score": 12
+      },
+      "reproducibility": {
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×1(+4)",
+        "score": 12
+      },
+      "rigor": {
+        "max": 15,
+        "reason": "主实验对比鲜明且跨九个基准，但缺完整消融、训练基线调参细节与独立复现，且为 preprint 无审稿。",
+        "score": 8
+      }
+    },
+    "deductions": [],
+    "max": 100,
+    "objective_score": 26,
+    "rubric_score": 36,
+    "tier": "选择性浏览",
+    "total": 62
+  },
+  "schema_version": 1,
+  "slug": "rsi-2612-41432",
+  "source": {
+    "producer": "free-pool"
+  },
+  "summary": "LLM 把算法单步写成循环 Transformer 权重，Maze-Hard 上 20K 权重解出 100% 而梯度下降训练解出 0%，但为 preprint 自报结果、缺同行评审与独立复现。",
+  "tags": [
+    "domain:rsi",
+    "sub:model",
+    "evidence:A",
+    "Weight-Space Programming",
+    "Looped Transformer",
+    "Exact Lookup Attention",
+    "ReLU Snapping",
+    "LLM-as-Weight-Writer"
+  ],
+  "title": "让大模型把算法“写进权重”：Looped Weight-Space Programming 解读"
+}
