@@ -1,0 +1,48 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 28,
+    "research": 90
+  },
+  "date": "2026-12-28",
+  "detail": {
+    "architecture_or_setup": "MOCKDOCK 用结构导向的片段约束任务评测化学语言模型，暴露对接打分与真实评估的偏差；EnzymeOS 把宏基因组语料检索、家族成员与新颖性联合筛选、实验孔位约束串成 AI 原生平台。",
+    "bottleneck_and_next": "瓶颈在真实结合数据稀缺、对接打分与实验相关性弱，以及跨实验室流程难复用。下一步是用湿实验反馈做主动学习闭环，把评测从静态基准升级为可迭代的实验验证。",
+    "why_now": "化学语言模型与蛋白质生成模型已能批量产出候选，但“生成之后”的检索、筛选、实验排期仍靠手工拼装。MOCKDOCK 补评测、EnzymeOS 补流水线，说明行业拐点从模型能力转向工程闭环。"
+  },
+  "generated_at": "2026-12-28T08:41:24+08:00",
+  "paper_tags": [
+    "rsi/data",
+    "rsi/verifier",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "把“生成”放进真实实验约束里：片段保留、家族归属、新颖性与孔位数一起筛，产品形态从模型 API 变成实验决策系统。",
+    "opportunity": "面向湿实验室做“生成—筛选—排期”一体化工作台，用约束生成与主动学习压缩候选数，按实验孔位而非分子数计费。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "构建片段约束生成基准与湿实验闭环评测，把对接、自由能预测和主动学习纳入统一目标，训练可感知实验预算的生成模型。",
+    "wall": "现有基准多用对接打分替代真实结合评估，片段约束生成缺少标准任务；酶工程里家族检索、新颖性筛选与实验预算耦合，难端到端优化。"
+  },
+  "score": 86,
+  "short_label": "MOCKDOCK评测",
+  "signals": "bioRxiv Bioinformatics 同日收录 MOCKDOCK（结构导向药物发现中化学语言模型的实用评测）与 EnzymeOS（AI 原生酶工程统一平台）。",
+  "slug": "mockdock-enzymeos-drug-discovery",
+  "sources": [
+    {
+      "name": "bioRxiv Bioinformatics",
+      "title": "MOCKDOCK: A Practical Evaluation of Chemical Language Models in Structure-Based Drug Discovery",
+      "url": "https://www.biorxiv.org/content/10.64898/2026.12.17.774895v1?rss=1"
+    },
+    {
+      "name": "bioRxiv Bioinformatics",
+      "title": "Accelerating Enzyme Engineering with EnzymeOS: A Unified AI-Native Platform",
+      "url": "https://www.biorxiv.org/content/10.64898/2026.12.17.774302v1?rss=1"
+    }
+  ],
+  "stage": "proto",
+  "summary": "MOCKDOCK 指出化学语言模型评测长期偏重无约束从头生成、忽略片段约束设计；EnzymeOS 则把宏基因组挖掘、家族筛选与实验孔位约束串成统一平台，AI 制药正从“生成分子”走向“可评测的工程闭环”。",
+  "title": "MOCKDOCK 与 EnzymeOS：化学语言模型和酶工程开始补“评测与流水线”",
+  "track": "AI 科研与生命科学"
+}

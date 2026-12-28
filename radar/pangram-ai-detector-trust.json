@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 72,
+    "research": 66
+  },
+  "date": "2026-12-28",
+  "detail": {
+    "architecture_or_setup": "Pangram 类检测器基于文本统计与模型特征给出 AI 生成概率；实测显示口述转写加人工编辑会被判高概率 AI，而刻意模仿旧文风的生成文本反而被判人类。",
+    "bottleneck_and_next": "瓶颈在分布漂移、缺乏人工改写轨迹标注与概率校准。下一步应输出片段级证据与置信区间，引入人机协同复核，并把检测从单点分数升级为可申诉的判定流程。",
+    "why_now": "生成模型文风越来越像人，检测器却仍以二分类概率呈现结果。学校、媒体把百分比当裁决依据，实测暴露的误判说明检测产品的信任基础需要重建。"
+  },
+  "generated_at": "2026-12-28T08:39:24+08:00",
+  "paper_tags": [
+    "agent/eval",
+    "ai/alignment",
+    "rsi/verifier"
+  ],
+  "product_insight": {
+    "highlight": "检测器输出的是概率而非事实，单一百分比分数把不确定性伪装成结论，用户却拿它做学术与新闻裁决。",
+    "opportunity": "做“检测+证据+申诉”工作流：给出可疑片段、改写轨迹与置信区间，面向学校与媒体提供可复核的分级判定而非一锤定音。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "用多模型对抗生成与人工编辑轨迹构建校准集，输出可解释的片段级证据与置信区间，并研究检测器与改写器的博弈均衡。",
+    "wall": "检测模型对文风、口述转写与人工编辑高度敏感，跨模型泛化差，且缺少带人工改写轨迹的真实标注与校准评测。"
+  },
+  "score": 84,
+  "short_label": "Pangram检测",
+  "signals": "The Decoder 报道 XDA Developers 编辑 Adam Conway 数周测试：Pangram 将口述并手改文本判为 100% AI 生成，仿旧文风 ChatGPT 文本被判为人类写作。",
+  "slug": "pangram-ai-detector-trust",
+  "sources": [
+    {
+      "name": "The Decoder",
+      "title": "Pangram's AI detector isn't nearly as trustworthy as some people think, new testing shows",
+      "url": "https://the-decoder.com/pangrams-ai-detector-isnt-nearly-as-trustworthy-as-some-people-think-new-testing-shows"
+    }
+  ],
+  "stage": "scale",
+  "summary": "XDA 编辑实测发现 Pangram 把口述后手改的文本判成 100% AI 生成，而仿 2001 年文风的 ChatGPT 文本却通过人类检测；依赖单一百分比分数做学术与新闻判定的产品逻辑正面临信任危机。",
+  "title": "Pangram 检测器被实测打脸：AI 检测的“百分比分数”该重做了",
+  "track": "垂直行业 AI 应用"
+}

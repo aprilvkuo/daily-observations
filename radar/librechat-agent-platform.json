@@ -1,0 +1,48 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 80,
+    "research": 58
+  },
+  "date": "2026-12-28",
+  "detail": {
+    "architecture_or_setup": "LibreChat 统一接入多家模型与本地模型，提供 Agents、Subagents、MCP、Skills、Artifacts、代码解释器、网页搜索、记忆与定时对话，并以多用户权限做隔离。",
+    "bottleneck_and_next": "瓶颈在子 Agent 编排的可观测性、记忆一致性与工具调用可靠性。下一步是把编排协议标准化、引入轨迹级评测与失败恢复，让自托管平台从聊天入口变成可审计的 Agent 运行时。",
+    "why_now": "多模型并存与 MCP 工具生态成熟，让“一个入口调度多个 Agent”成为可能；自托管需求又推动开源平台承接企业数据合规与成本控制。"
+  },
+  "generated_at": "2026-12-28T08:37:24+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "agent/memory",
+    "agent/eval"
+  ],
+  "product_insight": {
+    "highlight": "把模型路由、子 Agent 编排、MCP 工具与记忆做成可自托管的统一工作台，团队不必在多个聊天窗口间搬运上下文。",
+    "opportunity": "面向企业做“模型无关的 Agent 门户”：统一权限、审计与成本，把 MCP 工具与子 Agent 封装成可复用技能，按团队分发。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究可验证的 Agent 编排协议与记忆压缩方法，用轨迹级评测衡量子 Agent 分工收益，并探索跨模型路由的在线学习。",
+    "wall": "多 Agent 编排缺少统一评测，子 Agent 间上下文传递、记忆一致性与工具调用失败恢复仍是工程黑盒。"
+  },
+  "score": 82,
+  "short_label": "LibreChat平台",
+  "signals": "GitHub Search 显示 LibreChat 获 48658 stars、10031 forks，TypeScript 实现，主题含 agentic-ai、ai-agents。",
+  "slug": "librechat-agent-platform",
+  "sources": [
+    {
+      "name": "GitHub Search (Image & Video AI)",
+      "title": "LibreChat-AI/LibreChat: The open-source, self-hosted AI platform. Unified access to OpenAI, Claude, Gemini, DeepSeek, local models & more. Features Agents, Subagents, MCP, Skills, Artifacts, Code Interpreter, Web Search, Memory, Projects, S",
+      "url": "https://github.com/LibreChat-AI/LibreChat"
+    },
+    {
+      "name": "MarkTechPost",
+      "title": "From Full-Duplex Models to Voice Computer Use: Top 12 Voice AI Technologies of 2026",
+      "url": "https://www.marktechpost.com/2026/12/27/top-12-voice-ai-technologies-of-2026"
+    }
+  ],
+  "stage": "scale",
+  "summary": "LibreChat 以开源自托管方式统一接入 OpenAI、Claude、Gemini、DeepSeek 与本地模型，内置 Agents、Subagents、MCP、Skills、记忆与定时对话，把多模型聊天升级为可编排的 Agent 工作台。",
+  "title": "LibreChat 把多模型、子 Agent 与 MCP 装进自托管平台",
+  "track": "浏览器与终端 Agent"
+}

@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 38,
+    "research": 82
+  },
+  "date": "2026-12-28",
+  "detail": {
+    "architecture_or_setup": "TinyASR 以紧凑参数做自动语音识别，适合端侧或边缘部署；上层可接全双工对话模型与 Voice Computer Use 的界面操控 Agent，形成“听—理解—操作”的实时闭环。",
+    "bottleneck_and_next": "当前卡点在噪声鲁棒性、长尾实体识别与流式延迟的三角权衡，以及语音操控界面的错误恢复。下一步是把 ASR、说话人分离与意图理解联合训练，并用真实设备数据做在线评测。",
+    "why_now": "语音交互的瓶颈正从“识别准不准”转向“延迟低不低、能否边听边做”。TinyASR 这类小体量 ASR 让端侧常驻推理成为可能，全双工模型又把语音从输入法升级为可操控界面的交互层。"
+  },
+  "generated_at": "2026-12-28T08:43:24+08:00",
+  "paper_tags": [
+    "ai/architecture",
+    "agent/harness",
+    "rsi/data"
+  ],
+  "product_insight": {
+    "highlight": "端侧小模型把 ASR 延迟与成本压到可常驻，语音从“说完再转写”变成可打断、可连续操控界面的实时通道。",
+    "opportunity": "把 TinyASR 类端侧 ASR 嵌入车载、耳机、客服与无障碍场景，做低延迟语音指令层，再叠加全双工对话与界面操控。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "用端到端流式架构联合建模 ASR、VAD 与意图，引入自监督蒸馏和可微解码，在低资源语种上验证压缩极限。",
+    "wall": "小模型在噪声、口音、长尾专名上仍易错，且流式识别与语义纠错、说话人分离的联合优化缺少统一评测。"
+  },
+  "score": 88,
+  "short_label": "TinyASR语音",
+  "signals": "HF Models Trending 显示 TelegramMessenger/TinyASR 获 616 likes、trendingScore=452.0；MarkTechPost 年度盘点将全双工模型到 Voice Computer Use 列为 2026 年 12 项关键语音技术。",
+  "slug": "tinyasr-voice-computer-use",
+  "sources": [
+    {
+      "name": "HF Models Trending",
+      "title": "HF Model · TelegramMessenger/TinyASR (automatic-speech-recognition)",
+      "url": "https://huggingface.co/TelegramMessenger/TinyASR"
+    }
+  ],
+  "stage": "early",
+  "summary": "TelegramMessenger 的 TinyASR 以极小体量做自动语音识别，在 HF 趋势榜快速升温；配合 2026 年全双工模型与语音电脑操控的路线，语音正从转写工具变成可打断、可操控界面的实时交互层。",
+  "title": "TinyASR 登顶 HF 趋势：全双工语音正在长出 Voice Computer Use",
+  "track": "AI 语音与实时交互"
+}
