@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 58,
+    "research": 70
+  },
+  "date": "2026-12-29",
+  "detail": {
+    "architecture_or_setup": "以无限画布为统一状态空间，剧本 Agent 产出分镜节点，角色与场景资产作为可复用节点被图像/视频生成调用，MCP 与插件把外部模型和工具接进工作流。",
+    "bottleneck_and_next": "瓶颈在长程一致性与分镜质量自动评估；下一步应把资产记忆、镜头级 verifier 与人工审片反馈闭环，形成可学习的制作偏好。",
+    "why_now": "扩散视频模型与图像生成质量已足以支撑短剧级镜头，开源模型可本地部署，成本与可控性拐点让工作室愿意把生产链搬进自托管平台。"
+  },
+  "generated_at": "2026-12-29T08:38:44+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "agent/memory",
+    "ai/architecture"
+  ],
+  "product_insight": {
+    "highlight": "无限画布加 Agent 编排，让分镜、角色一致性与视频生成在同一上下文里流转，减少跨工具搬运与设定丢失。",
+    "opportunity": "可切入短剧/漫剧工作室的资产库与分镜协作层，用角色一致性校验和可回溯工作流做付费点，而非只卖生成次数。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "把角色/场景嵌入做成可检索记忆并引入分镜级 verifier，用一致性奖励约束扩散采样，让 Agent 在生成前先做结构化规划。",
+    "wall": "跨镜头角色与场景一致性仍依赖提示词与参考图，长序列生成易漂移；Agent 编排缺少可验证的分镜质量评测。"
+  },
+  "score": 88,
+  "short_label": "Toonflow短剧",
+  "signals": "GitHub 25,635 stars、4,663 forks，TypeScript 实现，支持本地部署、自选模型、MCP 与插件扩展。",
+  "slug": "toonflow-ai-short-drama-canvas",
+  "sources": [
+    {
+      "name": "GitHub Search (Image & Video AI)",
+      "title": "HBAI-Ltd/Toonflow-app: 短剧、漫剧制作工具 Toonflow：开源 AI 视频创作平台，集成剧本创作、智能分镜、角色与场景资产管理、图像生成和视频生成。融合无限画布、AI Agent 与可视化工作流，支持本地部署、自选模型、跨平台客户端、MCP 与插件扩展。Open-source AI short drama and motion comic creation tool with an infinite canvas, AI agents, storyb",
+      "url": "https://github.com/HBAI-Ltd/Toonflow-app"
+    }
+  ],
+  "stage": "early",
+  "summary": "开源 AI 短剧/漫剧平台把剧本、分镜、角色资产、图像与视频生成塞进同一无限画布，Agent 串联工作流，创作从单点工具变成可编排的连续生产线。",
+  "title": "Toonflow：把短剧分镜搬上无限画布，AI Agent 接管剧本到成片",
+  "track": "AI 图像与视频创作"
+}

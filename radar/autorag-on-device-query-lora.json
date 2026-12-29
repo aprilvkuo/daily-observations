@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 46,
+    "research": 82
+  },
+  "date": "2026-12-29",
+  "detail": {
+    "architecture_or_setup": "本地解析多源文件与聊天记录建索引，用学习排序与 Query-LoRA 微调小模型改写和排序查询，全部在设备上完成，无需容器化部署。",
+    "bottleneck_and_next": "瓶颈是过拟合与评测缺失；下一步需要个性化检索的自动评测集、持续学习防遗忘机制，以及与生成端的联合优化。",
+    "why_now": "小模型端侧微调成本下降，LoRA 类方法让个人设备也能做查询适配；同时隐私合规压力推动检索从云端向量库回到本地。"
+  },
+  "generated_at": "2026-12-29T08:36:44+08:00",
+  "paper_tags": [
+    "rsi/data",
+    "agent/memory",
+    "agent/eval"
+  ],
+  "product_insight": {
+    "highlight": "把检索适配从通用向量库转向个人语料微调，查询改写与排序贴合个人表达习惯，隐私数据不出端。",
+    "opportunity": "可做个人知识助理或企业内网检索的本地适配层，以“越用越准”的个性化检索作为留存钩子，避开云端索引合规成本。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究轻量持续学习与检索-生成联合评测，用合成查询与反事实负例约束 LoRA 更新，探索个性化检索的可迁移适配器。",
+    "wall": "端侧微调易过拟合且难评估，Query-LoRA 与 LTR 的收益边界、跨语料泛化与遗忘问题缺少系统评测。"
+  },
+  "score": 84,
+  "short_label": "AutoRAG本地",
+  "signals": "GitHub Trending TypeScript 当日 +48 stars，主打本地 RAG 与端侧小模型微调。",
+  "slug": "autorag-on-device-query-lora",
+  "sources": [
+    {
+      "name": "GitHub Trending TS",
+      "title": "Marker-Inc-Korea/AutoRAG: Local RAG that overfits to your files, emails & chats via on-device small-model fine-tuning (LTR + Query-LoRA). Search PDFs, Office/HWP, audio, Slack, Discord & coding sessions — no Docker.",
+      "url": "https://github.com/Marker-Inc-Korea/AutoRAG"
+    }
+  ],
+  "stage": "early",
+  "summary": "AutoRAG 用 LTR 加 Query-LoRA 在设备上微调小模型，让检索过拟合到个人文件、邮件与聊天记录，PDF、Office、音频、Slack、Discord 一网打尽且免 Docker。",
+  "title": "AutoRAG：用端侧小模型 Query-LoRA 把本地 RAG 过拟合到你的文件",
+  "track": "垂直行业 AI 应用"
+}

@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 30,
+    "research": 88
+  },
+  "date": "2026-12-29",
+  "detail": {
+    "architecture_or_setup": "多 Agent 分工完成数据清洗、特征构造、模型训练与验证，人类在环审核关键节点，框架按反馈演化 QSAR 模型而非一次性生成。",
+    "bottleneck_and_next": "瓶颈在数据质量与验证可信度；下一步应接入主动学习闭环与实验反馈，建立跨靶点基准，让演化过程可复现可审计。",
+    "why_now": "Agentic AI 在科学探索中的自动化能力提升，让模型开发这类需要多轮迭代与跨学科知识的任务首次具备被 Agent 接管的可能。"
+  },
+  "generated_at": "2026-12-29T08:34:44+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "rsi/verifier",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "把特征工程、模型选择与验证循环交给多 Agent，人类只做关键决策，QSAR 开发从手工试错变成可审计的演化流程。",
+    "opportunity": "可切入药企计算化学团队的模型开发助手，以可复现实验记录与人类审批节点为卖点，降低对稀缺跨学科专家的依赖。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "引入主动学习与不确定性校准驱动实验选择，用多靶点基准和外部验证集约束演化，探索 Agent 生成可解释分子描述符。",
+    "wall": "真实世界 QSAR 数据稀疏、噪声大，Agent 演化出的模型易过拟合且难跨靶点迁移，缺少统一基准与可信验证。"
+  },
+  "score": 80,
+  "short_label": "QSAR-Evo",
+  "signals": "bioRxiv Bioinformatics 预印本，2026-12-28 发布，聚焦 agentic AI 自动化科学探索与模型开发。",
+  "slug": "qsar-evo-multi-agent-qsar",
+  "sources": [
+    {
+      "name": "bioRxiv Bioinformatics",
+      "title": "QSAR-Evo: A human-in-the-loop multi-agent framework for QSAR model evolution",
+      "url": "https://www.biorxiv.org/content/10.64898/2026.12.21.775664v1?rss=1"
+    }
+  ],
+  "stage": "proto",
+  "summary": "bioRxiv 论文提出 QSAR-Evo，用多 Agent 框架加人类在环自动演化定量构效关系模型，把药物发现里依赖跨学科专家的迭代优化交给 Agent 探索。",
+  "title": "QSAR-Evo：多 Agent 加人类在环，自动演化 QSAR 模型",
+  "track": "AI 科研与生命科学"
+}

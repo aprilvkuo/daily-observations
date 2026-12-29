@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 86,
+    "research": 64
+  },
+  "date": "2026-12-29",
+  "detail": {
+    "architecture_or_setup": "Claude Code 以 Agent 形式在仓库内读写代码、运行测试并提交变更，人类通过评审与需求输入介入，形成人机分工的研发流水线。",
+    "bottleneck_and_next": "瓶颈在验证与审计而非生成；下一步是自动测试、形式化检查与失败归因，让 Agent 产出可被机器验证，进一步压缩评审成本。",
+    "why_now": "编码 Agent 的上下文管理与工具调用能力成熟，加上模型推理提升，使端到端任务完成率跨过可用阈值，团队开始把路线图交给 Agent 执行。"
+  },
+  "generated_at": "2026-12-29T08:32:44+08:00",
+  "paper_tags": [
+    "rsi/harness",
+    "agent/eval",
+    "rsi/verifier"
+  ],
+  "product_insight": {
+    "highlight": "编码 Agent 从补全工具变成主要代码作者，人类角色转向需求定义与评审，路线图节奏被 Agent 吞吐直接改写。",
+    "opportunity": "可切入代码评审、变更审计与 Agent 任务编排层，把“人审 Agent 产出”做成产品，而非继续卷代码补全。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究 Agent 生成代码的自动验证与形式化检查，构建长程任务评测与失败归因数据集，探索自我改进的 harness 闭环。",
+    "wall": "Agent 产出占比高但正确性验证仍靠人，长程任务中的上下文管理、回归风险与可审计性缺少系统评测。"
+  },
+  "score": 86,
+  "short_label": "Claude写码",
+  "signals": "Simon Willison 引述 Boris Cherny，2026-12-23；对比 2025 年 2 月 Claude Code 上线时的低个位数占比。",
+  "slug": "claude-code-near-100-percent-merged",
+  "sources": [
+    {
+      "name": "Simon Willison",
+      "title": "Quoting Boris Cherny",
+      "url": "https://simonwillison.net/2026/Dec/23/boris-cherny"
+    }
+  ],
+  "stage": "scale",
+  "summary": "Boris Cherny 称 Claude Code 上线十五个月后已写出 Anthropic 合并代码的八成以上，如今接近全部，团队路线图周期从四到六个月压缩到数周。",
+  "title": "Claude Code 写码占比逼近 100%，路线图从半年压到数周",
+  "track": "Coding 与软件工程"
+}

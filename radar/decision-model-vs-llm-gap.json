@@ -1,0 +1,43 @@
+{
+  "board": "challenges",
+  "coords": {
+    "maturity": 58,
+    "research": 76
+  },
+  "date": "2026-12-29",
+  "detail": {
+    "architecture_or_setup": "典型架构是预定义答案空间加概率输出模型，可与 LLM 组成“生成候选—概率打分—阈值拒答”的级联管线，用于路由、审批与推荐。",
+    "bottleneck_and_next": "瓶颈是校准与分布漂移下的可靠性，以及缺少跨任务决策评测。下一步可能出现决策专用评测基准与 LLM 加决策模型的混合编排框架。",
+    "why_now": "企业 AI 从生成式问答走向可审计的自动化决策，LLM 的幻觉与不可校准概率成为落地瓶颈，Decision Model 作为概率决策层重新被需要。"
+  },
+  "generated_at": "2026-12-29T08:34:44+08:00",
+  "paper_tags": [
+    "ai/reasoning",
+    "agent/eval",
+    "ai/alignment"
+  ],
+  "product_insight": {
+    "highlight": "把“从固定选项里选并给出置信度”做成独立决策层，可让风控、路由、推荐等场景获得可校准的概率输出，而非 LLM 的自由文本。",
+    "opportunity": "在客服分流、金融审批、营销出价等高频决策点嵌入 Decision Model 作为可解释中间层，LLM 只负责解释与交互，形成混合架构产品。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "可探索 LLM 生成候选空间加 Decision Model 打分的级联范式，并构建带置信度校准与拒答机制的决策链评测集。",
+    "wall": "核心卡点在于概率校准、分布外拒答与多步决策的误差累积；现有评测多针对单步分类，缺少端到端决策链的基准。"
+  },
+  "score": 82,
+  "short_label": "决策模型拐点",
+  "signals": "MarkTechPost 专题梳理 Decision Model 的工作原理、主流模型与失效边界，并对比 LLM 的适用差异。",
+  "slug": "decision-model-vs-llm-gap",
+  "sources": [
+    {
+      "name": "MarkTechPost",
+      "title": "What Is a Decision Model? How It Works, Best Models and Limits",
+      "url": "https://www.marktechpost.com/2026/12/28/what-is-a-decision-model"
+    }
+  ],
+  "stage": "early",
+  "summary": "Decision Model 在预设答案中输出概率分布，与开放式 LLM 形成互补；但何时该用概率决策、何时该用生成式推理，仍缺统一评测与产品范式。",
+  "title": "Decision Model 与 LLM 的边界：概率决策层仍是未解空白",
+  "track": "关键能力与评测拐点"
+}
