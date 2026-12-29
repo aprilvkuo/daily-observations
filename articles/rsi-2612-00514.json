@@ -1,0 +1,74 @@
+{
+  "category": "rsi",
+  "content_type": "paper",
+  "date": "2026-12-29",
+  "generated_at": "2026-12-29T08:42:58+08:00",
+  "markdown": "# LFM3 技术报告解读：把「端侧多模态」做成一套共享骨干的 2B 家族\n\n摘要：Liquid AI 的 LFM3 用同一个 1.73B 预训练骨干，派生出文本、视觉、语音、音视频联合理解和「决策」共六个 2B 级模型，主打手机、笔记本、机器人等端侧设备。核心卖点是硬件在环搜索（hardware-in-the-loop search）选出的混合架构：24 层里只有 6 层用全局注意力，因此长上下文 KV 缓存大幅缩小；视觉编码器号称在同等精度下算力比 Qwen3.5-2B 低 2.2 倍，语音编解码器单 CPU 线程解码达 87 倍实时。需要注意：这是 arXiv 预印本（`preprint_only`），可信度评分 43、质量分 4，且输入中未提供 OpenReview 审稿意见，因此下文所有性能数字均为**论文作者自报**，未经独立复现核验。\n\n## 问题与缺口\n\n端侧模型要同时满足三件事：能力够用（能读截图、看视频、听语音、调工具）、内存和延迟在设备预算内、数据不出设备。LFM2 已经用「门控短卷积 + 分组查询注意力（GQA）」的极简混合架构解决了文本骨干的问题，但它的多模态版本是「拼装」的：视觉用现成的 SigLIP2 编码器，语音用 FastConformer 加 Mimi 编解码器。\n\n问题在于，多模态组件本身的开销在端侧非常致命：\n\n- 图像必须在第一个输出 token 之前编码完，编码器算力直接加到首 token 延迟上，视频还要乘以帧数；\n- 语音是流式到达的，编码器必须边录边算，长录音还要控制内存；\n- 语音回复要在同一块硬件上快于实时地生成和解码；\n- Agent 场景下工具输出和对话历史会把上下文撑得很长，骨干必须在长上下文下依然快。\n\nLFM3 的定位就是把这些「拼装件」也纳入硬件在环搜索，让整条链路（骨干、视觉编码器、音频编码器、语音输出路径）都按端侧约束重新设计。\n\n## 方法\n\n### 1. 硬件在环搜索：先测速度，再谈质量\n\n流程是：把候选架构编译到实际部署用的运行时，在目标设备上测速度和峰值内存，超预算的直接淘汰；剩下的在代理规模上训练、跑下游任务，按质量/速度/内存的权衡排序，迭代多轮。\n\nLFM2 只在手机和笔记本 CPU 上测；LFM3 扩展到 14 种设备与后端组合，包括三星 Galaxy S26 Ultra、一加 15、树莓派 5、Apple M4 Max、AMD Ryzen AI、Arm/x86 云 CPU、GPU 和 Qualcomm Hexagon NPU。作者强调，把加速器放进搜索回路后，某个算子在一种后端快、另一种后端支持差，就会被扣分——这是端侧部署很实际的一条约束。\n\n四个搜索目标（骨干、视觉编码器、音频编码器、语音输出）最终收敛到同一个模式：**大多数层用门控短卷积，少数层用注意力处理长程依赖**。深度解码器例外，它只在单帧的 12 个码之间做注意力，所以全是注意力层。\n\n### 2. 三混合骨干（tri-hybrid backbone）\n\n24 层，三种序列算子：13 层门控短卷积（kernel k=7）、5 层滑动窗口 GQA（窗口 W=256）、6 层全局 GQA（部分 RoPE）。卷积占前两个位置，之后每隔一个位置放一个，所以没有两个注意力层相邻；注意力层在全局和滑窗之间交替。每层序列算子后接 SwiGLU FFN，都套 sandwich normalization（RMSNorm 前后各一次）加残差。\n\n门控短卷积沿用 LFM2 的块，只是把卷积核加长：输入经线性层拆成 B、C、h̃ 三路，B 与 h̃ 逐元素相乘后做因果深度卷积，再与 C 逐元素相乘后输出。GQA 层对 Q、K 做 RMSNorm，全局层用部分 RoPE、滑窗层用全量 RoPE，并加一个由层输入算出的逐头 sigmoid 输出门。\n\n关键收益：只有 6 层保留随上下文增长的 KV 缓存，作者称 128K 上下文在 16-bit 精度下只需 1.6 GB KV 缓存。作者还称，按参数量归一化后，LFM3-1.7B 在短提示下解码速度与 LFM2-1.2B 相当，8K 上下文时快约 25%（七个 CPU 与端侧 GPU 目标平均，llama.cpp，Q4_0，batch size 1）。\n\n### 3. 三个新的多模态组件\n\n- **Liquid 视觉编码器**（164M 参数）：14 层，8 层门控深度可分离 2D 卷积（3×3）+ 6 层双向 GQA（2D RoPE），并把视频帧对联合嵌入。作者称其精度与 Qwen3.5-2B 视觉编码器持平，FLOPs 少 2.2 倍。\n- **因果音频编码器**：stride-8 卷积下采样 + 17 层（10 层门控短卷积 k=3，7 层因果注意力，窗口 2.56 秒）。因果意味着用户还在说话时骨干就能开始 prefill。\n- **LiquidCodec**（74M 参数）：对称因果编码器/解码器各 8 层 LFM3 层（5 卷积 + 3 注意力），12 个 grouped-FSQ 码本、12.5 Hz。作者称单 CPU 线程编码 361 倍实时、解码 87 倍实时；配套的并行深度解码器用 3 层双向注意力，分三趟填满一帧的 12 个码。\n\n### 4. 一个骨干，六条后训练路径\n\n```mermaid\nflowchart TD\n  B[\"LFM3-1.7B-Base<br/>22T tokens, 256K ctx\"] --> T[\"LFM3-1.7B<br/>SFT + 混合RL + MOPD + Agentic RL\"]\n  B --> V[\"LFM3-VL-2B<br/>视觉 mid-train + SFT + 视觉RL + MOPD\"]\n  B --> A[\"LFM3-Audio-2B<br/>音频 mid-train + SFT + 文本/音频/Agentic RL\"]\n  A --> O[\"LFM3-Omni-2B<br/>加视觉 mid-train + 多模态RL\"]\n  V --> D1[\"d1-2B<br/>决策模型\"]\n  O --> D2[\"d1-Omni-2B<br/>决策模型\"]\n```\n\n文本模型的后训练包括 SFT、混合多域 RL、从六个专家教师做多域 on-policy 蒸馏（MOPD），以及在真实 agent harness 里的 agentic RL。视觉和音频模型各自从 base 出发做本模态 mid-training，再 SFT + RL；Omni 从音频 mid-training 检查点继续加视觉。d1 系列是「决策模型」：一次前向直接输出带概率的类型化答案，而不是生成文本，用于路由、审核、分类、抽取这类流水线步骤。\n\n## 实验与结果\n\n以下均为作者自报，输入中未提供完整实验表格，仅基于摘要与正文节选：\n\n- **文本模型**：在 agent、工具调用、编码、指令遵循、知识、长上下文共 29 项分数上平均 49.4，对比 Qwen3.5-9B 的 47.2。注意这是「2B 级 vs 9B」的跨规模比较，且是 29 项的平均值，单项分布未在节选中给出。\n- **视觉语言模型**：62 项视觉基准平均 71.4，介于 Gemini 3.5 Flash Lite（70.0）与 GPT-5.6 Luna（73.4）之间。\n- **音频模型**：18 种语言的识别、合成、翻译；九语言平均多语言错误率 6.03，为「在所有九种语言上都被评测的模型」中最低；语音合成 UTMOSv2 自然度 3.83，为「被评测的合成模型中」最高。这两个「among the models evaluated」的限定语很重要，说明对比集合有限。\n- **Omni 模型**：Daily-Omni 音视频基准上领先更大的 Qwen2.5-Omni-7B 8.8 分。\n- **TTS 对照**：与 Mimi、NanoCodec、X-Codec 2 的受控对比中，用 LiquidCodec token 训练的模型在全部八个测试集上 UTMOSv2 最高。\n- **评测基准列表**（输入给出）：ActivityNet-QA、ChartQA、GPQA Diamond、GSM8K、IFEval、LIBERO、LIBERO-Goal、LIBERO-Long、Multi-IF、TextVQA、ZoomBench。\n- **发布情况**：全部模型开放权重，Hugging Face 上有 153 个相关 artifact、6 个 upvote，1 个代码仓库，有官方实现。\n\n## 局限与未验证之处\n\n**可信度信号**：`evidence_grade: A` 但 `credibility_score: 43`，分解为 T1 复现采纳 20、T2 同行评审 0、T3 工程 20、T4 跨源 0、T5 机构热度 3。也就是说，工程与复现信号不错（开放权重、官方实现、HF artifact 多），但**没有任何同行评审证据**，也没有第二独立来源交叉验证。风险标签是 `preprint_only`。\n\n具体短板：\n\n1. **无审稿意见可查**。输入中未提供 OpenReview 页面或审稿评分，因此无法判断审稿人对方法细节的质疑。所有「匹配 Qwen3.5-2B 精度」「领先 8.8 分」的说法目前只有作者自述。\n2. **对比集合的限定语**。音频的两个「最高/最低」都带「在被评测的模型中」限定，实际参与对比的模型数量与名单在节选中未给出，待核。\n3. **跨规模比较的公平性**。文本模型用 2B 级对比 Qwen3.5-9B，视觉模型对比 Gemini 3.5 Flash Lite 与 GPT-5.6 Luna，这些基线的推理配置、是否开启工具、是否多次采样均未在节选中说明。29 项和 62 项的平均分也掩盖了单项强弱。\n4. **消融不完整**。节选提到「只在提升质量或稳定性且不显著损失速度时才保留 head-wise gate、partial RoPE、sandwich norm」，但没有给出逐项消融数字，无法判断每个组件的独立贡献。\n5. **硬件在环搜索的可复现性**。搜索在 14 种设备上跑，但搜索空间、代理规模训练预算、每轮候选数、最终选中架构与次优架构的差距都未在节选中披露，外部很难复现这条设计路径。\n6. **KV 缓存数字的边界**。1.6 GB 是 128K 上下文、16-bit 精度下的理论值，未说明是否含滑窗层的固定开销、是否含 FFN 激活，也未给出实测峰值内存。\n7. **d1 决策模型缺少独立评测**。节选只描述其形态（一次前向输出带概率的类型化答案），没有给出与生成式基线在路由/分类任务上的对比。\n\n## 对 RSI 的启发\n\n这篇工作的直接价值不在「自进化」，而在**为端侧 Agent 提供了一套可复用的工程骨架**，对 RSI / Agent 自进化有几点具体启发：\n\n- **可复现的架构搜索 harness**。硬件在环搜索把「编译到真实运行时 → 测速度内存 → 代理规模训练 → 多目标排序」做成闭环，这套流程本身可以迁移到任何「在固定算力预算下迭代模型结构」的自改进场景。可落地技术点：把设备测量作为搜索的硬约束而非事后评估，避免搜出纸面好看、端上跑不动的结构。\n- **共享骨干 + 多专家后训练 + MOPD 蒸馏**。六个模型共享一个 base，再用多域 on-policy 蒸馏从六个专家教师合并能力。这是一种「一个基座、多条专精路径、最后蒸馏回主干」的配方，对 RSI 里「技能内化」的思路有参考价值：专家分支可以并行探索，蒸馏负责合并，避免单一 RL 目标互相拉扯。\n- **决策模型（d1）作为流水线组件**。用一次前向输出带概率的类型化答案替代生成文本，适合做路由、审核、分类这类高频低延迟步骤。在 Agent harness 里，这类组件可以显著降低编排开销，也更容易做可验证的奖励信号。\n- **流式因果编码器**。因果音频编码器让骨干在用户说话时就开始 prefill，这是实时 Agent 交互的关键工程点，对具身智能里的低延迟感知-决策回路同样适用。\n- **尚未验证的假设**：开放权重是否真的能在树莓派 5、手机 NPU 上达到报告的速度，需要第三方实测；MOPD 合并多专家是否会在长尾任务上退化，节选未给数据；d1 的概率输出是否校准良好，也待核。\n\n## 来源\n\n- 论文页面：[arXiv:2612.00514v1](https://arxiv.org/abs/2612.00514)\n- PDF：[arxiv.org/pdf/2612.00514v1.pdf](https://arxiv.org/pdf/2612.00514v1.pdf)\n- 模型集合（正文给出）：[huggingface.co/collections/LiquidAI/lfm3](https://huggingface.co/collections/LiquidAI/lfm3)\n- 说明：输入中未提供 OpenReview 审稿页面链接，也未提供具体代码仓库 URL（仅知 `code_repository_count: 1`、`has_official_implementation: True`），故未列出；本文所有性能数字均来自论文摘要与正文节选，属作者自报，未经独立复现核验。\n",
+  "paper": {
+    "arxiv_id": "2612.00514v1",
+    "authors": [
+      "Liquid AI Team"
+    ],
+    "pdf_url": "https://arxiv.org/pdf/2612.00514v1.pdf",
+    "published": "2026-11-30",
+    "title": "LFM3 Technical Report",
+    "url": "https://arxiv.org/abs/2612.00514"
+  },
+  "recommendation": {
+    "breakdown": {
+      "community": {
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；机构/项目页完整(+2)",
+        "score": 6
+      },
+      "credibility": {
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)；含held-out/OOD或榜单验证(+4)；已有外部引用(10)(+4)",
+        "score": 14
+      },
+      "novelty": {
+        "max": 20,
+        "reason": "把硬件在环搜索从文本骨干扩展到视觉/音频编码器与语音编解码器，并给出三混合骨干与共享骨干多专家蒸馏配方，属关键瓶颈的实质改进而非新范式。",
+        "score": 13
+      },
+      "practicality": {
+        "max": 15,
+        "reason": "开放权重加官方实现，三混合骨干、因果音频编码器与决策模型可直接复用于端侧 Agent 工程，硬件在环搜索流程可迁移。",
+        "score": 13
+      },
+      "reproducibility": {
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×153(+4)；公开Benchmark评测(+3)",
+        "score": 15
+      },
+      "rigor": {
+        "max": 15,
+        "reason": "主实验覆盖多模态多基准且开放权重，但节选缺逐项消融、搜索空间与算力预算披露，且对比集合带限定语、无同行评审证据。",
+        "score": 9
+      }
+    },
+    "deductions": [],
+    "max": 100,
+    "objective_score": 35,
+    "rubric_score": 35,
+    "tier": "值得精读",
+    "total": 70
+  },
+  "schema_version": 1,
+  "slug": "rsi-2612-00514",
+  "source": {
+    "producer": "free-pool"
+  },
+  "summary": "Liquid AI 用硬件在环搜索设计三混合骨干与三个多模态组件，以单一 1.73B 预训练骨干派生六个 2B 级端侧模型，开放权重但仅有预印本自报结果。",
+  "tags": [
+    "domain:ai",
+    "sub:architecture",
+    "evidence:A",
+    "Hardware-in-the-Loop Architecture Search",
+    "Gated Short Convolution",
+    "Sliding-Window Attention",
+    "Multi-Domain On-Policy Distillation",
+    "Causal Streaming Encoder"
+  ],
+  "title": "LFM3 技术报告解读：把「端侧多模态」做成一套共享骨干的 2B 家族"
+}
