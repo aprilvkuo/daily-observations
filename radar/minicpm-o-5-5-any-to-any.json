@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 42,
+    "research": 90
+  },
+  "date": "2026-12-30",
+  "detail": {
+    "architecture_or_setup": "以统一多模态架构处理任意模态输入输出，提供 transformers、ONNX、safetensors 等格式，面向端侧与本地部署场景。",
+    "bottleneck_and_next": "瓶颈在跨模态对齐与流式延迟；下一步或走向模态自适应路由与端云协同推理，平衡质量与端侧预算。",
+    "why_now": "多模态统一建模与小模型蒸馏成熟，ONNX 等端侧部署链路完善，any-to-any 能力开始向端侧下沉。"
+  },
+  "generated_at": "2026-12-30T08:27:45+08:00",
+  "paper_tags": [
+    "ai/architecture",
+    "embodied/vla"
+  ],
+  "product_insight": {
+    "highlight": "单一小模型统一多模态输入输出并可 ONNX 部署，端侧实时多模态交互的产品门槛被显著拉低。",
+    "opportunity": "可切入端侧视觉问答、实时语音助手、无障碍交互与离线多模态客服等低延迟场景。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究统一多模态 token 化与流式推理架构，在端侧预算下提升跨模态对齐与实时响应质量。",
+    "wall": "小参数 any-to-any 模型在跨模态对齐、长上下文与实时流式推理上仍有能力折损。"
+  },
+  "score": 82,
+  "short_label": "MiniCPM多模态",
+  "signals": "HF Models Trending，279 likes、43 downloads，trendingScore 234.0，pipeline_tag 为 any-to-any。",
+  "slug": "minicpm-o-5-5-any-to-any",
+  "sources": [
+    {
+      "name": "HF Models Trending",
+      "title": "HF Model · openbmb/MiniCPM-o-5_5 (any-to-any)",
+      "url": "https://huggingface.co/openbmb/MiniCPM-o-5_5"
+    }
+  ],
+  "stage": "early",
+  "summary": "MiniCPM-o-5_5 以 any-to-any 统一多模态输入输出，支持 ONNX 部署，让小参数模型在端侧完成看、听、说的实时交互，催生新的端侧多模态应用形态。",
+  "title": "MiniCPM-o-5_5：any-to-any 小模型把多模态交互压进端侧",
+  "track": "关键能力与评测拐点"
+}

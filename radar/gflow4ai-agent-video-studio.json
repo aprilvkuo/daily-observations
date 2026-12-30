@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 55,
+    "research": 62
+  },
+  "date": "2026-12-30",
+  "detail": {
+    "architecture_or_setup": "本地 Windows 工作室把 Google Flow 账号能力封装为 MCP/REST 服务，任何支持工具调用的 Agent 可发起图像与视频生成任务。",
+    "bottleneck_and_next": "瓶颈在账号风控、任务排队与生成结果一致性；下一步或走向多模型路由、任务队列与结果校验的创作 Agent 中间层。",
+    "why_now": "MCP 与 REST 工具调用协议普及，生成式视频模型能力提升，Agent 编排创作工具的接口成本大幅下降。"
+  },
+  "generated_at": "2026-12-30T08:31:45+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "agent/eval"
+  ],
+  "product_insight": {
+    "highlight": "把生成式视频能力变成 Agent 可调用的工具，创作流程从人操作界面转为 Agent 编排多步任务。",
+    "opportunity": "可借鉴做垂直创作 Agent：脚本到分镜到成片自动串联，面向营销、电商与短视频批量生产。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究 Agent 级生成规划与验证器，用多模态反馈闭环约束视频一致性与可编辑性。",
+    "wall": "Agent 调用生成模型时缺少对画面一致性、镜头连贯与失败重试的显式建模。"
+  },
+  "score": 84,
+  "short_label": "Agent视频工坊",
+  "signals": "GitHub 2068 stars、41 forks，TypeScript 桌面应用，支持 MCP/REST Agent 接入。",
+  "slug": "gflow4ai-agent-video-studio",
+  "sources": [
+    {
+      "name": "GitHub Search",
+      "title": "andrew-babo/gflow4ai: GFlow for AI Agents — a free, open-source Windows studio that lets Claude, ChatGPT, Cursor or any MCP/REST agent create images and videos with your own Google Flow accounts.",
+      "url": "https://github.com/andrew-babo/gflow4ai"
+    }
+  ],
+  "stage": "early",
+  "summary": "gflow4ai 把 Google Flow 账号封装成 MCP/REST 接口，让 Claude、ChatGPT、Cursor 等 Agent 直接生成图像与视频，创作从手动点按变成 Agent 编排。",
+  "title": "gflow4ai：让 Claude、Cursor 等 Agent 直接调用你的视频生成账号",
+  "track": "AI 图像与视频创作"
+}

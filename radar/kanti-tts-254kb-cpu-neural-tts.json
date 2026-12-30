@@ -1,0 +1,47 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 38,
+    "research": 82
+  },
+  "date": "2026-12-30",
+  "detail": {
+    "architecture_or_setup": "以极小参数量的神经声学模型为核心，针对常用词优化发音与清晰度，纯 CPU 推理，模型体积可随应用本地分发。",
+    "bottleneck_and_next": "瓶颈在长尾词覆盖与自然度；下一步或走向词表自适应、增量微调与多语言小模型组合，补齐端侧语音的最后短板。",
+    "why_now": "端侧算力与模型压缩工具链成熟，神经 TTS 从 MB 级向 KB 级压缩成为可能，离线语音交互的成本与延迟拐点出现。"
+  },
+  "generated_at": "2026-12-30T08:33:45+08:00",
+  "paper_tags": [
+    "ai/architecture",
+    "rsi/model"
+  ],
+  "product_insight": {
+    "highlight": "模型小到可随 App 分发，语音合成不再依赖网络与 GPU，交互延迟和隐私边界同时被改写。",
+    "opportunity": "可切入离线语音助手、车载/穿戴播报、游戏 NPC 实时配音与无障碍朗读等端侧场景。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "用蒸馏加条件化声学建模，在 KB 级参数下做词级自适应与韵律预测，探索质量-体积帕累托前沿。",
+    "wall": "极小模型对常用词清晰，但长尾词、多音字与韵律自然度仍是压缩后的主要失真点。"
+  },
+  "score": 88,
+  "short_label": "Kanti端侧TTS",
+  "signals": "Show HN 212 points、77 comments；官网提供 Kanti Tiny（254KB）与 Kanti Small（5.4MB）预览。",
+  "slug": "kanti-tts-254kb-cpu-neural-tts",
+  "sources": [
+    {
+      "name": "Show HN",
+      "title": "Show HN: Kanti TTS – 254KB CPU-Only, Open-Source Neural TTS Model",
+      "url": "https://kantiai.com/"
+    },
+    {
+      "name": "Hacker News",
+      "title": "Show HN: Kanti TTS – 254KB CPU-Only, Open-Source Neural TTS Model",
+      "url": "https://news.ycombinator.com/item?id=51104266"
+    }
+  ],
+  "stage": "proto",
+  "summary": "Kanti TTS 用 254KB 的极小神经 TTS 模型在纯 CPU 上合成清晰语音，把语音交互从云端 API 拉回端侧，为离线设备与低延迟实时交互打开新形态。",
+  "title": "254KB 的 Kanti TTS：把神经语音塞进 CPU 的端侧拐点",
+  "track": "AI 语音与实时交互"
+}

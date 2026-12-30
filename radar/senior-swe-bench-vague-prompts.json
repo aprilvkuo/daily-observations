@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 48,
+    "research": 88
+  },
+  "date": "2026-12-30",
+  "detail": {
+    "architecture_or_setup": "基准给模型简短任务描述而非详细提示，同时评估正确性与代码质量，对比精确指令下的提升幅度以量化需求理解差距。",
+    "bottleneck_and_next": "瓶颈在歧义消解与质量自检；下一步或出现澄清对话、规格生成与多轮验证的 Agent 架构，把模糊需求转成可执行计划。",
+    "why_now": "Coding Agent 在详细提示下接近饱和，真实工程场景的模糊需求成为新瓶颈，评测范式随之从提示工程转向需求理解。"
+  },
+  "generated_at": "2026-12-30T08:29:45+08:00",
+  "paper_tags": [
+    "agent/eval",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "评测从给足提示转向模拟真实需求模糊，暴露 Agent 在澄清需求与代码质量上的系统性缺口。",
+    "opportunity": "可做需求澄清与规格补全层：让 Agent 先提问再动手，或提供模糊需求到可执行规格的转换产品。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究主动澄清式 Agent 与规格合成模型，把需求不确定性显式建模为可评测的决策过程。",
+    "wall": "模糊指令下的意图推断、歧义消解与质量约束缺少可验证的中间表示与评测信号。"
+  },
+  "score": 86,
+  "short_label": "模糊指令评测",
+  "signals": "The Decoder 报道；18 个领先模型参与，最佳 Claude Fable 5 得 34.6%，精确指令平均提升 24.6 个百分点。",
+  "slug": "senior-swe-bench-vague-prompts",
+  "sources": [
+    {
+      "name": "The Decoder",
+      "title": "Vague prompts are holding your AI coding agent back, new benchmark shows",
+      "url": "https://the-decoder.com/vague-prompts-are-holding-your-ai-coding-agent-back-new-benchmark-shows"
+    }
+  ],
+  "stage": "early",
+  "summary": "Senior SWE-bench 用简短模糊指令替代详细提示，顶级模型在正确性与代码质量双计分下仅 34.6%，揭示 Coding Agent 的真实短板在需求理解而非写码。",
+  "title": "Senior SWE-bench：模糊指令才是 Coding Agent 的真实天花板",
+  "track": "Coding 与软件工程"
+}
