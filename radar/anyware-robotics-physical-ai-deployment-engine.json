@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 62,
+    "research": 80
+  },
+  "date": "2026-12-31",
+  "detail": {
+    "architecture_or_setup": "基础模型负责感知与策略生成，Instinct 记忆沉淀任务经验与失败修正，Pixmo 机器人执行，部署引擎负责现场数据回流与可靠性保障。",
+    "bottleneck_and_next": "瓶颈在长尾失败、跨场景迁移与安全验证；下一步是用记忆驱动的持续学习与在线评测，把可靠性从工程补丁变成算法能力。",
+    "why_now": "基础模型让机器人演示快速变强，但工业客户要的是 99.9% 可靠交付，部署引擎与记忆层成为从 Demo 到量产的关键拐点。"
+  },
+  "generated_at": "2026-12-31T08:27:10+08:00",
+  "paper_tags": [
+    "embodied/vla",
+    "agent/memory",
+    "embodied/control"
+  ],
+  "product_insight": {
+    "highlight": "核心不是更强单次策略，而是把记忆与部署引擎做成可靠性层，让机器人从演示走向可交付的工业劳动力。",
+    "opportunity": "可借鉴做具身部署中间件：任务记忆、失败回放、现场数据闭环与可靠性看板，帮集成商把演示转成可验收产线。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "把记忆做成可检索的失败案例库与策略修正器，结合在线验证与不确定性估计，推动从 90% 到 99.9% 的持续学习闭环。",
+    "wall": "长尾失败与分布漂移让演示策略难以稳定复现，缺少可量化的可靠性评测与跨场景记忆迁移方法。"
+  },
+  "score": 88,
+  "short_label": "Anyware 物理AI",
+  "signals": "The Robot Report 报道，Anyware Robotics 以基础模型加 Instinct 记忆与 Pixmo 机器人构建物理 AI 部署引擎。",
+  "slug": "anyware-robotics-physical-ai-deployment-engine",
+  "sources": [
+    {
+      "name": "The Robot Report",
+      "title": "Why demos don’t ship: Inside Anyware Robotics’ deployment engine for physical AI",
+      "url": "https://www.therobotreport.com/why-demos-dont-ship-inside-anyware-robotics-deployment-engine-for-physical-ai"
+    }
+  ],
+  "stage": "early",
+  "summary": "Anyware 把基础模型与 Instinct 记忆、Pixmo 机器人结合，针对演示到量产的可靠性鸿沟，把 90% 成功率的 AI 演示推向 99.9% 工业级稳定作业。",
+  "title": "Anyware Robotics 用 Instinct 记忆把 90% 演示变成 99.9% 工业劳动力",
+  "track": "具身智能与硬件 AI"
+}

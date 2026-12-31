@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 28,
+    "research": 92
+  },
+  "date": "2026-12-31",
+  "detail": {
+    "architecture_or_setup": "以 GPT-6 家族通用语言模型为推理核心，用户用自然语言描述分子约束，模型生成并执行代码完成结构预测与设计，无需修改软件或重训。",
+    "bottleneck_and_next": "瓶颈在精度、物理一致性与可复现评测；下一步是把领域工具与验证器接入推理闭环，形成可审计的通用生物建模 Agent。",
+    "why_now": "通用大模型推理与代码能力跃升，使自然语言成为跨分子任务的统一约束语言，专用模型改软件或重训的边际成本显得过高。"
+  },
+  "generated_at": "2026-12-31T08:29:10+08:00",
+  "paper_tags": [
+    "ai/reasoning",
+    "rsi/verifier",
+    "agent/harness"
+  ],
+  "product_insight": {
+    "highlight": "把分子约束写成自然语言即可驱动建模与设计，交互从改代码/重训模型变成对话式实验设计，极大降低跨任务切换成本。",
+    "opportunity": "可切入面向湿实验室的对话式蛋白设计工作台：自然语言约束、自动生成代码、可复现实验方案与结果校验一体化。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "把结构预测/设计工具作为可调用验证器嵌入推理链，用代码执行反馈做自洽校验，并构建自然语言约束到分子属性的可解释评测集。",
+    "wall": "通用模型在蛋白任务上的数值精度、物理约束一致性与可验证性仍待系统评测，缺少统一基准衡量推理式建模的可靠性。"
+  },
+  "score": 90,
+  "short_label": "GPT-6 蛋白建模",
+  "signals": "bioRxiv Bioinformatics 预印本，标题与摘要显示 GPT-6 家族在蛋白质建模与设计任务上仅用推理和代码完成。",
+  "slug": "gpt6-universal-protein-foundation-model",
+  "sources": [
+    {
+      "name": "bioRxiv Bioinformatics",
+      "title": "GPT-6 as a Universal Foundation Model for Protein Biology: Beyond Specialized Models",
+      "url": "https://www.biorxiv.org/content/10.64898/2026.12.20.775594v1?rss=1"
+    }
+  ],
+  "stage": "proto",
+  "summary": "GPT-6 仅靠推理与代码，把自然语言当作分子约束的统一接口，完成蛋白质结构预测与设计，无需为每个新约束改软件或重训专用模型。",
+  "title": "GPT-6 用自然语言与代码统一蛋白质建模，通用模型挑战专用生物模型",
+  "track": "AI 科研与生命科学"
+}

@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 48,
+    "research": 70
+  },
+  "date": "2026-12-31",
+  "detail": {
+    "architecture_or_setup": "以开源 Skills 集合形式封装网页设计、知识检索、图像生成等能力，供 Claude 等 Agent 调用，形成可组合的技能库。",
+    "bottleneck_and_next": "瓶颈在技能组合可靠性与评测；下一步是技能版本化、权限治理与自动路由，推动 Skills 成为可交易的能力单元。",
+    "why_now": "Agent 工具调用从单点走向多技能组合，开源 Skills 生态快速聚集，技能封装与复用成为新的产品层。"
+  },
+  "generated_at": "2026-12-31T08:23:10+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "agent/memory",
+    "agent/eval"
+  ],
+  "product_insight": {
+    "highlight": "把多模态工具链收敛为可组合 Skills，Agent 从临时提示词转向可复用技能包，跨设计、检索与生成的任务体验更稳定。",
+    "opportunity": "可切入企业级 Skills 市场或技能编排平台：技能版本管理、权限与评测、按任务自动路由，服务 Agent 应用开发者。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究技能级验证器与组合式评测，结合检索增强的技能选择与失败归因，让 Skills 从提示词集合升级为可验证能力单元。",
+    "wall": "技能组合的可靠性、冲突消解与效果评测缺少统一方法，跨技能调用容易在长链任务中累积误差。"
+  },
+  "score": 82,
+  "short_label": "Garden Skills",
+  "signals": "GitHub Search，ConardLi/garden-skills 获 17,295 stars、1,900 forks，标签含 agent、claude、gpt-image-2、rag、skills。",
+  "slug": "garden-skills-agent-skills-collection",
+  "sources": [
+    {
+      "name": "GitHub Search (Image & Video AI)",
+      "title": "ConardLi/garden-skills: ConardLi's open-source Skills collection, featuring web design, knowledge retrieval, image generation, and more.",
+      "url": "https://github.com/ConardLi/garden-skills"
+    }
+  ],
+  "stage": "early",
+  "summary": "Garden Skills 将网页设计、知识检索、图像生成等能力封装为开源 Skills 集合，让 Agent 通过可复用技能包直接完成跨工具任务。",
+  "title": "Garden Skills 把网页设计、知识检索与图像生成封装成可复用 Agent 技能",
+  "track": "浏览器与终端 Agent"
+}

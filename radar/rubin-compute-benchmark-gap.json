@@ -1,0 +1,42 @@
+{
+  "board": "challenges",
+  "coords": {
+    "maturity": 72,
+    "research": 66
+  },
+  "date": "2026-12-31",
+  "detail": {
+    "architecture_or_setup": "Epoch AI 以出货量与 H100 当量折算供给规模，并对照基准测试评估 Rubin 相对 GB300 的实际优势，形成供给与效能的交叉观察。",
+    "bottleneck_and_next": "瓶颈在于跨代硬件的真实吞吐评测与集群调度效率；下一步需要标准化任务级基准，让算力采购、调度与模型设计围绕有效吞吐协同优化。",
+    "why_now": "新一代 GPU 进入规模出货，但基准测试与纸面规格出现落差，算力供给的瓶颈正从芯片数量转向有效利用率与集群效率。"
+  },
+  "generated_at": "2026-12-31T08:25:10+08:00",
+  "paper_tags": [
+    "rsi/harness",
+    "agent/eval"
+  ],
+  "product_insight": {
+    "highlight": "算力采购与调度从看峰值 FLOPS 转向看有效吞吐，训练与推理集群的性价比评估需要新的基准与成本模型。",
+    "opportunity": "做面向集群的算力基准与成本优化层，帮团队按真实吞吐选型、调度与配额，而不是按规格表下单。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "构建以端到端任务吞吐为核心的硬件评测套件，量化通信、内存带宽与调度开销对实际加速比的侵蚀。",
+    "wall": "纸面规格与真实负载吞吐之间存在落差，缺乏跨代 GPU 在训练、推理、通信受限场景下的统一可复现评测。"
+  },
+  "score": 78,
+  "short_label": "Rubin算力拐点",
+  "signals": "Epoch AI 估算 2026 年 10 月前首季出货约 20 万颗 Rubin，价值近 180 万 H100 当量；其基准测试提示 Rubin 可能不及对 GB300 的纸面优势。",
+  "slug": "rubin-compute-benchmark-gap",
+  "sources": [
+    {
+      "name": "Epoch AI",
+      "title": "Will Nvidia’s Rubin accelerate the AI compute buildout?",
+      "url": "https://epoch.ai/latest/nvidia-rubin-ai-compute-buildout"
+    }
+  ],
+  "stage": "scale",
+  "summary": "Epoch AI 估算 Rubin 首季出货约 20 万颗、折合约 180 万 H100 当量，但基准测试显示其相对 GB300 的纸面优势可能兑现不足，算力叙事正从峰值转向有效吞吐。",
+  "title": "Rubin 出货近 20 万颗，纸面优势却跑不满 GB300",
+  "track": "关键能力与评测拐点"
+}

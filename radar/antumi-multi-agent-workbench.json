@@ -1,0 +1,43 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 55,
+    "research": 66
+  },
+  "date": "2026-12-31",
+  "detail": {
+    "architecture_or_setup": "统一接入 Claude Code、Codex、Cursor 等 Agent，提供额度监控、断档续跑、多任务并行队列与 Agent 间委派，形成多 Agent 工作台。",
+    "bottleneck_and_next": "瓶颈在跨 Agent 状态一致性与委派可靠性；下一步是标准化任务协议、预算感知调度与可审计的协作评测。",
+    "why_now": "编码 Agent 多模型并行成为常态，但配额碎片化与任务中断拖慢交付，工作台层开始成为新的产品入口。"
+  },
+  "generated_at": "2026-12-31T08:25:10+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "agent/eval",
+    "rsi/harness"
+  ],
+  "product_insight": {
+    "highlight": "把额度管理、断点续跑与 Agent 间委派做成工作台原语，解决多编码 Agent 并行时的配额焦虑与任务中断。",
+    "opportunity": "可切入团队级 Agent 编排层：统一配额与成本视图、任务队列、跨 Agent 委派协议与审计，服务多模型并行开发场景。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "研究可验证的委派协议与任务状态机，结合预算感知调度和失败回放，让多 Agent 协作从工程拼装走向可评测系统。",
+    "wall": "多 Agent 委派缺乏统一的任务表示、失败恢复与评测标准，跨模型协作的可靠性与成本控制仍是黑盒。"
+  },
+  "score": 84,
+  "short_label": "Antumi 多Agent",
+  "signals": "GitHub Trending TypeScript，flyhero/antumi 当日新增 73 stars，定位多 Agent 工作台。",
+  "slug": "antumi-multi-agent-workbench",
+  "sources": [
+    {
+      "name": "GitHub Trending TS",
+      "title": "flyhero/antumi: 多Agent工作台，额度看得见、用完不断档、多个Agent相互协作，多任务并行开发。| Multi-agent workbench for Claude Code, Codex, Cursor and more. See your quota, keep working when it runs out, run tasks in parallel, let agents delegate.",
+      "url": "https://github.com/flyhero/antumi"
+    }
+  ],
+  "stage": "early",
+  "summary": "Antumi 把 Claude Code、Codex、Cursor 等编码 Agent 放进同一工作台，额度可见、用完不断档、多任务并行并支持 Agent 相互委派。",
+  "title": "Antumi 多 Agent 工作台：额度可见、断档续跑、任务并行与相互委派",
+  "track": "Coding 与软件工程"
+}
