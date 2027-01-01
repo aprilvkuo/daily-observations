@@ -9,7 +9,10 @@
   var header = document.querySelector('.site-header, header');
   var themeKey = 'daily-observations-theme';
 
-  /* 主题：首屏脚本已设置 data-theme，这里只同步按钮状态。 */
+  /* 主题：首屏脚本已设置 data-theme，这里只同步按钮状态与图标。 */
+  var SUN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>';
+  var MOON_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.7 6.7 0 0 0 11 11z"/></svg>';
+
   function syncThemeButton() {
     var button = document.querySelector('.theme-toggle');
     if (!button) return;
@@ -17,7 +20,7 @@
     var label = dark ? '切换到浅色主题' : '切换到深色主题';
     button.setAttribute('aria-label', label);
     button.title = label;
-    button.textContent = dark ? '☀' : '◐';
+    button.innerHTML = dark ? SUN_ICON : MOON_ICON;
   }
 
   document.addEventListener('click', function (event) {
@@ -56,11 +59,70 @@
   });
 
   /* 当前栏目。 */
-  var page = location.pathname.split('/').pop() || 'index.html';
+  var path = location.pathname || '/';
+  var page = path.split('/').pop() || 'index.html';
   var route = /^\d{4}-\d{2}-\d{2}\.html$/.test(page) ? 'daily.html' : page;
+  if (path.indexOf('/topics/') !== -1 || page === 'research.html' || page === 'notes.html') {
+    route = 'daily.html';
+  }
   document.querySelectorAll('.site-nav a[data-route]').forEach(function (link) {
     if (link.getAttribute('data-route') === route) link.setAttribute('aria-current', 'page');
   });
+
+  /* 首页动态流分段 Tab（全部动态 / 论文 / 新方向）：点击 + 键盘左右方向键。 */
+  var streamTabs = document.querySelector('[data-stream-tabs]');
+  var streamList = document.querySelector('[data-stream-list]');
+  if (streamTabs && streamList) {
+    var tabButtons = Array.prototype.slice.call(streamTabs.querySelectorAll('[data-stream-tab]'));
+    var streamCards = Array.prototype.slice.call(streamList.querySelectorAll('[data-stream-kind]'));
+    var streamEmpty = streamList.querySelector('[data-stream-empty]');
+    var emptyCopy = {
+      all: '暂无最新论文或新方向动态。',
+      paper: '暂无论文解读条目。',
+      radar: '暂无新方向雷达条目。'
+    };
+
+    function activateStreamTab(btn, focusBtn) {
+      var target = btn.getAttribute('data-stream-tab') || 'all';
+      tabButtons.forEach(function (b) {
+        var isActive = b === btn;
+        b.classList.toggle('is-active', isActive);
+        b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        b.setAttribute('tabindex', isActive ? '0' : '-1');
+      });
+      if (focusBtn) btn.focus();
+      var visible = 0;
+      streamCards.forEach(function (card) {
+        var match = target === 'all'
+          ? card.getAttribute('data-stream-all') === 'true'
+          : card.getAttribute('data-stream-kind') === target;
+        card.hidden = !match;
+        if (match) visible += 1;
+      });
+      if (streamEmpty) {
+        streamEmpty.hidden = visible > 0;
+        if (visible === 0) streamEmpty.textContent = emptyCopy[target] || emptyCopy.all;
+      }
+    }
+
+    streamTabs.addEventListener('click', function (event) {
+      var btn = event.target.closest('[data-stream-tab]');
+      if (btn) activateStreamTab(btn, false);
+    });
+
+    streamTabs.addEventListener('keydown', function (event) {
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft' && event.key !== 'Home' && event.key !== 'End') return;
+      var idx = tabButtons.indexOf(document.activeElement);
+      if (idx === -1) return;
+      event.preventDefault();
+      var nextIdx = idx;
+      if (event.key === 'ArrowRight') nextIdx = (idx + 1) % tabButtons.length;
+      else if (event.key === 'ArrowLeft') nextIdx = (idx - 1 + tabButtons.length) % tabButtons.length;
+      else if (event.key === 'Home') nextIdx = 0;
+      else if (event.key === 'End') nextIdx = tabButtons.length - 1;
+      activateStreamTab(tabButtons[nextIdx], true);
+    });
+  }
 
   /* 全站搜索：本地档案索引，键盘优先。 */
   var dialog = document.querySelector('.command-palette');

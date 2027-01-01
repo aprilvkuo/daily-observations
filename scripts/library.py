@@ -455,9 +455,114 @@ def render_study_sections(studies, empty_html):
     return nav + '</section>' + sections
 
 
-def build_library(out, base, reports, articles, shell, topics):
+def _render_stream_paper_card(a, in_all):
+    p = a.get('paper', {})
+    tags = a.get('tags', [])
+    domain = paper_domain(a)
+    sub = paper_sub(a)
+    evidence = paper_evidence(tags)
+    venue = paper_venue(tags)
+    score, _ = paper_score(a)
+    domain_label = DOMAIN_LABELS.get(domain, '')
+    sub_short, _, _ = sub_info(domain, sub) if sub else ('', '', '')
+
+    if domain_label and sub_short:
+        left_tag = f'论文 · {domain_label} / {sub_short}'
+    elif domain_label:
+        left_tag = f'论文 · {domain_label}'
+    else:
+        left_tag = '论文解读'
+
+    right_badges = []
+    if venue:
+        right_badges.append(f'<span class="cockpit-badge badge-gold">{html.escape(venue)}</span>')
+    ev_score = []
+    if evidence:
+        ev_score.append(f'证据 {evidence}')
+    if score is not None:
+        ev_score.append(f'{score} 分')
+    if ev_score:
+        ev_cls = 'badge-green' if evidence == 'A' else 'badge-gray'
+        right_badges.append(f'<span class="cockpit-badge {ev_cls}">{html.escape(" · ".join(ev_score))}</span>')
+
+    source = ('arXiv:' + p['arxiv_id']) if p.get('arxiv_id') else '论文解读'
+    hidden_attr = '' if in_all else ' hidden'
+    return (
+        f'<a class="cockpit-feed-card" href="articles/{a["slug"]}.html"'
+        f' data-stream-kind="paper" data-stream-all="{"true" if in_all else "false"}"{hidden_attr}>'
+        f'<div class="cockpit-feed-top">'
+        f'<span class="cockpit-badge badge-blue">{html.escape(left_tag)}</span>'
+        f'<div class="cockpit-feed-right">{"".join(right_badges)}</div>'
+        f'</div>'
+        f'<h3>{html.escape(a["title"])}</h3>'
+        f'<div class="cockpit-feed-sub">{html.escape(a["date"])} · {html.escape(source)}</div>'
+        f'</a>'
+    )
+
+
+def _render_stream_radar_card(item, in_all):
+    track = item.get('track') or '前沿方向'
+    score = item.get('score')
+    short_label = item.get('short_label') or ''
+    score_badge = f'<span class="cockpit-badge badge-gold">{score} 分</span>' if score is not None else ''
+    sub_parts = [item['date']]
+    if short_label:
+        sub_parts.append(short_label)
+    hidden_attr = '' if in_all else ' hidden'
+    return (
+        f'<a class="cockpit-feed-card" href="radar.html#card-{html.escape(item["slug"], quote=True)}"'
+        f' data-stream-kind="radar" data-stream-all="{"true" if in_all else "false"}"{hidden_attr}>'
+        f'<div class="cockpit-feed-top">'
+        f'<span class="cockpit-badge badge-teal">新方向 · {html.escape(track)}</span>'
+        f'<div class="cockpit-feed-right">{score_badge}</div>'
+        f'</div>'
+        f'<h3>{html.escape(item["title"])}</h3>'
+        f'<div class="cockpit-feed-sub">{html.escape(" · ".join(sub_parts))}</div>'
+        f'</a>'
+    )
+
+
+def _build_home_stream_cards(papers, radar_list):
+    top_radars = list(radar_list[:4])
+    top_papers = list(papers[:4])
+    if not top_radars and not top_papers:
+        return '<div class="cockpit-feed-empty" data-stream-empty>暂无最新论文或新方向动态。</div>'
+
+    # Default "all" tab: interleave up to 2 radars + 2 papers (gracefully fills up to 4 if one side is sparse)
+    all_entries = []
+    ri = 0
+    pi = 0
+    while len(all_entries) < 4 and (ri < len(top_radars) or pi < len(top_papers)):
+        if ri < len(top_radars) and (ri < 2 or pi >= len(top_papers)):
+            all_entries.append(('radar', top_radars[ri]))
+            ri += 1
+        if len(all_entries) >= 4:
+            break
+        if pi < len(top_papers) and (pi < 2 or ri >= len(top_radars)):
+            all_entries.append(('paper', top_papers[pi]))
+            pi += 1
+
+    all_ids = {(kind, obj['slug']) for kind, obj in all_entries}
+    ordered = [(kind, obj, True) for kind, obj in all_entries]
+    for item in top_radars:
+        if ('radar', item['slug']) not in all_ids:
+            ordered.append(('radar', item, False))
+    for art in top_papers:
+        if ('paper', art['slug']) not in all_ids:
+            ordered.append(('paper', art, False))
+
+    rendered = [
+        _render_stream_radar_card(obj, in_all) if kind == 'radar' else _render_stream_paper_card(obj, in_all)
+        for kind, obj, in_all in ordered
+    ]
+    rendered.append('<div class="cockpit-feed-empty" data-stream-empty hidden></div>')
+    return ''.join(rendered)
+
+
+def build_library(out, base, reports, articles, shell, topics, radar_items=()):
     papers = [a for a in articles if is_paper(a)]
     studies = [a for a in articles if not is_paper(a)]
+    radar_list = list(radar_items or ())
     # Both initial HTML and JS default to latest reading date desc, then score desc, then slug desc.
     papers.sort(
         key=lambda a: (a['date'], paper_score(a)[0] if paper_score(a)[0] is not None else -1, a['slug']),
@@ -555,76 +660,174 @@ def build_library(out, base, reports, articles, shell, topics):
     )
     (out / 'studies.html').write_text(shell('专题研究', body, base))
 
-    topic_links = ''.join(f'<a href="topics/{slug}.html">{title} ↗</a>' for slug, title in topics.items())
+    # 方案 B · 今日情报驾驶舱首页
+    topic_chips = ''.join(
+        f'<a class="cockpit-topic-chip" href="topics/{slug}.html">{html.escape(title)}</a>'
+        for slug, title in topics.items()
+    )
     if reports:
         first, last = reports[-1]['date'], reports[0]['date']
-        span = f'{first[5:]} — {last[5:]}' if first[:4] == last[:4] else f'{first} — {last}'
-        intro_foot = f'{first} 起持续归档 · 每日 08:00 更新 · <a href="feed.xml">RSS ↗</a>'
+        span = f'{first} — {last}'
+        update_label = f"{reports[0]['generated_at'][11:16]} 已更新"
     else:
-        span = '—'
-        intro_foot = '等待首份完整日报'
-    last_daily = reports[0]['date'] if reports else '—'
-    last_paper = papers[0]['date'] if papers else '—'
-    last_study = studies[0]['date'] if studies else '—'
+        span = '每日 08:00 归档'
+        update_label = '每日 08:00'
 
-    # 首屏右侧：最新一期的真实要点，而不是装饰性面板。
+    metrics_strip = (
+        '<section class="cockpit-strip" aria-label="情报指标概览">'
+        '<div class="cockpit-strip-inner no-scrollbar">'
+        f'<span class="cockpit-pill pill-live"><span class="live-dot" aria-hidden="true"></span>{html.escape(update_label)}</span>'
+        f'<a class="cockpit-pill pill-gold" href="daily.html">{len(reports)} 期简报</a>'
+        f'<span class="cockpit-pill pill-neutral">{html.escape(span)}</span>'
+        f'<a class="cockpit-pill pill-blue" href="papers.html">论文 {len(papers)}</a>'
+        f'<a class="cockpit-pill pill-teal" href="radar.html">新方向 {len(radar_list)}</a>'
+        f'<a class="cockpit-pill pill-plum" href="studies.html">专题 {len(studies)}</a>'
+        '</div>'
+        '</section>'
+    )
+
     if reports:
         r = reports[0]
         points = brief_points(r['markdown'])
-        points_html = ''.join(f'<li><span>{i:02d}</span>{p}</li>' for i, p in enumerate(points, 1))
+        points_html = ''.join(
+            f'<li><span class="pt-num">{i:02d}</span><span class="pt-text">{p}</span></li>'
+            for i, p in enumerate(points, 1)
+        )
         if not points_html:
-            points_html = '<li class="muted">本期要点整理中。</li>'
-        latest_panel = f'''<aside class="intro-latest" aria-label="最新一期">
-<span class="eyebrow">LATEST EDITION / {r['date']}</span>
-<h2><a href="reports/{r['date']}.html">{html.escape(r['title'])}</a></h2>
-<p class="intro-latest-meta">北京时间 {html.escape(r['generated_at'][11:16])} · {section_count(r['markdown'])} 个栏目 · 完整正文</p>
-<ol class="brief-points">{points_html}</ol>
-<a class="text-link" href="reports/{r['date']}.html">阅读完整简报 ↗</a>
-</aside>'''
+            points_html = '<li class="pt-empty">本期要点整理中，请打开完整正文阅读。</li>'
+        focus_card = (
+            '<section class="cockpit-focus-card" aria-label="最新一期每日简报">'
+            '<div class="focus-head">'
+            f'<span class="cockpit-eyebrow eyebrow-gold">EDITION · {html.escape(r["date"])}</span>'
+            f'<span class="cockpit-badge badge-green">{section_count(r["markdown"])} 栏目 · 完整正文</span>'
+            '</div>'
+            '<div class="focus-title-row">'
+            f'<h1><a href="reports/{r["date"]}.html">{html.escape(r["title"])}</a></h1>'
+            f'<time class="focus-time" datetime="{html.escape(r["generated_at"])}">{html.escape(r["generated_at"][11:16])}</time>'
+            '</div>'
+            f'<ol class="cockpit-points">{points_html}</ol>'
+            f'<nav class="cockpit-topic-chips" aria-label="日报栏目">{topic_chips}</nav>'
+            '<div class="focus-actions">'
+            f'<a class="cockpit-btn-gold" href="reports/{r["date"]}.html">打开全文 <span aria-hidden="true">↗</span></a>'
+            '<a class="cockpit-btn-ghost" href="daily.html">查看往期 <span aria-hidden="true">→</span></a>'
+            '</div>'
+            '</section>'
+        )
     else:
-        latest_panel = '<aside class="intro-latest" aria-label="最新一期"><span class="eyebrow">LATEST EDITION</span><h2>等待首份完整日报</h2><p class="muted">收到真实报告后，这里会显示最新一期的要点。</p></aside>'
+        focus_card = (
+            '<section class="cockpit-focus-card" aria-label="最新一期每日简报">'
+            '<div class="focus-head">'
+            '<span class="cockpit-eyebrow eyebrow-gold">EDITION · DAILY BRIEF</span>'
+            '<span class="cockpit-badge badge-green">每日 08:00 更新</span>'
+            '</div>'
+            '<div class="focus-title-row"><h1>每日观察</h1></div>'
+            '<p class="focus-empty-copy">等待首份完整日报归档。发布后这里会直出当日焦点要点与全文入口。</p>'
+            f'<nav class="cockpit-topic-chips" aria-label="日报栏目">{topic_chips}</nav>'
+            '<div class="focus-actions">'
+            '<a class="cockpit-btn-gold" href="daily.html">浏览简报档案 <span aria-hidden="true">↗</span></a>'
+            '<a class="cockpit-btn-ghost" href="papers.html">进入论文库 <span aria-hidden="true">→</span></a>'
+            '</div>'
+            '</section>'
+        )
 
-    band_items = [
-        (str(len(reports)), '期完整简报', ''),
-        (span, '归档区间', 'band-span'),
-        (str(len(topics)), '个固定栏目', ''),
-        (str(len(papers)), '篇论文解读', ''),
-        (str(len(studies)), '篇专题研究', ''),
-    ]
-    band = '<section class="archive-band" aria-label="档案概览">' + ''.join(
-        f'<div class="band-item {extra}"><b>{html.escape(value)}</b><small>{html.escape(label)}</small></div>'
-        for value, label, extra in band_items
-    ) + '</section>'
+    stream_cards_html = _build_home_stream_cards(papers, radar_list)
+    stream_panel = (
+        '<section class="cockpit-card cockpit-stream-card" aria-label="最新研究与方向信号">'
+        '<div class="cockpit-stream-head">'
+        '<div>'
+        '<span class="cockpit-eyebrow">LIVE STREAM</span>'
+        '<h2>最新研究与方向信号</h2>'
+        '</div>'
+        '<div class="cockpit-seg-tabs" role="tablist" aria-label="动态流筛选" data-stream-tabs>'
+        '<button type="button" class="cockpit-seg-btn is-active" role="tab" aria-selected="true" data-stream-tab="all" tabindex="0">全部动态</button>'
+        f'<button type="button" class="cockpit-seg-btn" role="tab" aria-selected="false" data-stream-tab="paper" tabindex="-1">论文 {len(papers)}</button>'
+        f'<button type="button" class="cockpit-seg-btn" role="tab" aria-selected="false" data-stream-tab="radar" tabindex="-1">新方向 {len(radar_list)}</button>'
+        '</div>'
+        '</div>'
+        f'<div class="cockpit-feed-list" role="tabpanel" data-stream-list>{stream_cards_html}</div>'
+        '<div class="cockpit-stream-foot">'
+        f'<a class="cockpit-more-link" href="papers.html">全部 {len(papers)} 篇论文 →</a>'
+        f'<a class="cockpit-more-link link-teal" href="radar.html">全部 {len(radar_list)} 条新方向 →</a>'
+        '</div>'
+        '</section>'
+    )
 
-    archive_rows = ''.join(
-        f'<a class="archive-row" href="reports/{x["date"]}.html"><span class="date">{x["date"]}</span>'
-        f'<strong>{html.escape(x["title"])}</strong>'
-        f'<span class="archive-row-meta">{section_count(x["markdown"])} 栏目</span>'
-        f'<span class="arrow">↗</span></a>'
+    ledger_rows = ''.join(
+        f'<a class="cockpit-ledger-row" href="reports/{x["date"]}.html">'
+        f'<span class="ledger-date">{html.escape(x["date"])}</span>'
+        f'<span class="ledger-title">{html.escape(x["title"])}</span>'
+        f'<span class="ledger-status"><span class="cockpit-badge badge-green">{section_count(x["markdown"])} 栏目</span></span>'
+        f'</a>'
         for x in reports[1:9]
     )
+    if not ledger_rows:
+        ledger_empty_text = '首期简报已在上方展示，往期归档将从下一期起累积。' if reports else '尚无历史归档，日报发布后将按期次自动记录。'
+        ledger_rows = f'<div class="cockpit-ledger-empty">{ledger_empty_text}</div>'
 
-    collections = ''.join(
-        f'<a class="collection-link" href="{url}"><span class="eyebrow">{eyebrow}</span>'
-        f'<h2>{title}<span aria-hidden="true">↗</span></h2><p>{desc}</p>'
-        f'<small>{count} {unit}</small><small class="collection-updated">最近更新 {updated}</small></a>'
-        for url, eyebrow, title, desc, count, unit, updated in [
-            ('daily.html', '01 / DAILY BRIEF', '每日简报', '捕捉金融、科技与 AI 的每日变化。', len(reports), '期完整简报', last_daily),
-            ('papers.html', '02 / PAPER NOTES', '论文解读', '拆解方法、实验与可以复用的启发。', len(papers), '篇论文解读', last_paper),
-            ('studies.html', '03 / RESEARCH', '专题研究', '围绕长期问题，积累独立判断。', len(studies), '篇专题研究', last_study),
-        ]
+    ledger_panel = (
+        '<section class="cockpit-card cockpit-ledger-card" aria-label="近期简报账本">'
+        '<div class="cockpit-section-head">'
+        '<div>'
+        '<span class="cockpit-eyebrow eyebrow-green">ARCHIVE LEDGER</span>'
+        '<h2>近期简报账本</h2>'
+        '</div>'
+        f'<a class="cockpit-more-link" href="daily.html">全部 {len(reports)} 期 →</a>'
+        '</div>'
+        '<div class="cockpit-ledger">'
+        '<div class="cockpit-ledger-head" aria-hidden="true"><span>日期</span><span>期次</span><span class="ledger-col-status">状态</span></div>'
+        f'{ledger_rows}'
+        '</div>'
+        '</section>'
     )
 
-    paper_preview = paper_cards(papers[:2], interactive=False)
-    preview_empty = '<div class="quiet-empty"><span class="empty-mark" aria-hidden="true">◇</span><h3>为值得深读的论文留一页</h3><p>论文解读发布后，这里会展示最新内容。</p><a class="text-link" href="papers.html">进入论文库 ↗</a></div>'
-    studies_preview = article_cards(studies[:3]) or '<div class="quiet-empty"><h3>把观察，积累成研究</h3><p>专题文章将独立于每日简报归档。</p></div>'
+    study_items = ''.join(
+        f'<a class="cockpit-study-card" href="articles/{s["slug"]}.html">'
+        '<div class="cockpit-study-meta">'
+        f'<time class="study-date" datetime="{html.escape(s["date"])}">{html.escape(s["date"][5:])}</time>'
+        f'<span class="cockpit-badge badge-plum">{html.escape(s.get("series") or CATEGORIES[s["category"]])}</span>'
+        '<span class="study-arrow" aria-hidden="true">↗</span>'
+        '</div>'
+        f'<h3>{html.escape(s["title"])}</h3>'
+        '</a>'
+        for s in studies[:4]
+    )
+    if not study_items:
+        study_items = '<div class="cockpit-ledger-empty">专题研究与年度路线图将独立于每日简报归档于此。</div>'
 
-    body = f'''<main id="home" class="home-page">
-<section class="home-intro"><div class="intro-main"><span class="eyebrow">DAILY OBSERVATIONS — 001</span><h1>看见变化，<br>积累判断。</h1><p>用简报捕捉当下，用论文理解方法，<br class="desktop-break">用研究连接更长的时间。</p><div class="intro-actions"><a class="button" href="daily.html">阅读每日简报 <span aria-hidden="true">↗</span></a><a class="text-link" href="papers.html">探索论文库 →</a></div><p class="intro-foot">{intro_foot}</p></div>{latest_panel}</section>
-{band}
-<section class="archive-section"><div class="section-head"><div><span class="eyebrow">RECENT EDITIONS</span><h2>最近归档</h2></div><a class="text-link" href="daily.html">全部 {len(reports)} 期简报 →</a></div><div class="archive-list">{archive_rows or '<p class="muted">尚无归档。</p>'}</div><div class="topic-links" aria-label="日报栏目">{topic_links}</div></section>
-<section class="collection-grid" aria-label="内容分类">{collections}</section>
-<section><div class="section-head"><div><span class="eyebrow">READ THE ORIGINAL. THINK FURTHER.</span><h2>最近的论文解读</h2></div><a class="text-link" href="papers.html">全部论文 →</a></div>{'<ul class="paper-grid">'+paper_preview+'</ul>' if papers else preview_empty}</section>
-<section><div class="section-head"><div><span class="eyebrow">QUESTIONS WORTH KEEPING</span><h2>持续关注的议题</h2></div><a class="text-link" href="studies.html">全部研究 →</a></div>{studies_preview}</section>
-<section class="subscribe-strip"><div><span class="eyebrow">KEEP IN PERSPECTIVE</span><h2>让阅读有迹可循。</h2><p>北京时间 08:00 启动日报分析，完成后归档。订阅包含完整简报与独立文章。</p></div><a class="button" href="feed.xml">订阅 RSS ↗</a></section></main>'''
+    studies_panel = (
+        '<section class="cockpit-card cockpit-studies-card" aria-label="年度路线图与持续关注的议题">'
+        '<div class="cockpit-section-head">'
+        '<div>'
+        '<span class="cockpit-eyebrow eyebrow-plum">LONG-TERM TRACKS</span>'
+        '<h2>2026–2027 年度路线图</h2>'
+        '</div>'
+        f'<a class="cockpit-more-link" href="studies.html">全部 {len(studies)} 篇 →</a>'
+        '</div>'
+        f'<div class="cockpit-study-list">{study_items}</div>'
+        '</section>'
+    )
+
+    rss_strip = (
+        '<section class="cockpit-rss-strip" aria-label="RSS 分频道订阅">'
+        '<nav class="cockpit-rss-channels" aria-label="RSS 频道入口">'
+        '<span class="rss-strip-title">RSS</span>'
+        '<a href="feed.xml">全站</a><span class="rss-sep" aria-hidden="true">·</span>'
+        '<a href="feed-daily.xml">简报</a><span class="rss-sep" aria-hidden="true">·</span>'
+        '<a href="feed-papers.xml">论文</a><span class="rss-sep" aria-hidden="true">·</span>'
+        '<a href="feed-radar.xml">雷达</a><span class="rss-sep" aria-hidden="true">·</span>'
+        '<a href="feed-studies.xml">专题</a>'
+        '</nav>'
+        '<span class="cockpit-badge badge-gold"><span class="live-dot-gold" aria-hidden="true"></span>08:00 自动归档</span>'
+        '</section>'
+    )
+
+    body = (
+        '<main id="home" class="home-page cockpit-home">'
+        + metrics_strip
+        + '<div class="cockpit-body">'
+        + f'<section class="cockpit-bento">{focus_card}{stream_panel}</section>'
+        + f'<section class="cockpit-lower">{ledger_panel}{studies_panel}</section>'
+        + rss_strip
+        + '</div></main>'
+    )
     (out / 'index.html').write_text(shell('首页', body, base))
