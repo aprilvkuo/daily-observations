@@ -163,28 +163,17 @@ def inline(text,fragment_base=''):
     return re.sub(r'\*\*(.+?)\*\*',r'<strong>\1</strong>',escaped)
 
 def markdown(body,fragment_base=''):
-    result=[];table=False;code=False
-    for raw,in_code,marker in markdown_lines(body):
-        line=raw.rstrip('\r\n')
-        if marker:
-            if table: result.append('</tbody></table></div>');table=False
-            result.append('</code></pre>' if marker=='close' else '<pre><code>');code=marker=='open';continue
-        if in_code: result.append(html.escape(line)+'\n');continue
-        if line.strip().startswith('|') and line.strip().endswith('|'):
-            cells=line.strip().strip('|').split('|')
-            if all(re.fullmatch(r'\s*:?-+:?\s*',c) for c in cells): continue
-            if not table: result.append('<div class="table-scroll"><table><tbody>');table=True
-            result.append('<tr>'+''.join('<td>'+inline(c.strip(),fragment_base)+'</td>' for c in cells)+'</tr>');continue
-        if table: result.append('</tbody></table></div>');table=False
-        heading=re.match(r'^(#{1,6})\s+(.+)$',line)
-        if heading:
-            anchor=topic_id(heading[2]) if len(heading[1])==2 else None
-            attr=f' id="{anchor}"' if anchor else ''
-            n=min(len(heading[1])+1,6);result.append(f'<h{n}{attr}>{inline(heading[2],fragment_base)}</h{n}>')
-        elif line.strip(): result.append('<p>'+inline(line,fragment_base)+'</p>')
-    if code: result.append('</code></pre>')
-    if table: result.append('</tbody></table></div>')
-    return '\n'.join(result)
+    """Rich safe Markdown renderer for daily reports and topic pages."""
+    rendered, _ = render_reading(
+        body,
+        diagram_mode='svg',
+        fragment_base=fragment_base,
+        topic_id_fn=topic_id,
+        wrap_tables=True,
+        add_noreferrer=True,
+        enable_math=False,
+    )
+    return rendered
 
 def shell(title,body,base,relative=''):
     # 首屏同步主题，避免先闪浅色再切深色。
@@ -268,7 +257,7 @@ def build(root, base):
         prefix=f"{r['date'][:4]}/{r['date'][5:7]}/{r['date']}"
         toc='<div class="topic-links">'+''.join(f'<a href="#{p["id"]}">{p["title"]}</a>' for p in parts)+'</div>' if parts else ''
         body=f'''<main class="article">
-<a class="eyebrow" href="../index.html">← 全部日报</a>
+<a class="eyebrow" href="../daily.html">← 全部日报</a>
 <h1>{html.escape(r['title'])}</h1>
 <div class="meta">{r['date']} · 北京时间 {html.escape(r['generated_at'][11:16])} · 完整日报</div>
 <div class="downloads">
@@ -370,7 +359,7 @@ def rss_report_description(report, base, url):
     if topic_titles:
         parts.append('栏目：' + html.escape(' / '.join(topic_titles)))
     parts.append(f'<a href="{html.escape(url, quote=True)}">在网页阅读完整日报 ↗</a>')
-    rendered, _ = render_reading(report['markdown'])
+    rendered, _ = render_reading(report['markdown'], diagram_mode='svg-inline', wrap_tables=True, enable_math=False)
     return _rss_meta_bar(parts) + '\n' + _prepare_rss_html(rendered, url)
 
 
