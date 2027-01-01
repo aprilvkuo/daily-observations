@@ -355,5 +355,172 @@ class LibraryTests(unittest.TestCase):
             self.assertNotIn('src="javascript:',page)
             self.assertNotIn('<img src=x',page)
 
+    def test_cockpit_home_renders_metrics_bento_interleaved_stream_ledger_and_rss(self):
+        import radar as radar_mod
+        from test_radar import sample_radar
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # Ingest 10 reports so ledger shows reports[1:9] (8 rows)
+            for day_idx in range(1, 11):
+                day = f'2026-12-{day_idx:02d}'
+                r = report(day)
+                r['title'] = f'每日观察｜{day}'
+                r['generated_at'] = f'{day}T08:06:00+08:00'
+                r['markdown'] = (
+                    f'# {r["title"]}\n\n'
+                    '## 今日总览\n'
+                    '### 1. 第一条核心焦点\n内容一\n'
+                    '### 2. 第二条核心焦点\n内容二\n'
+                    '### 3. 第三条核心焦点\n内容三\n'
+                    '### 4. 第四条核心焦点\n内容四\n'
+                    '## 金融与市场\n金融\n## 科技与产业\n科技\n## AI与RSI\n研究\n## 风险与行动\n行动\n'
+                )
+                pipeline.ingest(root, r)
+
+            # Ingest 5 papers and 2 studies
+            for idx in range(5):
+                day = f'2026-12-{10 - idx:02d}'
+                content.ingest_article(
+                    root,
+                    paper(
+                        slug=f'paper-stream-{idx}',
+                        date=day,
+                        generated_at=f'{day}T10:00:00+08:00',
+                        title=f'测试论文解读 {idx}',
+                        tags=['domain:agent', 'sub:harness', 'evidence:A', 'Code Evolution'],
+                        recommendation={'total': 80 - idx, 'max': 100, 'tier': '值得精读'},
+                    ),
+                )
+            for idx in range(2):
+                content.ingest_article(
+                    root,
+                    dict(
+                        article(),
+                        slug=f'roadmap-study-{idx}',
+                        date='2026-12-09',
+                        generated_at=f'2026-12-09T1{idx}:00:00+08:00',
+                        title=f'2026 年度路线图 {idx}',
+                        series='年度专栏',
+                    ),
+                )
+
+            # Ingest 5 radar items
+            for idx in range(5):
+                day = f'2026-12-{10 - idx:02d}'
+                radar_mod.ingest_radar(
+                    root,
+                    sample_radar(
+                        slug=f'radar-stream-{idx}',
+                        date=day,
+                        generated_at=f'{day}T09:00:00+08:00',
+                        score=90 - idx,
+                        title=f'新方向信号 {idx}',
+                        short_label=f'方向{idx}',
+                    ),
+                )
+
+            pipeline.build(root, 'https://daily.egguo.com')
+            out = root / 'dist'
+            home = (out / 'index.html').read_text(encoding='utf-8')
+
+            # Theme color meta & system theme preservation + compact 52px header
+            self.assertIn('content="#f6f5f0" media="(prefers-color-scheme: light)"', home)
+            self.assertIn('content="#161419" media="(prefers-color-scheme: dark)"', home)
+            self.assertIn('daily-observations-theme', home)
+            self.assertIn('prefers-color-scheme: dark', home)
+            self.assertIn('data-route="index.html"', home)
+            self.assertIn('class="brand-badge"', home)
+
+            # 32px metrics pill strip
+            for token in (
+                '08:06 已更新',
+                '10 期简报',
+                '2026-12-01 — 2026-12-10',
+                '论文 5',
+                '新方向 5',
+                '专题 2',
+            ):
+                self.assertIn(token, home)
+
+            # Focus card with 4 points & all 5 topic links
+            self.assertIn('EDITION · 2026-12-10', home)
+            self.assertIn('5 栏目 · 完整正文', home)
+            self.assertIn('第一条核心焦点', home)
+            self.assertIn('第四条核心焦点', home)
+            self.assertIn('打开全文', home)
+            self.assertIn('查看往期', home)
+            for slug in pipeline.TOPICS:
+                self.assertIn(f'href="topics/{slug}.html"', home)
+
+            # Interleaved stream: 2 radar + 2 paper visible in "all", plus 2 hidden radar + 2 hidden paper
+            self.assertEqual(home.count('data-stream-all="true"'), 4)
+            self.assertEqual(home.count('data-stream-kind="radar"'), 4)
+            self.assertEqual(home.count('data-stream-kind="paper"'), 4)
+            self.assertIn('role="tablist"', home)
+            self.assertIn('data-stream-tab="all"', home)
+            self.assertIn('data-stream-tab="paper"', home)
+            self.assertIn('data-stream-tab="radar"', home)
+            # Check exact alternating order of initial 4 cards: radar-0 -> paper-0 -> radar-1 -> paper-1
+            r0 = home.index('href="radar.html#card-radar-stream-0"')
+            p0 = home.index('href="articles/paper-stream-0.html"')
+            r1 = home.index('href="radar.html#card-radar-stream-1"')
+            p1 = home.index('href="articles/paper-stream-1.html"')
+            self.assertTrue(r0 < p0 < r1 < p1)
+
+            # Archive ledger shows 8 prior reports (reports[1:9])
+            self.assertEqual(home.count('class="cockpit-ledger-row"'), 8)
+            self.assertIn('href="reports/2026-12-09.html"', home)
+            self.assertIn('href="reports/2026-12-02.html"', home)
+            self.assertNotIn('href="reports/2026-12-01.html"', home)
+
+            # Roadmaps + compact 5-channel RSS strip
+            self.assertIn('2026–2027 年度路线图', home)
+            self.assertIn('2026 年度路线图 0', home)
+            for feed_name in ('feed.xml', 'feed-daily.xml', 'feed-papers.xml', 'feed-radar.xml', 'feed-studies.xml'):
+                self.assertIn(f'href="{feed_name}"', home)
+            self.assertIn('08:00 自动归档', home)
+
+    def test_cockpit_home_handles_empty_radar_empty_reports_and_legacy_call(self):
+        import library as library_mod
+
+        # Case 1: completely empty site (no reports, no papers, no radar)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pipeline.build(root, 'https://example.org')
+            home = (root / 'dist/index.html').read_text(encoding='utf-8')
+            self.assertIn('每日 08:00', home)
+            self.assertIn('新方向 0', home)
+            self.assertIn('论文 0', home)
+            self.assertNotIn('等待首篇独立文章', home)
+            for slug in pipeline.TOPICS:
+                self.assertIn(f'href="topics/{slug}.html"', home)
+
+        # Case 2: papers exist, radar_items empty -> all-tab falls back gracefully to papers
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for idx in range(3):
+                content.ingest_article(
+                    root,
+                    paper(
+                        slug=f'only-paper-{idx}',
+                        date=f'2026-12-0{idx + 1}',
+                        generated_at=f'2026-12-0{idx + 1}T10:00:00+08:00',
+                        title=f'仅论文 {idx}',
+                    ),
+                )
+            pipeline.build(root, 'https://example.org')
+            home = (root / 'dist/index.html').read_text(encoding='utf-8')
+            self.assertEqual(home.count('data-stream-all="true"'), 3)
+            self.assertEqual(home.count('data-stream-kind="radar"'), 0)
+            self.assertNotIn('等待首篇独立文章', home)
+
+        # Case 3: direct legacy call to build_library without radar_items kwarg stays compatible
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            library_mod.build_library(out, 'https://example.org', [], [], pipeline.shell, pipeline.TOPICS)
+            self.assertTrue((out / 'index.html').exists())
+            self.assertIn('新方向 0', (out / 'index.html').read_text(encoding='utf-8'))
+
 
 if __name__=='__main__': unittest.main()

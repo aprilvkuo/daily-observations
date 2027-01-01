@@ -196,8 +196,9 @@ def shell(title,body,base,relative=''):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#08090b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f5f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161419" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161419'/%3E%3Crect x='1.5' y='1.5' width='29' height='29' rx='6.5' fill='none' stroke='%23cfa160' stroke-width='2'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-size='16' font-family='serif' font-weight='700' fill='%23cfa160'%3E%E8%A7%82%3C/text%3E%3C/svg%3E">
 <title>{html.escape(title)} · 每日观察</title>
 <link rel="stylesheet" href="{relative}assets/style.css">
 <link rel="alternate" type="application/rss+xml" title="每日观察（全站最新）" href="{base}/feed.xml">
@@ -211,8 +212,9 @@ def shell(title,body,base,relative=''):
 <a class="skip-link" href="#main-content">跳到正文</a>
 <header class="site-header">
 <div class="header-inner">
-<a class="brand" href="{relative}index.html"><span class="brand-mark" aria-hidden="true">观</span><span class="brand-text">每日观察<small>DAILY / PERSPECTIVES</small></span></a>
-<nav class="site-nav" id="primary-nav" aria-label="主导航">
+<a class="brand" href="{relative}index.html"><span class="brand-badge" aria-hidden="true"><span class="brand-mark">观</span></span><span class="brand-name">每日观察</span><span class="brand-pill">DAILY</span></a>
+<nav class="site-nav no-scrollbar" id="primary-nav" aria-label="主导航">
+<a href="{relative}index.html" data-route="index.html">首页</a>
 <a href="{relative}daily.html" data-route="daily.html">每日简报</a>
 <a href="{relative}papers.html" data-route="papers.html">论文解读</a>
 <a href="{relative}radar.html" data-route="radar.html">新方向</a>
@@ -220,7 +222,7 @@ def shell(title,body,base,relative=''):
 <a href="{relative}compare.html" data-route="compare.html">Top10</a>
 </nav>
 <div class="header-tools">
-<button class="search-trigger" type="button" data-search-open aria-label="搜索全站内容"><span aria-hidden="true">⌕</span><span class="search-label">搜索档案</span><kbd>⌘K</kbd></button>
+<button class="search-trigger" type="button" data-search-open aria-label="搜索全站内容"><svg class="tool-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20 20-3.8-3.8"/></svg><span class="search-label">搜索档案</span><kbd>⌘K</kbd></button>
 <a class="rss-link" href="{relative}feed.xml">RSS ↗</a>
 <button class="icon-button theme-toggle" type="button" aria-label="切换主题" title="切换主题"><span aria-hidden="true">◐</span></button>
 <button class="icon-button nav-toggle" type="button" aria-label="展开导航" aria-controls="primary-nav" aria-expanded="false"><span aria-hidden="true">☰</span></button>
@@ -228,7 +230,7 @@ def shell(title,body,base,relative=''):
 </div>
 </header>
 <div id="main-content" tabindex="-1">{body}</div>
-<footer class="site-footer"><div class="footer-inner"><div><a class="brand" href="{relative}index.html"><span class="brand-mark" aria-hidden="true">观</span><span class="brand-text">每日观察<small>DAILY / PERSPECTIVES</small></span></a><p>金融 · 科技 · AI与研究 · 保留每一次判断</p></div><nav class="footer-links" aria-label="页脚导航"><a href="{relative}daily.html">日报档案</a><a href="{relative}papers.html">论文解读</a><a href="{relative}radar.html">产品与方向雷达</a><a href="{relative}studies.html">专题研究</a><a href="{relative}compare.html">Top10 历史</a></nav></div><nav class="footer-rss" aria-label="RSS 分频道订阅"><span class="footer-rss-label">RSS：</span><a href="{relative}feed.xml">全站</a><span class="footer-rss-sep" aria-hidden="true">·</span><a href="{relative}feed-daily.xml">每日简报</a><span class="footer-rss-sep" aria-hidden="true">·</span><a href="{relative}feed-papers.xml">论文解读</a><span class="footer-rss-sep" aria-hidden="true">·</span><a href="{relative}feed-radar.xml">新方向雷达</a><span class="footer-rss-sep" aria-hidden="true">·</span><a href="{relative}feed-studies.xml">专题专栏</a></nav><small>观点与数据以各期标注为准，研究记录仅供参考。</small></footer>
+<footer class="site-footer"><div class="footer-inner"><div><a class="brand" href="{relative}index.html"><span class="brand-badge" aria-hidden="true"><span class="brand-mark">观</span></span><span class="brand-name">每日观察</span><span class="brand-pill">DAILY</span></a><p>金融 · 科技 · AI与研究 · 保留每一次判断</p></div><nav class="footer-links" aria-label="页脚导航"><a href="{relative}daily.html">日报档案</a><a href="{relative}papers.html">论文解读</a><a href="{relative}radar.html">产品与方向雷达</a><a href="{relative}studies.html">专题研究</a><a href="{relative}compare.html">Top10 历史</a></nav></div><nav class="footer-rss" aria-label="RSS 分频道订阅"><span class="footer-rss-label">RSS：</span><a href="{relative}feed.xml">全站</a><span class="footer-rss-sep" aria-hidden="true">·</span><a href="{relative}feed-daily.xml">每日简报</a><span class="footer-rss-sep" aria-hidden="true">·</span><a href="{relative}feed-papers.xml">论文解读</a><span class="footer-rss-sep" aria-hidden="true">·</span><a href="{relative}feed-radar.xml">新方向雷达</a><span class="footer-rss-sep" aria-hidden="true">·</span><a href="{relative}feed-studies.xml">专题专栏</a></nav><small>观点与数据以各期标注为准，研究记录仅供参考。</small></footer>
 <dialog class="command-palette" aria-label="全站搜索"><div class="palette-head"><span class="eyebrow">SEARCH / ARCHIVE</span><button class="palette-close" type="button" data-search-close aria-label="关闭搜索">ESC</button></div><form class="palette-form" role="search"><input id="palette-input" type="search" placeholder="搜索日报、文章、关键词…" autocomplete="off" aria-label="搜索关键词"><kbd>↵</kbd></form><p class="palette-hint">↑ ↓ 选择 · Enter 打开 · 数据来自本地档案</p><ul class="palette-results" id="palette-results"></ul></dialog>
 <script src="{relative}assets/site.js" defer></script>
 </body>
@@ -288,8 +290,8 @@ def build(root, base):
     empty='<div class="empty"><h2>等待首份完整日报</h2><p>发布基础设施已准备。收到真实报告后，这里会显示完整正文、历史归档与排名变化。</p></div>'
     topic_nav='<nav class="topic-links" aria-label="日报栏目">'+''.join(f'<a href="topics/{slug}.html">{html.escape(title)} ↗</a>' for slug,title in TOPICS.items())+'</nav>'
     (out/'daily.html').write_text(shell('每日简报',f'<main><section class="hero compact"><span class="eyebrow">DAILY BRIEF</span><h1>每日简报</h1><p>每天一份完整报告，覆盖金融、科技与前沿研究。</p>{topic_nav}</section><section>{cards or empty}</section></main>',base))
-    build_library(out,base,reports,articles,shell,TOPICS)
     radar_items=build_radar(root,out,base,shell)
+    build_library(out,base,reports,articles,shell,TOPICS,radar_items=radar_items)
     compare='''<main><section class="hero compact"><span class="eyebrow">RANKING / HISTORY</span><h1>变化，比名次更重要。</h1><p>查看当期榜单；累积两期后可比较同一市场与代码的排名，新进、退出与名次移动单独记录。</p></section><section><div class="controls"><label>当前日期<select id="current"></select></label><label>比较日期<select id="previous"></select></label><label>市场<select id="market"><option value="all">全部市场</option><option value="CN">A股</option><option value="HK">港股</option><option value="US">美股</option></select></label></div><p id="status" class="muted" aria-live="polite">正在读取档案…</p><div id="comparison" class="table-scroll"></div></section></main><script src="assets/compare.js" defer></script>'''
     (out/'compare.html').write_text(shell('Top10 历史比较',compare,base))
     (out/'topics').mkdir()
