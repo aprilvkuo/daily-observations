@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 58,
+    "research": 80
+  },
+  "date": "2027-01-01",
+  "detail": {
+    "architecture_or_setup": "Pangram 以分类模型对文本给出 AI 概率判定，案例显示专有名词替换即可触发极端翻转，说明特征依赖集中在局部表面模式而非全局风格。",
+    "bottleneck_and_next": "瓶颈在缺乏对抗评测集与可解释机制；下一步会出现带置信度、可申诉、结合生成水印的检测产品形态，单模型黑箱判定将让位于多信号融合。",
+    "why_now": "生成文本大规模进入教育与出版流程，检测需求爆发，但单点翻转案例暴露现有检测器在鲁棒性与可信度上的系统性短板。"
+  },
+  "generated_at": "2027-01-01T08:19:12+08:00",
+  "paper_tags": [
+    "agent/eval",
+    "ai/alignment"
+  ],
+  "product_insight": {
+    "highlight": "检测结论对单个专有名词极度敏感，说明产品需要给出置信区间与可解释依据，而不是一个看似确定的百分比。",
+    "opportunity": "可做面向教育与企业内容审核的检测产品，输出逐句风险热力图与改写建议，并允许用户申诉复核，降低误判成本。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "可构建最小编辑对抗基准，用扰动一致性训练与可解释特征归因提升检测稳定性，并探索水印与检测融合的混合验证。",
+    "wall": "检测器对实体词与表面线索过拟合，缺乏对抗鲁棒性评测，黑箱特性让错误难以归因和修复。"
+  },
+  "score": 82,
+  "short_label": "Pangram检测",
+  "signals": "The Decoder 报道该单字替换案例，Pangram CEO Max Spero 表示改进正在进行，但检测器仍是黑箱。",
+  "slug": "pangram-ai-detector-one-word-flip",
+  "sources": [
+    {
+      "name": "The Decoder",
+      "title": "Changing one word flips AI detector Pangram's verdict from 100 percent AI to fully human",
+      "url": "https://the-decoder.com/changing-one-word-flips-ai-detector-pangrams-verdict-from-100-percent-ai-to-fully-human"
+    }
+  ],
+  "stage": "early",
+  "summary": "把文中 Claude 换成 Chrome 一个词，AI 检测器 Pangram 的判定就从 100% AI 翻成 100% 人类；CEO 称改进在推进，但模型对自家团队仍是黑箱。",
+  "title": "Pangram 检测器改一个词就从 100% AI 翻成 100% 人类",
+  "track": "垂直行业 AI 应用"
+}

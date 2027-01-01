@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 82,
+    "research": 74
+  },
+  "date": "2027-01-01",
+  "detail": {
+    "architecture_or_setup": "Live 模型以流式音频输入输出为核心，配合 ASR 多语种识别与 TTS 音色/风格分离控制，形成可托管的三件套语音能力层，开发者按活跃分钟计费调用。",
+    "bottleneck_and_next": "瓶颈在长对话中的语义漂移、噪声环境鲁棒性与打断后的上下文恢复；下一步会向语音原生多模态 Agent 演进，把视觉与工具调用并入同一实时回路。",
+    "why_now": "语音模型从级联式 ASR-TTS 走向端到端全双工，推理成本被压到每分钟数美分，实时语音交互第一次具备大规模商业部署的经济性。"
+  },
+  "generated_at": "2027-01-01T08:23:12+08:00",
+  "paper_tags": [
+    "ai/architecture",
+    "agent/eval"
+  ],
+  "product_insight": {
+    "highlight": "全双工让 AI 能边听边说、随时打断，交互从轮询式问答变成自然对话；音色与风格解耦则让同一角色可切换情绪与场景。",
+    "opportunity": "可切入实时客服、语言陪练、车载语音与多语种直播配音，把低延迟全双工作为产品默认交互层，而非附加功能。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "可研究流式语音-文本联合建模与说话人状态追踪，把对话轮次预测和声学事件检测统一进同一个自回归框架。",
+    "wall": "全双工下的回声消除、打断判定与语义连续性仍是难点，多语种低资源语言的识别与合成质量也参差不齐。"
+  },
+  "score": 90,
+  "short_label": "Qwen全双工语音",
+  "signals": "MarkTechPost 报道，Qwen-Audio-4 系列包含 3 个托管语音模型，Live 全双工对话定价为每活跃分钟 0.039 美元。",
+  "slug": "qwen-audio-4-live-full-duplex",
+  "sources": [
+    {
+      "name": "MarkTechPost",
+      "title": "Alibaba Qwen Releases Qwen-Audio-4 Live, ASR and TTS Voice Models",
+      "url": "https://www.marktechpost.com/2026/12/31/qwen-audio-4-live-asr-tts"
+    }
+  ],
+  "stage": "scale",
+  "summary": "阿里 Qwen 发布 Qwen-Audio-4 系列，Live 模型支持全双工对话，ASR 覆盖 153 种语言，TTS 覆盖 138 种语言并支持音色与风格分离控制，把实时语音交互的成本和语言覆盖同时推到新水位。",
+  "title": "Qwen-Audio-4 Live 把全双工语音压到每分钟 0.039 美元",
+  "track": "AI 语音与实时交互"
+}

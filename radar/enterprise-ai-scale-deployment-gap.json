@@ -1,0 +1,43 @@
+{
+  "board": "challenges",
+  "coords": {
+    "maturity": 82,
+    "research": 46
+  },
+  "date": "2027-01-01",
+  "detail": {
+    "architecture_or_setup": "典型形态是模型加工具调用加企业系统连接器，再叠加权限、审计与人工复核层；价值取决于能否把跨系统长流程稳定跑完并留下可追溯记录。",
+    "bottleneck_and_next": "瓶颈在长流程可靠性与评测缺失，错误难归因、回滚成本高；下一步会向可验证执行、细粒度权限与在线评测闭环演进，行业专用 Agent 将先于通用助手规模化。",
+    "why_now": "推理成本下降与 Agent 工具链成熟，让企业从试点预算转向规模化部署，支出一年放大五倍，采购决策开始以可量化产出为准。"
+  },
+  "generated_at": "2027-01-01T08:19:12+08:00",
+  "paper_tags": [
+    "agent/eval",
+    "agent/harness",
+    "rsi/data"
+  ],
+  "product_insight": {
+    "highlight": "预算已到位但可复用的行业 Agent 工作流仍少，采购方从试点转向规模化，倒逼产品给出可审计的端到端结果而非演示。",
+    "opportunity": "优先切合规密集、结果可量化的垂直流程，用评测与审计日志做护城河，把部署成本压到可复制，而非再做一个通用聊天入口。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "构建带真实企业轨迹的持续评测集与失败模式分类，把在线反馈转成可训练信号，推动长程任务可靠性与可验证执行。",
+    "wall": "企业级评测缺真实任务分布与长期反馈，模型在长流程、多系统状态下的可靠性与错误归因仍是空白。"
+  },
+  "score": 78,
+  "short_label": "企业AI规模化",
+  "signals": "Menlo Ventures 2026 企业 AI 报告：企业 AI 部署支出由 330 亿美元升至 1770 亿美元，一年新增超 1400 亿美元。",
+  "slug": "enterprise-ai-scale-deployment-gap",
+  "sources": [
+    {
+      "name": "Menlo Ventures",
+      "title": "2026: The State of Enterprise AI",
+      "url": "https://menlovc.com/perspective/2026-the-state-of-enterprise-ai"
+    }
+  ],
+  "stage": "scale",
+  "summary": "Menlo Ventures 观察到企业 AI 部署支出一年内从 330 亿美元跃升至 1770 亿美元，规模已到经济级，但真正被验证的行业工作流仍稀缺。",
+  "title": "企业AI支出一年翻五倍，落地结构性空白在哪",
+  "track": "垂直行业 AI 应用"
+}

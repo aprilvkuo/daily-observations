@@ -1,0 +1,48 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 38,
+    "research": 90
+  },
+  "date": "2027-01-01",
+  "detail": {
+    "architecture_or_setup": "PepAffBench 统一候选集与指标口径，记录多肽化学特征并区分亲和力与抑制；SIPPI 在蛋白语言模型中注入三维结构信息，预测复合物标准结合自由能。",
+    "bottleneck_and_next": "瓶颈在高质量亲和力标签稀缺与界面构象多样性不足；下一步会走向结构-序列联合预训练加湿实验闭环，用少量实验反馈持续校准排序模型。",
+    "why_now": "多肽库规模远超实验通量，计算排序成为刚需；同时领域开始正视基准泄漏问题，统一评测与结构增强模型正好补上可信度缺口。"
+  },
+  "generated_at": "2027-01-01T08:21:12+08:00",
+  "paper_tags": [
+    "rsi/data",
+    "rsi/verifier",
+    "ai/architecture"
+  ],
+  "product_insight": {
+    "highlight": "把亲和力预测从各自刷榜变成同候选同口径比较，并区分结合亲和力与抑制指标，让计算排序真正能指导先测哪条多肽。",
+    "opportunity": "可做面向药企的候选排序 SaaS，把基准评测、数据泄漏检测与实验优先级推荐打包，嵌入多肽库筛选工作流。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "可引入三维界面几何约束与不确定性校准，把结合自由能预测做成可解释的物理-语言混合模型，并用主动学习减少实验验证量。",
+    "wall": "历史基准存在数据泄漏与未验证亲和力标签，模型在陌生界面上泛化能力被高估，结构信息与序列信息的融合仍不充分。"
+  },
+  "score": 86,
+  "short_label": "多肽亲和力基准",
+  "signals": "bioRxiv 同日发布 PepAffBench 基准与 SIPPI 结构信息蛋白语言模型论文，均聚焦结合亲和力预测的泛化与数据泄漏问题。",
+  "slug": "pepaffbench-sippi-binding-affinity",
+  "sources": [
+    {
+      "name": "bioRxiv Bioinformatics",
+      "title": "PepAffBench, a benchmark for peptide-protein binding affinity prediction and candidate selection",
+      "url": "https://www.biorxiv.org/content/10.64898/2026.12.30.777663v1?rss=1"
+    },
+    {
+      "name": "bioRxiv Bioinformatics",
+      "title": "Structure-informed protein language models for generalizable prediction of protein-protein binding affinity",
+      "url": "https://www.biorxiv.org/content/10.64898/2026.12.30.777537v1?rss=1"
+    }
+  ],
+  "stage": "early",
+  "summary": "PepAffBench 在同一批候选上比较多肽-蛋白结合亲和力预测方法，SIPPI 用结构信息增强蛋白语言模型预测蛋白-蛋白结合自由能，两者共同指向药物发现中候选排序的可复现评测。",
+  "title": "PepAffBench 与 SIPPI 给结合亲和力预测立统一考场",
+  "track": "AI 科研与生命科学"
+}

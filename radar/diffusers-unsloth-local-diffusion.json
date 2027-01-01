@@ -1,0 +1,47 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 88,
+    "research": 62
+  },
+  "date": "2027-01-01",
+  "detail": {
+    "architecture_or_setup": "Diffusers 以模块化管线封装扩散训练与推理，Unsloth 通过内存优化与量化支持本地微调，两者叠加形成从模型加载到风格定制的完整本地链路。",
+    "bottleneck_and_next": "瓶颈在本地训练速度与多模型显存争用；下一步会出现面向创作者的本地模型编排层，自动调度训练与推理任务并管理模型资产版本。",
+    "why_now": "消费级显卡显存与量化技术成熟，GGUF、MLX 等格式让大模型与扩散模型在本地跑通，生成式创作的成本结构从按次付费转向一次性投入。"
+  },
+  "generated_at": "2027-01-01T08:17:12+08:00",
+  "paper_tags": [
+    "ai/architecture",
+    "rsi/harness"
+  ],
+  "product_insight": {
+    "highlight": "扩散模型从云端 API 变成本地可训练资产，创作者可微调专属风格模型，数据不出设备，迭代周期从排队等待变成即时实验。",
+    "opportunity": "可做面向工作室的本地模型管理与微调工具，把数据准备、LoRA 训练、推理编排与版本管理做成一体化桌面产品。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "可研究更低比特的扩散训练算法与跨模态共享骨干，把视频与音频生成统一到同一套可本地微调的架构中。",
+    "wall": "本地显存与算力受限，扩散模型训练的内存优化、量化精度损失与多模态统一调度仍是工程与算法双重卡点。"
+  },
+  "score": 84,
+  "short_label": "本地扩散训练",
+  "signals": "GitHub 上 huggingface/diffusers 约 3.5 万 Star，unslothai/unsloth 约 8.6 万 Star，均以 Python 为主。",
+  "slug": "diffusers-unsloth-local-diffusion",
+  "sources": [
+    {
+      "name": "GitHub Search (Image & Video AI)",
+      "title": "huggingface/diffusers: Diffusers: State-of-the-art diffusion models for image, video, and audio generation in PyTorch.",
+      "url": "https://github.com/huggingface/diffusers"
+    },
+    {
+      "name": "GitHub Search (Voice & Audio AI)",
+      "title": "unslothai/unsloth: Run and train LLMs and diffusion models locally. Supports GGUF, MLX, Qwen4, DeepSeek-V4.1, Gemma 4, FLUX and more.",
+      "url": "https://github.com/unslothai/unsloth"
+    }
+  ],
+  "stage": "scale",
+  "summary": "Diffusers 提供图像、视频、音频扩散模型的 PyTorch 标准实现，Unsloth 支持本地运行与训练 LLM 及扩散模型，覆盖 GGUF、MLX、FLUX 等格式，把生成模型工作流推向个人硬件。",
+  "title": "Diffusers 与 Unsloth 把扩散模型训练推理拉进本地",
+  "track": "AI 图像与视频创作"
+}
