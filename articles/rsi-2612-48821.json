@@ -1,0 +1,84 @@
+{
+  "category": "rsi",
+  "content_type": "paper",
+  "date": "2027-01-01",
+  "generated_at": "2027-01-01T08:42:44+08:00",
+  "markdown": "# SkyCUA 解读：让电脑操作 Agent 少想一步、快十倍\n\n摘要：这篇论文想让\"看屏幕点鼠标\"的 AI Agent 变快——不再每次点击前都写一段推理，而是用一次前向传播直接给出动作，只在卡住或拿不准时才叫慢模型出手。作者自报在 WebArena-282 上把任务完成率从 54.26% 提到 62.77%，单任务模型耗时从 134.0 秒降到 32.8 秒。但这是 2026 年 12 月的预印本，尚无同行评审与引用，可信度评分 41（B 级），实验细节需待核。\n\n## 问题与缺口\n\nComputer-use agent（电脑操作智能体）的工作方式是：看一张屏幕截图，决定点哪里、输入什么。现在主流做法是让 vision-language model（VLM，视觉语言模型）先写一段\"思考过程\"，再输出动作。问题是这段思考很慢——每点一次都要自回归解码几十上百个 token，实时游戏里目标会跑，多步任务里延迟会累积。\n\n但作者也指出，直接把推理关掉会掉点：在他们的 27B 骨干上，禁用显式推理后 WebArena-282 完成率从 54.26% 掉到 40.78%。所以核心矛盾是：**要单次前向的速度，又要显式推理的决策质量**。\n\n作者把难点拆成三层：一是单次前向里同时预测操作类型和精细坐标，不丢定位精度；二是只学\"专家点了哪\"学不到\"为什么点这个而不是旁边那个\"；三是有些决策依赖好几屏之前的战略选择，或者常规点击卡住时需要换策略。\n\n## 方法\n\nSkyCUA 的核心设计是**一个冻结的 VLM 骨干，两条速度不同的路径**。快路径一次前向出动作，慢路径保留原来的显式推理能力。两者共享同一套权重，靠 LoRA 适配器和\"thinking slots\"（可学习的思考槽位）区分。\n\n```mermaid\nflowchart TD\n    A[当前屏幕 + 历史 + 可选计划] --> B{快路径: 一次前向}\n    B --> C[thinking slots + action slot]\n    C --> D[操作头: 选操作类型]\n    C --> E[空间头: 选图像块 + 块内偏移]\n    D --> F[执行动作]\n    E --> F\n    F --> G{卡住或不确定?}\n    G -- 是 --> H[慢路径: 冻结VLM显式推理]\n    H --> I[执行慢动作 + 留下短计划]\n    I --> A\n    G -- 否 --> A\n```\n\n具体分四阶段训练（论文 Table 1）：\n\n**Stage 1 空间定位**：约 89,000 条 grounding 样本，冻结骨干，只训空间头。空间头先选一个粗图像块，再在块内 8×8 网格上选一个格子，返回格子中心——这样把坐标预测变成离散分类，避免自回归解码坐标文本。作者还用了\"带符号注意力融合\"：把骨干各层注意力图标准化后加权融合，权重可正可负，让不同操作类型能强化或抑制不同区域。\n\n**Stage 2 快速动作建模**：约 96,000 条样本，覆盖桌面、网页、移动端。操作头读 action slot 打分合法操作，空间头按操作类型选点（点击一个点，拖拽两个点），其他头预测按键、滚动量、任务是否完成。\n\n**Stage 3 推理内化**：这是关键一步。让冻结的慢模型先读一段 rationale（推理文本）再输出命令，取命令前那一刻的 hidden state 作为蒸馏目标，让快路径的 action slot 去匹配它。好处是监督信号是固定大小的向量，不管推理文本多长，快路径都不用解码它。\n\n**Stage 4 快慢协作**：决策模糊或进度停滞时，慢模型介入一步，执行动作并留下一段短计划给后续快步骤用。论文还提到一个可选的配对训练目标，用同一张下一屏、有无计划两种情况做对比。\n\n## 实验与结果\n\n以下数字均为**论文作者自报**，未见独立复现或审稿验证。\n\n- **Aim Trainer**（实时点击任务）：SkyCUA-9B 平均响应时间从 2,091 ms 降到 208.3 ms（对比 native reasoning）。\n- **WebArena-282**：SkyCUA-27B 完成率 62.77%，native reasoning 54.26%；单任务模型时间从 134.0 秒降到 32.8 秒。\n- **OSWorld-50**：65.62%；**ScaleWoB-162**：84.57%。\n- alphaXiv 概览补充：八组对比中六组提升，但 **WebGames-22 在两个尺寸上都下降**。\n\n评测基准包括 OSWorld-G、ScreenSpot-Pro、ScreenSpot-v2（来自输入中的 evaluated_benchmarks 字段）。\n\n## 局限与未验证之处\n\n**可信度信号偏弱**。这是 `preprint_only` 且 `uncited`（引用数 0），可信度评分 41/50 中的 T2_peer_review 为 0——没有任何同行评审证据。输入中未提供 OpenReview 审稿意见，因此无法引用审稿质疑；若后续有审稿记录需另行核验。\n\n**实验缺口**。从摘要和正文节选看，主实验覆盖了多个基准，但**消融实验的完整数据未在节选中呈现**——Stage 3 蒸馏、Stage 4 协作各自贡献多少，需要看全文表格才能确认。Baseline 公平性方面，对比的是\"native reasoning\"（同一骨干开推理），这个对比本身是公平的，但缺少与专门加速方法（如 GUI-PRISM 等）的直接对比数据。\n\n**失败边界**。作者自己承认 WebGames-22 上两个尺寸都掉点，说明实时游戏场景下快路径的决策质量仍有损失。静态 grounding 的边界也被提及但未展开。\n\n**数字待核**。所有百分比和耗时均来自论文自报，代码仓库有 78 stars、1 个官方实现，但未见第三方复现报告。\n\n## 对 RSI 的启发\n\n对递归自我改进（RSI）和 Agent 自进化方向，这篇工作的可复用点在于：\n\n**可落地的工程组件**：四阶段训练课程（grounding → 动作建模 → 推理内化 → 快慢协作）是一个可迁移的\"能力分层内化\"模板。Stage 3 的\"蒸馏命令前 hidden state\"尤其值得借鉴——它把慢模型的推理能力压缩成固定大小的监督信号，这个思路可以用于任何\"慢思考模型 → 快执行模型\"的蒸馏场景，包括代码 Agent 的快速补全、工具调用的快速路由。\n\n**快慢协作的调度策略**：用\"不确定或停滞\"作为慢模型介入的触发条件，是一个轻量的 test-time 路由机制。在 RSI 的 harness 层面，这对应\"何时调用更强的验证器/规划器\"的问题，可复用于自进化 Agent 的推理预算分配。\n\n**尚未验证的假设**：快路径的决策质量是否真的等价于慢路径，还是只在特定基准上接近？WebGames-22 的掉点提示这个假设有边界。另外，Stage 4 的短计划 handoff 在长程任务上的累积误差未在节选中体现。代码仓库 [Accio-org/SkyCUA](https://github.com/Accio-org/SkyCUA) 已开源，可作为复现起点，但需自行验证训练数据与评测脚本的完整性。\n\n## 来源\n\n- 论文页面：[arXiv:2612.48821v1](https://arxiv.org/abs/2612.48821)\n- PDF：[arxiv.org/pdf/2612.48821v1.pdf](https://arxiv.org/pdf/2612.48821v1.pdf)\n- 代码仓库：[github.com/Accio-org/SkyCUA](https://github.com/Accio-org/SkyCUA)\n- 项目主页：[accio-org.github.io/SkyCUA](https://accio-org.github.io/SkyCUA)\n- 补充说明：本文基于 arXiv HTML 正文节选、alphaXiv 概览摘录与输入中的元数据撰写；OpenReview 审稿记录未在输入中提供，相关判断标为待核。\n",
+  "paper": {
+    "arxiv_id": "2612.48821v1",
+    "authors": [
+      "Yuhan Guo",
+      "Pengfei Wang",
+      "Qiankun Shi",
+      "Feng Ji",
+      "Wang Qi",
+      "Yidong He",
+      "Sicong Xie",
+      "Guannan Zhang",
+      "Xin Jin",
+      "Wenjun Zeng"
+    ],
+    "code_url": "https://github.com/Accio-org/SkyCUA",
+    "pdf_url": "https://arxiv.org/pdf/2612.48821v1.pdf",
+    "published": "2026-12-30",
+    "title": "SkyCUA: Towards Real-Time Computer-Use Agents",
+    "url": "https://arxiv.org/abs/2612.48821"
+  },
+  "recommendation": {
+    "breakdown": {
+      "community": {
+        "max": 10,
+        "reason": "4个独立平台交叉(+4)；社区关注(stars=78,upvotes=50)(+3)；机构/项目页完整(+2)",
+        "score": 9
+      },
+      "credibility": {
+        "max": 20,
+        "reason": "完整正文+代码可复核(+6)",
+        "score": 6
+      },
+      "novelty": {
+        "max": 20,
+        "reason": "把慢模型命令前 hidden state 蒸馏进快路径 action slot 是实质性机制改进，但快慢双路径本身非全新范式。",
+        "score": 14
+      },
+      "practicality": {
+        "max": 15,
+        "reason": "四阶段训练课程与快慢路由可直接复用于 Agent 推理预算分配，代码已开源。",
+        "score": 12
+      },
+      "reproducibility": {
+        "max": 20,
+        "reason": "官方开源代码(+8)；HF模型/数据集产物×2(+4)；公开Benchmark评测(+3)",
+        "score": 15
+      },
+      "rigor": {
+        "max": 15,
+        "reason": "多基准主实验完整且对比同骨干 native reasoning 公平，但节选中消融数据不全、WebGames-22 掉点未充分解释。",
+        "score": 9
+      }
+    },
+    "deductions": [],
+    "max": 100,
+    "objective_score": 30,
+    "rubric_score": 35,
+    "tier": "选择性浏览",
+    "total": 65
+  },
+  "schema_version": 1,
+  "slug": "rsi-2612-48821",
+  "source": {
+    "producer": "free-pool"
+  },
+  "summary": "用冻结 VLM 骨干上的快慢双路径，把显式推理蒸馏进单次前向的动作预测，作者自报 WebArena-282 完成率 54.26%→62.77%、耗时 134.0s→32.8s。",
+  "tags": [
+    "domain:agent",
+    "sub:harness",
+    "evidence:B",
+    "Pre-Action Hidden-State Distillation",
+    "Dual-Speed Policy Routing",
+    "Structured Spatial Head",
+    "LoRA Adapter",
+    "Fast-Slow Collaboration"
+  ],
+  "title": "SkyCUA 解读：让电脑操作 Agent 少想一步、快十倍"
+}
