@@ -1,6 +1,7 @@
-"""Safe rich reading for standalone articles; daily archive renderer stays stable."""
+"""Safe rich reading for standalone articles and daily reports."""
 import html
 import re
+from urllib.parse import urlparse
 
 from markdown_it import MarkdownIt
 from mdit_py_plugins.dollarmath import dollarmath_plugin
@@ -8,6 +9,11 @@ from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import get_lexer_by_name
 from pygments.util import ClassNotFound
+
+try:
+    from scripts.diagrams import render_mermaid_svg
+except ModuleNotFoundError:
+    from diagrams import render_mermaid_svg
 
 
 def inline_tex(state, silent):
@@ -39,17 +45,37 @@ def block_tex(state, start, end, silent):
     return True
 
 
-def render_reading(body):
-    """Return rendered Markdown and a unique, ordered heading outline."""
+def render_reading(
+    body,
+    *,
+    diagram_mode='pre',
+    fragment_base='',
+    topic_id_fn=None,
+    wrap_tables=False,
+    add_noreferrer=False,
+    enable_math=True,
+):
+    """Return rendered Markdown and a unique, ordered heading outline.
+
+    diagram_mode:
+      - 'pre' (default): keep `<pre class="mermaid">` for client-side Mermaid.js.
+      - 'svg': render simple flowcharts as dual-theme inline SVG, fallback to `<pre class="mermaid">`.
+      - 'svg-inline': render simple flowcharts as inline-styled SVG for RSS clients, fallback to `<pre class="mermaid">`.
+    """
     md = MarkdownIt('commonmark', {'html': False, 'breaks': True}).enable('table')
-    md.use(dollarmath_plugin, allow_space=False, allow_digits=False)
-    md.inline.ruler.before('escape','inline_tex',inline_tex)
-    md.block.ruler.before('paragraph','block_tex',block_tex,{'alt':['paragraph','reference','blockquote','list']})
+    if enable_math:
+        md.use(dollarmath_plugin, allow_space=False, allow_digits=False)
+        md.inline.ruler.before('escape','inline_tex',inline_tex)
+        md.block.ruler.before('paragraph','block_tex',block_tex,{'alt':['paragraph','reference','blockquote','list']})
 
     def fence(tokens, idx, options, env):
         token = tokens[idx]
         language = token.info.split()[0] if token.info.strip() else 'text'
         if language == 'mermaid':
+            if diagram_mode in ('svg', 'svg-inline'):
+                svg = render_mermaid_svg(token.content, inline_styles=(diagram_mode == 'svg-inline'))
+                if svg is not None:
+                    return svg + '\n'
             return '<pre class="mermaid">'+html.escape(token.content)+'</pre>\n'
         try:
             lexer = get_lexer_by_name(language)
@@ -58,23 +84,29 @@ def render_reading(body):
         return highlight(token.content, lexer, HtmlFormatter())
 
     md.renderer.rules['fence'] = fence
-    # Keep TeX as text for KaTeX; no author-controlled HTML enters the DOM.
-    md.renderer.rules['math_inline'] = lambda ts, i, o, e: '<span class="math inline">'+html.escape(ts[i].content)+'</span>'
-    md.renderer.rules['math_block'] = lambda ts, i, o, e: '<div class="math block">'+html.escape(ts[i].content)+'</div>\n'
+    if enable_math:
+        # Keep TeX as text for KaTeX; no author-controlled HTML enters the DOM.
+        md.renderer.rules['math_inline'] = lambda ts, i, o, e: '<span class="math inline">'+html.escape(ts[i].content)+'</span>'
+        md.renderer.rules['math_block'] = lambda ts, i, o, e: '<div class="math block">'+html.escape(ts[i].content)+'</div>\n'
+    if wrap_tables:
+        md.renderer.rules['table_open'] = lambda ts, i, o, e: '<div class="table-scroll"><table>\n'
+        md.renderer.rules['table_close'] = lambda ts, i, o, e: '</table></div>\n'
+
     tokens = md.parse(body)
     outline, used = [], {'main-content'}
     for idx, token in enumerate(tokens):
         if token.type == 'heading_open':
             inline = tokens[idx+1]
             title = ''.join(t.content for t in (inline.children or []) if t.type in ('text', 'code_inline', 'math_inline'))
-            stem = re.sub(r'[^\w\-\u4e00-\u9fff]+', '-', title.casefold()).strip('-') or 'section'
+            level = int(token.tag[1])
+            mapped = topic_id_fn(title) if (topic_id_fn and level == 2) else None
+            stem = mapped or (re.sub(r'[^\w\-\u4e00-\u9fff]+', '-', title.casefold()).strip('-') or 'section')
             anchor, number = stem, 1
             while anchor in used:
                 number += 1
                 anchor = stem+'-'+str(number)
             used.add(anchor)
             token.attrSet('id', anchor)
-            level = int(token.tag[1])
             if level == 1:
                 token.tag = tokens[idx+2].tag = 'h2'
             outline.append((level, anchor, title))
@@ -83,6 +115,21 @@ def render_reading(body):
                 if child.type == 'image':
                     child.attrSet('loading', 'lazy')
                     child.attrSet('decoding', 'async')
+                elif child.type == 'link_open':
+                    raw_href = child.attrGet('href') or ''
+                    if re.fullmatch(r'#[A-Za-z0-9_-]+', raw_href):
+                        if fragment_base:
+                            child.attrSet('href', fragment_base + raw_href)
+                    else:
+                        scheme = urlparse(raw_href).scheme.lower()
+                        if scheme in ('http', 'https'):
+                            if add_noreferrer:
+                                child.attrSet('rel', 'noreferrer')
+                        elif scheme == '' and not raw_href.startswith('//'):
+                            pass
+                        else:
+                            child.attrSet('href', '')
+                            child.attrs = [(k, v) for k, v in (child.attrs or []) if k != 'href']
     return md.renderer.render(tokens, md.options, {}), outline
 
 

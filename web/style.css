@@ -2228,6 +2228,139 @@ pre code { font-size: inherit; }
 .mermaid-rendered { overflow: auto; text-align: center; margin: 20px 0; }
 .mermaid-rendered svg { max-width: 100%; height: auto; }
 .diagram-source, .render-note { color: var(--muted); font-size: var(--fs-xs); }
+
+/* ---------- 日报 v3 零脚本内联 SVG 流程图 & 富文本排版 ---------- */
+.diagram-card {
+  margin: 24px 0;
+  padding: 16px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--elevated);
+  box-shadow: var(--card-shadow);
+  overflow-x: auto;
+  max-width: 100%;
+}
+.diagram-cap {
+  margin-top: 8px;
+  text-align: center;
+  color: var(--muted);
+  font: 500 var(--fs-xs)/1.5 var(--font-mono);
+}
+.flow-svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  font-family: var(--font-sans);
+}
+.flow-box {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+.flow-box.flow-accent-green { stroke: var(--green); }
+.flow-box.flow-accent-blue { stroke: var(--blue); }
+.flow-box.flow-accent-gold { stroke: var(--gold); }
+.flow-box.flow-accent-teal { stroke: var(--teal); }
+.flow-box.flow-accent-plum { stroke: var(--plum); }
+.flow-step-bg.flow-accent-green { fill: var(--green-tint); }
+.flow-step-bg.flow-accent-blue { fill: var(--blue-tint); }
+.flow-step-bg.flow-accent-gold { fill: var(--gold-tint); }
+.flow-step-bg.flow-accent-teal { fill: var(--teal-tint); }
+.flow-step-bg.flow-accent-plum { fill: var(--plum-tint); }
+.flow-step {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+.flow-step.flow-accent-green { fill: var(--green); }
+.flow-step.flow-accent-blue { fill: var(--blue); }
+.flow-step.flow-accent-gold { fill: var(--gold); }
+.flow-step.flow-accent-teal { fill: var(--teal); }
+.flow-step.flow-accent-plum { fill: var(--plum); }
+.flow-label {
+  fill: var(--text);
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+.flow-edge {
+  stroke: var(--muted);
+  stroke-width: 1.6;
+  fill: none;
+}
+.flow-edge-dashed { stroke-dasharray: 5 4; }
+.flow-arrow-head { fill: var(--muted); }
+.flow-edge-label-bg {
+  fill: var(--elevated);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.flow-edge-label {
+  fill: var(--text-soft);
+  font-family: var(--font-sans);
+}
+
+.article article { font-size: 15.5px; line-height: 1.85; }
+.article article h2 {
+  margin-top: 44px;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+.article article h3 {
+  margin-top: 28px;
+  margin-bottom: 10px;
+  font-size: 17.5px;
+  line-height: 1.45;
+}
+.article article h3 a { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--green-border); }
+.article article h3 a:hover { color: var(--gold); border-bottom-color: var(--gold); }
+.article article p { margin: 0 0 1.05em; white-space: normal; }
+.article article em { color: var(--text-soft); font-style: italic; }
+.article article ul, .article article ol {
+  margin: 0 0 1.15em;
+  padding-left: 1.35em;
+}
+.article article li { margin: 6px 0; overflow-wrap: anywhere; }
+.article article blockquote {
+  margin: 18px 0 22px;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 8px 8px 0;
+  background: var(--elevated);
+  color: var(--text-soft);
+  font-size: 14px;
+}
+.article article blockquote p:last-child { margin-bottom: 0; }
+.article article .table-scroll {
+  margin: 18px 0 22px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.article article table { margin: 0; width: 100%; border-collapse: collapse; }
+.article article thead th {
+  background: var(--bg-subtle);
+  color: var(--text-soft);
+  font: 600 12px/1.45 var(--font-sans);
+  letter-spacing: .02em;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-strong);
+  white-space: nowrap;
+}
+.article article tbody td {
+  padding: 10px 12px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  vertical-align: top;
+  min-width: 72px;
+}
+.article article tbody tr:last-child td { border-bottom: 0; }
+
 .back-top { display: block; margin-top: 40px; text-align: right; color: var(--accent); font-size: var(--fs-sm); }
 
 .table-scroll { overflow: auto; max-width: 100%; }
