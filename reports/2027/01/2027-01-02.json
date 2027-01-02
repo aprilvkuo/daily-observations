@@ -1,0 +1,13 @@
+{
+  "date": "2027-01-02",
+  "generated_at": "2027-01-02T08:04:56+08:00",
+  "markdown": "# 每日观察｜2027-01-02\n\n> 北京时间 1月2日清晨；A股、港股休市，美股 1月1日因新年休市，以下多为节日期间消息面。\n\n## 今日总览\n\n- **主线**：RSI 从“会自我改进”走向“可被验收”。\n- **RSI**：跨模型提示迁移、物理自改进评测框架同日出现。\n- **科技**：纽约 RAISE 法生效，AI 安全上报趋严。\n- **金融**：美对伊朗空袭、El Niño 抬升航运与食品成本预期。\n\n## AI与RSI\n\n```mermaid\nflowchart LR\nA[\"换模型自动改提示\"] --> B[\"扩认知边界与可迁移性\"]\nC[\"物理自改进评测\"] --> B\nD[\"统一护栏评估\"] --> E[\"密封基准验收\"]\nB --> E\n```\n\n| 研究 | 解决什么痛点 | 关键结果 | 最大短板 |\n|---|---|---|---|\n| [跨模型提示迁移](https://arxiv.org/abs/2612.45639) | 换模型提示即失效 | 保语义契约、可迁移 | 无代码可复现 |\n| [Physical RSI Gym](https://arxiv.org/abs/2612.50975) | 自改进缺统一评测 | 54/81 轨迹出现回退 | 仅任务对，未证累积 |\n| [SingGuard-RSI](https://arxiv.org/abs/2612.49854) | 护栏缺策略自适应 | 93.78% Exact Flip | 召回与 F1 会下降 |\n\n### 1. [跨模型提示迁移](https://arxiv.org/abs/2612.45639)\n\n基础模型一升级，线上提示系统就可能失灵：聊天模板、多模态接口、上下文长度、结构化输出可靠性都会变。这篇给出“提示优化 + 翻译”框架，力图在换模型后保住语义契约。类比：改了插座制式，电器不能原样插——需要转接头，而不是换电器。论文还有 ICLR 2026 RSI Workshop Poster 背书，但无代码，是最大缺口。\n\n### 2. [Physical RSI Gym](https://arxiv.org/abs/2612.50975)\n\n机器人用智能体号称能通过物理交互自我改进，但各家自评、口径不一。该文不重写方法，只搭共享基础设施，逐版本追踪进步、回退与跨任务迁移。硬数字：LIBERO-PRO 与 RoboDojo 上，**54/81** 条含至少两次更新的轨迹出现回退。类比：健身app保留各自的训练法，只统一记录体重曲线——才发现不少“进步”其实是来回波动。短板是只覆盖任务对、未证长程累积。[代码](https://github.com/SAIL-Research-Lab/RSI-Gym)。\n\n### 3. [SingGuard-RSI](https://arxiv.org/abs/2612.49854)\n\n自主智能体要实时拦截违规动作，单一静态规则不够。该文用 4B 策略条件模型加一个“pick 策略 + 并行打分”的 harness，在动作执行前判断状态-策略对。数字：DPA-Bench 上 **93.78%** Exact Flip，对 Qwen3.5-4B Base 的 83.11%。五轮自进化抬高了宏观分，但召回下滑、OpenAgentSafety F1 下降——说明“自进化”并非单调变好。[代码](https://github.com/inclusionAI/SingGuard)。\n\n*注：以上均为近期预印本、指标为作者自报，落地前请先复测。*\n\n## 科技与产业\n\n- **数据合规**：Anthropic 承认“无意”向第三方 Sift 发送 Claude 聊天标题与位置数据超两年，隐私链路须审计。来源：[The Verge](https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift)\n- **AI 监管**：纽约 RAISE 法 1 月 1 日生效，六家主要 AI 实验室须遵守更严格的安全事故上报。来源：[CNBC](https://www.cnbc.com/2027/01/01/new-york-raise-act-ai-safety-incident-reporting.html)\n- **机器人上市**：SPAC 回潮，机器人厂商排队借道上市，一级热度向二级迁移。来源：[TechCrunch](https://techcrunch.com/2027/01/01/spacs-are-back-and-robot-makers-are-lining-up-to-use-them/)\n\n## 金融与市场\n\n- **地缘**：特朗普称美国已对伊朗发动空袭，节后首日避险与油气定价需重估。来源：[CNBC](https://www.cnbc.com/2027/01/01/us-launches-airstrikes-against-iran.html)\n- **供应链**：数十年来最强 El Niño 预计推高 2027 年航运与食品价格，通胀预期偏上行。来源：[CNBC](https://www.cnbc.com/2027/01/01/el-nino-shipping-costs-food-prices-2027.html)\n\n## 风险与行动\n\n- **试手**：用一篇自建提示跑跨模型迁移，记录失效点。\n- **避坑**：看到“自改进”宣传，先查有无回退数据。\n- **跟踪**：伊朗空袭后续、纽约 RAISE 首次上报执行。",
+  "report_type": "full_daily",
+  "schema_version": 1,
+  "source": {
+    "producer": "free-pool"
+  },
+  "timezone": "Asia/Shanghai",
+  "title": "每日观察｜2027-01-02",
+  "top10": []
+}
