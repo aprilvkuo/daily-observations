@@ -452,8 +452,10 @@ class PipelineTests(unittest.TestCase):
                     self.assertIn(token, desc)
 
             study_desc = ET.parse(out / 'feed-studies.xml').findtext('./channel/item/description')
-            self.assertIn('流程图（Mermaid 源码', study_desc)
+            self.assertIn('<svg ', study_desc)
+            self.assertIn('fill="#ffffff"', study_desc)
+            self.assertNotIn('流程图（Mermaid 源码', study_desc)
+            self.assertNotIn('<pre class="mermaid">', study_desc)
             self.assertIn(f'{base}/articles/roadmap-2026-rsi.html', study_desc)
-            self.assertIn('flowchart TD', study_desc)
 
 if __name__=='__main__': unittest.main()

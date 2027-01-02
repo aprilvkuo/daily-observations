@@ -158,6 +158,71 @@ class DiagramAndV3RenderTests(unittest.TestCase):
                 self.assertEqual(len(marker_ids), 2, fname)
                 self.assertEqual(len(set(marker_ids)), 2, fname)
 
+    def test_articles_and_studies_render_inline_svg_with_fallback(self):
+        import content as content_mod
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            md = (
+                '## 闭环示意\n\n'
+                '```mermaid\n'
+                'flowchart LR\n'
+                '  A["自动出题"] --> B["改大脑与工具箱"] --> C["裁判验收"]\n'
+                '```\n\n'
+                '## 复杂图回退\n\n'
+                '```mermaid\n'
+                'sequenceDiagram\n'
+                '  A->>B: ping\n'
+                '```\n'
+            )
+            study = {
+                'schema_version': 1,
+                'slug': 'svg-study-fixture',
+                'category': 'rsi',
+                'content_type': 'research',
+                'date': '2027-01-02',
+                'generated_at': '2027-01-02T12:00:00+08:00',
+                'title': 'SVG 专栏测试',
+                'summary': '验证专栏与论文内联 SVG',
+                'tags': ['RSI'],
+                'markdown': md,
+                'source': {'producer': 'fixture'},
+            }
+            paper_item = {
+                'schema_version': 1,
+                'slug': 'svg-paper-fixture',
+                'category': 'rsi',
+                'content_type': 'paper',
+                'date': '2027-01-02',
+                'generated_at': '2027-01-02T11:00:00+08:00',
+                'title': 'SVG 论文测试',
+                'summary': '验证论文内联 SVG',
+                'tags': ['domain:rsi', 'sub:model', 'evidence:A'],
+                'markdown': md,
+                'source': {'producer': 'fixture'},
+            }
+            content_mod.ingest_article(root, study)
+            content_mod.ingest_article(root, paper_item)
+            pipeline.build(root, 'https://daily.egguo.com')
+            out = root / 'dist'
+
+            for slug in ('svg-study-fixture', 'svg-paper-fixture'):
+                page = (out / 'articles' / f'{slug}.html').read_text()
+                self.assertIn('<figure class="diagram-card">', page, slug)
+                self.assertIn('<svg class="flow-svg"', page, slug)
+                self.assertIn('<pre class="mermaid">sequenceDiagram', page, slug)
+
+            for fname, expected_title in (
+                ('feed-studies.xml', 'SVG 专栏测试'),
+                ('feed-papers.xml', 'SVG 论文测试'),
+            ):
+                xml_root = ET.fromstring((out / fname).read_bytes())
+                desc = xml_root.findtext('./channel/item/description')
+                self.assertIn('<svg ', desc, fname)
+                self.assertIn('fill="#ffffff"', desc, fname)
+                self.assertIn('流程图（Mermaid 源码', desc, fname)
+                self.assertNotIn('<pre class="mermaid">', desc, fname)
+                self.assertIn(expected_title, xml_root.findtext('./channel/item/title'), fname)
+
 
 if __name__ == '__main__':
     unittest.main()
