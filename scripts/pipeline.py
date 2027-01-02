@@ -401,7 +401,7 @@ def rss_paper_description(article, base, url):
         f'<a href="{html.escape(url, quote=True)}">在网页查看 6 维评分卡与动态图谱 ↗</a>'
         f'（<a href="{html.escape(graph_url, quote=True)}">论文图谱</a>）'
     )
-    rendered, _ = render_reading(article['markdown'])
+    rendered, _ = render_reading(article['markdown'], diagram_mode='svg-inline')
     return _rss_meta_bar(parts) + '\n' + _prepare_rss_html(rendered, url)
 
 
@@ -410,7 +410,7 @@ def rss_study_description(article, base, url):
     if article.get('summary'):
         parts.append(html.escape(article['summary']))
     parts.append(f'<a href="{html.escape(url, quote=True)}">在网页阅读完整专栏 ↗</a>')
-    rendered, _ = render_reading(article['markdown'])
+    rendered, _ = render_reading(article['markdown'], diagram_mode='svg-inline')
     return _rss_meta_bar(parts) + '\n' + _prepare_rss_html(rendered, url)
 
 

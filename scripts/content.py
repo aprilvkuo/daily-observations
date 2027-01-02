@@ -204,7 +204,7 @@ def build_articles(root,out,base,shell,markdown):
     articles=load_articles(root);(out/'articles').mkdir(exist_ok=True)
     for a in articles:
         slug=a['slug'];category=CATEGORIES[a['category']]
-        rendered,outline=render_reading(a['markdown'])
+        rendered,outline=render_reading(a['markdown'], diagram_mode='svg')
         kind='论文解读' if is_paper(a) else '专题研究';collection='papers' if is_paper(a) else 'studies'
         date_label='解读日期' if is_paper(a) else '发布于'
         tag_parts=[]
