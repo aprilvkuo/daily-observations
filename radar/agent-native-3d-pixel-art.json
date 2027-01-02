@@ -1,0 +1,48 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 55,
+    "research": 72
+  },
+  "date": "2027-01-02",
+  "detail": {
+    "architecture_or_setup": "bob 提供极简 3D 建模与渲染 API，wet-pixels 以 Agent skill 形式封装像素画生成与 Godot 实时 3D 光照天气，二者都把美术资产变成可被 LLM 读写调用的结构化参数。",
+    "bottleneck_and_next": "瓶颈在于视觉质量评测与多轮编辑的状态一致性；下一步需要可微渲染反馈与场景图记忆，让 Agent 能像程序员调试代码一样调试画面。",
+    "why_now": "代码生成模型已能稳定写出引擎调用脚本，单文件无依赖的渲染器降低了 Agent 工具链的接入成本，使“Agent 直接操作 3D 场景”从演示走向可用。"
+  },
+  "generated_at": "2027-01-02T08:19:45+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "ai/architecture",
+    "agent/eval"
+  ],
+  "product_insight": {
+    "highlight": "把渲染引擎做成 Agent 可调用的确定性工具，而非黑盒生成模型，让光照、天气、像素风格可被代码精确复现与迭代。",
+    "opportunity": "游戏与设计工具团队可把场景资产管线改造成 Agent 可编程接口，做“一句话改关卡光照”的实时预览与版本回滚。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "把渲染器输出接入可微渲染与视觉语言模型评分器，构建“生成-渲染-打分-修正”的自动闭环，训练 Agent 的场景编辑策略。",
+    "wall": "Agent 调用渲染器时缺少可微分的视觉反馈闭环，生成结果与光照物理一致性难以自动评测，容易靠人工肉眼验收。"
+  },
+  "score": 86,
+  "short_label": "Agent 3D 引擎",
+  "signals": "GitHub 上 bob 获 5694 Star、wet-pixels 获 5278 Star，均以 Python 实现并主打 agent skill / llm-tools。",
+  "slug": "agent-native-3d-pixel-art",
+  "sources": [
+    {
+      "name": "GitHub Search",
+      "title": "Bndrwe/bob: A 3D modeling, lighting and rendering engine for AI agents. One small file, no dependencies.",
+      "url": "https://github.com/Bndrwe/bob"
+    },
+    {
+      "name": "GitHub Search",
+      "title": "DeadInternetStudios/wet-pixels: Pixel art, solved. With dynamic lighting. An AI agent skill and Python toolkit for any game engine, with real-time 3D lighting and weather in Godot.",
+      "url": "https://github.com/DeadInternetStudios/wet-pixels"
+    }
+  ],
+  "stage": "early",
+  "summary": "bob 把 3D 建模、布光、渲染压进单文件引擎，wet-pixels 让 Agent 生成带实时 3D 光照与天气的像素美术，创作从“人点鼠标”变成“Agent 写代码调场景”。",
+  "title": "bob 与 wet-pixels：让 Agent 直接操控 3D 与像素美术",
+  "track": "AI 图像与视频创作"
+}

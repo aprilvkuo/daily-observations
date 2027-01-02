@@ -1,0 +1,42 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 62,
+    "research": 76
+  },
+  "date": "2027-01-02",
+  "detail": {
+    "architecture_or_setup": "模型以 audio-to-audio 管线接收混合音频，输出多路 stem 分轨，标签指向 music 与 source-separation，适合封装为编辑器的分轨节点。",
+    "bottleneck_and_next": "当前瓶颈是分离伪影与实时性；下一步会走向流式分离加生成式补全，让分轨结果可直接进入二次创作而非仅作素材导出。",
+    "why_now": "音频生成与分离模型在开源社区快速迭代，audio-to-audio 管线标准化让分轨模型可直接被产品调用，下载量已显示真实需求。"
+  },
+  "generated_at": "2027-01-02T08:17:45+08:00",
+  "paper_tags": [
+    "ai/architecture",
+    "agent/eval"
+  ],
+  "product_insight": {
+    "highlight": "audio-to-audio 的统一接口把分轨、去人声、伴奏提取收敛成一个模型调用，产品侧可做“上传即分轨”的零门槛编辑体验。",
+    "opportunity": "音乐与播客工具可切入翻唱、混音二创、直播实时降噪分轨等场景，把分轨能力嵌入剪辑时间线而非独立导出流程。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "探索流式分轨与生成式重合成联合建模，用可学习的感知损失替代人工评测，并向实时低延迟场景压缩模型。",
+    "wall": "复杂混音下乐器重叠与相位失真仍是硬伤，分离质量评测依赖人工听感，缺少可解释的客观指标与低延迟流式方案。"
+  },
+  "score": 84,
+  "short_label": "音频分轨",
+  "signals": "Hugging Face 热门模型，449 likes、54478 downloads，trendingScore 328.0，标签含 music、source-separation。",
+  "slug": "stem-fission-audio-separation",
+  "sources": [
+    {
+      "name": "HF Models Trending",
+      "title": "HF Model · facebook/stem-fission (audio-to-audio)",
+      "url": "https://huggingface.co/facebook/stem-fission"
+    }
+  ],
+  "stage": "early",
+  "summary": "facebook 的 stem-fission 以 audio-to-audio 任务做音源分离，把混音直接拆成可编辑分轨，让音乐制作从“重录重混”变成“拆开再重组”的实时交互。",
+  "title": "facebook/stem-fission：音频到音频的分轨拆解新范式",
+  "track": "AI 语音与实时交互"
+}

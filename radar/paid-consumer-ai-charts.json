@@ -1,0 +1,42 @@
+{
+  "board": "challenges",
+  "coords": {
+    "maturity": 58,
+    "research": 46
+  },
+  "date": "2027-01-02",
+  "detail": {
+    "architecture_or_setup": "以付费用户占比、订阅层级分布、使用频次与留存曲线为核心指标，按品类横向对比，识别高频刚需场景与低频尝鲜场景的结构性差异。",
+    "bottleneck_and_next": "瓶颈在于公开数据口径不一、样本自选择明显；下一步需要更细的 cohort 追踪与任务级埋点，才能把付费信号与具体 AI 能力提升对应起来。",
+    "why_now": "消费级 AI 订阅已从尝鲜期进入续费考验期，模型能力趋同后，付费差异更多来自场景设计与留存机制，正是需要数据拐点来校准产品判断的时刻。"
+  },
+  "generated_at": "2027-01-02T08:15:45+08:00",
+  "paper_tags": [
+    "agent/eval",
+    "rsi/data"
+  ],
+  "product_insight": {
+    "highlight": "把付费转化、留存与使用频次放在同一张图里看，能直接区分“尝鲜型”与“习惯型”AI 产品，比单纯下载量更接近真实价值。",
+    "opportunity": "做消费级 AI 的团队可据此重排付费墙位置与高频场景优先级，把预算从拉新转向提升周活跃与续费，而不是堆功能。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "可构建跨品类的付费行为基准集，把使用频次、任务完成率与续费关联起来，反推哪些能力提升真正驱动付费。",
+    "wall": "消费级 AI 的付费信号高度依赖产品埋点与订阅数据，公开口径少、样本偏差大，难以判断留存究竟来自模型能力还是场景刚需。"
+  },
+  "score": 78,
+  "short_label": "付费消费AI",
+  "signals": "a16z Substack 发布《Charts of the Break: Fresh Data On Paid Consumer AI》，以图表形式披露付费消费级 AI 的新数据。",
+  "slug": "paid-consumer-ai-charts",
+  "sources": [
+    {
+      "name": "a16z Substack",
+      "title": "Charts of the Break: Fresh Data On Paid Consumer AI",
+      "url": "https://www.a16z.news/p/charts-of-the-break-peering-into"
+    }
+  ],
+  "stage": "early",
+  "summary": "a16z 用新数据拆开付费消费级 AI 的真实账单：订阅、留存与使用频次正在暴露哪些品类只是尝鲜，哪些已经长出可持续的付费习惯。",
+  "title": "a16z 拆解付费消费级 AI：谁在真正掏钱，谁只是试用",
+  "track": "垂直行业 AI 应用"
+}

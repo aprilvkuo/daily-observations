@@ -1,0 +1,48 @@
+{
+  "board": "products",
+  "coords": {
+    "maturity": 40,
+    "research": 88
+  },
+  "date": "2027-01-02",
+  "detail": {
+    "architecture_or_setup": "Halo 以 RSI 智能体形态面向生命科学研究者，内测版 CellAura 提供邀请制访问；外部争议则集中在假设生成缺少约束与验证。",
+    "bottleneck_and_next": "瓶颈是假设可证伪性与实验闭环；下一步需要把约束检查、实验模拟与可复现记录嵌入 Agent，形成可审计的科研推理链。",
+    "why_now": "推理模型与工具调用能力提升，使科研 Agent 能编排文献、计算与实验流程；但 Claude 猜想争议说明验证环节仍是关键缺口。"
+  },
+  "generated_at": "2027-01-02T08:13:45+08:00",
+  "paper_tags": [
+    "agent/harness",
+    "rsi/verifier",
+    "ai/reasoning"
+  ],
+  "product_insight": {
+    "highlight": "把科研流程拆成可调用的实验与文献工具链，让 Agent 承担假设生成与方案编排，研究者从执行者转为审稿人。",
+    "opportunity": "科研工具团队可做“假设-实验-验证”闭环工作台，内置约束检查与可复现实验记录，避免生成式猜想脱离生物与空间约束。"
+  },
+  "schema_version": 1,
+  "scientist_insight": {
+    "idea": "把结构约束与实验可行性作为验证器接入推理链，构建科研假设的可证伪评测集，让 Agent 在提出猜想时同步给出验证路径。",
+    "wall": "生成式假设常忽略生物与空间约束，缺乏可验证的实验闭环与统一评测，导致看似合理却高度投机的推论。"
+  },
+  "score": 82,
+  "short_label": "生命科学 Agent",
+  "signals": "量子位报道 Halo 称国际双榜 SOTA，内测版 CellAura 面向科研机构邀请制；The Decoder 报道专家质疑 Claude 生物学猜想。",
+  "slug": "halo-life-science-agent",
+  "sources": [
+    {
+      "name": "量子位",
+      "title": "国际双榜 SOTA！百曜科技发布 RSI 生命科学研发智能体 Halo",
+      "url": "https://www.qbitai.com/2026/12/520306.html"
+    },
+    {
+      "name": "The Decoder",
+      "title": "Claude made a biology problem more complicated than it needed to be, critics say",
+      "url": "https://the-decoder.com/claude-made-a-biology-problem-more-complicated-than-it-needed-to-be-critics-say"
+    }
+  ],
+  "stage": "proto",
+  "summary": "百曜 Halo 以 RSI 智能体切入生命科学研发并开放内测，而 Claude 生物学猜想被批忽略空间约束，暴露科研 Agent 的验证短板。",
+  "title": "百曜 Halo：生命科学研发智能体，与 Claude 生物学猜想的争议",
+  "track": "AI 科研与生命科学"
+}
